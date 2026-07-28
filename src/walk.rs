@@ -1,0 +1,187 @@
+use anyhow::{Context, Result};
+use ignore::WalkBuilder;
+use std::path::Path;
+
+#[derive(Debug, Clone)]
+pub struct Document {
+    pub absolute_path: String,
+    pub relative_path: String,
+    pub content: String,
+}
+
+/// Walk a directory respecting .gitignore, return all text files.
+/// No extraction cache — suitable for one-shot operations.
+pub fn walk_directory(location: &Path) -> Result<Vec<Document>> {
+    walk_directory_cached(location, None)
+}
+
+/// Same as `walk_directory` but routes DOCX/PDF extraction through an
+/// on-disk cache under `cache_root` so repeated walks avoid re-parsing
+/// unchanged files. Pass `None` to disable caching.
+pub fn walk_directory_cached(
+    location: &Path,
+    cache_root: Option<&Path>,
+) -> Result<Vec<Document>> {
+    let location = location
+        .canonicalize()
+        .with_context(|| format!("Cannot resolve path: {}", location.display()))?;
+
+    if location.is_file() {
+        let relative = location
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_default();
+
+        let content = if let Some(result) =
+            crate::extract::extract_if_supported(&location, cache_root)
+        {
+            result.with_context(|| format!("Cannot extract: {}", location.display()))?
+        } else {
+            std::fs::read_to_string(&location)
+                .with_context(|| format!("Cannot read file: {}", location.display()))?
+        };
+
+        if content.trim().is_empty() {
+            return Ok(vec![]);
+        }
+
+        return Ok(vec![Document {
+            absolute_path: location.display().to_string(),
+            relative_path: relative,
+            content,
+        }]);
+    }
+
+    let mut docs = Vec::new();
+
+    let walker = WalkBuilder::new(&location)
+        .hidden(true) // skip hidden files
+        .git_ignore(true) // respect .gitignore
+        .git_global(true)
+        .filter_entry(|entry| {
+            if entry.file_type().map_or(false, |ft| ft.is_dir()) {
+                if let Some(name) = entry.path().file_name() {
+                    if name == ".ingest" {
+                        return false;
+                    }
+                }
+            }
+            true
+        })
+        .build();
+
+    for entry in walker {
+        let entry = entry?;
+        let path = entry.path();
+
+        if !path.is_file() {
+            continue;
+        }
+
+        // Try format-specific extractors first (DOCX, PDF)
+        if let Some(result) = crate::extract::extract_if_supported(path, cache_root) {
+            match result {
+                Ok(content) => {
+                    if content.trim().is_empty() {
+                        continue;
+                    }
+                    let relative = path
+                        .strip_prefix(&location)
+                        .unwrap_or(path)
+                        .display()
+                        .to_string();
+                    eprintln!("  Extracted: {} ({})", relative, format_label(path));
+                    docs.push(Document {
+                        absolute_path: path.display().to_string(),
+                        relative_path: relative,
+                        content,
+                    });
+                }
+                Err(e) => {
+                    eprintln!(
+                        "WARNING: Failed to extract {}: {}",
+                        path.display(),
+                        e
+                    );
+                }
+            }
+            continue;
+        }
+
+        // Skip binary files by checking for null bytes in first 8KB
+        if is_binary(path) {
+            continue;
+        }
+
+        match std::fs::read_to_string(path) {
+            Ok(content) => {
+                if content.is_empty() {
+                    continue;
+                }
+                let relative = path
+                    .strip_prefix(&location)
+                    .unwrap_or(path)
+                    .display()
+                    .to_string();
+
+                docs.push(Document {
+                    absolute_path: path.display().to_string(),
+                    relative_path: relative,
+                    content,
+                });
+            }
+            Err(_) => continue, // skip unreadable files (binary, permissions)
+        }
+    }
+
+    docs.sort_by(|a, b| a.relative_path.cmp(&b.relative_path));
+    Ok(docs)
+}
+
+/// Parse a questions file — expects numbered lines or markdown list items
+pub fn parse_questions(path: &Path) -> Result<Vec<String>> {
+    let content = std::fs::read_to_string(path)
+        .with_context(|| format!("Cannot read questions file: {}", path.display()))?;
+
+    let questions: Vec<String> = content
+        .lines()
+        .map(|line| line.trim())
+        .filter(|line| !line.is_empty())
+        .filter(|line| {
+            // Match numbered items (1. or 1)) or markdown list items (- or *)
+            line.starts_with(|c: char| c.is_ascii_digit())
+                || line.starts_with("- ")
+                || line.starts_with("* ")
+        })
+        .map(|line| {
+            // Strip leading number/bullet
+            let stripped = line
+                .trim_start_matches(|c: char| c.is_ascii_digit())
+                .trim_start_matches('.')
+                .trim_start_matches(')')
+                .trim_start_matches("- ")
+                .trim_start_matches("* ")
+                .trim();
+            stripped.to_string()
+        })
+        .filter(|q| !q.is_empty())
+        .collect();
+
+    Ok(questions)
+}
+
+fn format_label(path: &Path) -> &'static str {
+    match path.extension().and_then(|e| e.to_str()) {
+        Some("docx") => "DOCX",
+        Some("pdf") => "PDF",
+        _ => "unknown",
+    }
+}
+
+fn is_binary(path: &Path) -> bool {
+    let Ok(bytes) = std::fs::read(path) else {
+        return true;
+    };
+    let check_len = bytes.len().min(8192);
+    bytes[..check_len].contains(&0)
+}

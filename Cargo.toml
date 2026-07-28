@@ -1,0 +1,57 @@
+[package]
+name = "ingest"
+version = "0.1.0"
+edition = "2021"
+description = "Aggregate file corpus for LLM consumption with provenance tracking"
+license = "MIT"
+
+[dependencies]
+# CLI
+clap = { version = "4", features = ["derive"] }
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# HTTP client (for Ollama API)
+reqwest = { version = "0.12", features = ["json"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# SQLite (bundles sqlite3 source — no system dependency)
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# Vector similarity via the sqlite-vec SQLite extension.
+# Pinned: 0.1.10-alpha.3 ships a broken sdist (missing sqlite-vec-diskann.c);
+# 0.1.6 is the most recent version that builds cleanly against bundled rusqlite.
+# Classified as storage + vector math; not an "AI dependency".
+sqlite-vec = "=0.1.6"
+
+# File walking (.gitignore aware) — from BurntSushi/ripgrep
+ignore = "0.4"
+
+# Async trait objects (dyn-compatible async methods)
+async-trait = "0.1"
+
+# Error handling
+anyhow = "1"
+thiserror = "2"
+
+# Hashing for provenance
+sha2 = "0.10"
+
+# DOCX extraction (docx is a zip of XML)
+zip = "2"
+quick-xml = "0.37"
+
+# PDF extraction
+pdf-extract = "0.7"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true

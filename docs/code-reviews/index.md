@@ -1,0 +1,3 @@
+- [2026-03-28 21:15 — copilot-native-import adversarial review](./2026-03-28--211528--copilot-native-import--adversarial-review--8j4kp.md)
+- [2026-03-28 21:33 — rust src and tests adversarial review](./2026-03-28--213359--rust-src-and-tests--adversarial-review--r8k2m.md)
+- [2026-03-28 21:51 — rust src and tests rereview adversarial review](./2026-03-28--215117--rust-src-and-tests-rereview--adversarial-review--m4x9q.md)

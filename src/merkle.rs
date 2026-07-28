@@ -1,0 +1,261 @@
+use anyhow::{Context, Result};
+use ignore::WalkBuilder;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MerkleTree {
+    pub root_hash: String,
+    pub created_at: String,
+    pub files: BTreeMap<String, FileEntry>,
+    pub directories: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FileEntry {
+    pub content_hash: String,
+    pub mtime: u64,
+}
+
+#[derive(Debug)]
+pub enum FileChange {
+    New { path: String },
+    Modified { path: String },
+    Deleted { path: String },
+}
+
+impl MerkleTree {
+    /// Build a Merkle tree from a directory.
+    /// If `previous` is provided, reuse content hashes for files with unchanged mtime.
+    pub fn build(root: &Path, previous: Option<&MerkleTree>) -> Result<Self> {
+        let root = root
+            .canonicalize()
+            .with_context(|| format!("Cannot resolve path: {}", root.display()))?;
+
+        let mut files: BTreeMap<String, FileEntry> = BTreeMap::new();
+
+        let walker = WalkBuilder::new(&root)
+            .hidden(true)
+            .git_ignore(true)
+            .git_global(true)
+            .filter_entry(|entry| {
+                if entry.file_type().map_or(false, |ft| ft.is_dir()) {
+                    if let Some(name) = entry.path().file_name() {
+                        if name == ".ingest" {
+                            return false;
+                        }
+                    }
+                }
+                true
+            })
+            .build();
+
+        for entry in walker {
+            let entry = entry?;
+            let path = entry.path();
+
+            if !path.is_file() {
+                continue;
+            }
+
+            // Skip binary files (first 8KB null-byte check), except formats
+            // with a dedicated extractor (DOCX/PDF are binary containers).
+            if !crate::extract::is_extractable(path) && is_binary(path) {
+                continue;
+            }
+
+            let relative = path
+                .strip_prefix(&root)
+                .unwrap_or(path)
+                .display()
+                .to_string();
+
+            let mtime = get_mtime(path);
+
+            // mtime fast path: reuse hash from previous tree if mtime is unchanged
+            let content_hash = if let Some(prev) = previous {
+                if let Some(prev_entry) = prev.files.get(&relative) {
+                    if prev_entry.mtime == mtime {
+                        prev_entry.content_hash.clone()
+                    } else {
+                        hash_file(path)?
+                    }
+                } else {
+                    hash_file(path)?
+                }
+            } else {
+                hash_file(path)?
+            };
+
+            files.insert(relative, FileEntry { content_hash, mtime });
+        }
+
+        // Build directory hashes from sorted child hashes
+        let mut directories: BTreeMap<String, String> = BTreeMap::new();
+        build_directory_hashes(&files, &mut directories);
+
+        // Root hash: hash of all (path, hash) pairs sorted
+        let root_hash = compute_root_hash(&files);
+
+        let created_at = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs()
+            .to_string();
+
+        Ok(MerkleTree {
+            root_hash,
+            created_at,
+            files,
+            directories,
+        })
+    }
+
+    /// Diff old tree (self) against new_tree, returning the set of changes.
+    pub fn diff(&self, new_tree: &MerkleTree) -> Vec<FileChange> {
+        let mut changes = Vec::new();
+
+        // Files in new tree: New or Modified
+        for (path, new_entry) in &new_tree.files {
+            match self.files.get(path) {
+                None => changes.push(FileChange::New { path: path.clone() }),
+                Some(old_entry) => {
+                    if old_entry.content_hash != new_entry.content_hash {
+                        changes.push(FileChange::Modified { path: path.clone() });
+                    }
+                }
+            }
+        }
+
+        // Files in old tree not in new tree: Deleted
+        for path in self.files.keys() {
+            if !new_tree.files.contains_key(path) {
+                changes.push(FileChange::Deleted { path: path.clone() });
+            }
+        }
+
+        changes
+    }
+
+    pub fn to_json(&self) -> Result<String> {
+        serde_json::to_string_pretty(self).context("Failed to serialize MerkleTree")
+    }
+
+    pub fn from_json(json: &str) -> Result<Self> {
+        serde_json::from_str(json).context("Failed to deserialize MerkleTree")
+    }
+
+    /// Load from `.ingest/merkle.json` relative to source_dir, or None if not present.
+    pub fn load(source_dir: &Path) -> Result<Option<Self>> {
+        let path = source_dir.join(".ingest").join("merkle.json");
+        if !path.exists() {
+            return Ok(None);
+        }
+        let json = std::fs::read_to_string(&path)
+            .with_context(|| format!("Cannot read merkle file: {}", path.display()))?;
+        let tree = Self::from_json(&json)?;
+        Ok(Some(tree))
+    }
+
+    /// Save to `.ingest/merkle.json` relative to source_dir.
+    pub fn save(&self, source_dir: &Path) -> Result<()> {
+        let ingest_dir = source_dir.join(".ingest");
+        std::fs::create_dir_all(&ingest_dir)
+            .with_context(|| format!("Cannot create .ingest dir: {}", ingest_dir.display()))?;
+        let path = ingest_dir.join("merkle.json");
+        let json = self.to_json()?;
+        std::fs::write(&path, json)
+            .with_context(|| format!("Cannot write merkle file: {}", path.display()))?;
+        Ok(())
+    }
+}
+
+/// Compute the change set for an embed run.
+/// With `rebuild` (or no previous tree) every file in `current` is New,
+/// because the caller clears the database before re-embedding.
+pub fn changes_for_run(
+    previous: Option<&MerkleTree>,
+    current: &MerkleTree,
+    rebuild: bool,
+) -> Vec<FileChange> {
+    match previous {
+        Some(prev) if !rebuild => prev.diff(current),
+        _ => current
+            .files
+            .keys()
+            .map(|p| FileChange::New { path: p.clone() })
+            .collect(),
+    }
+}
+
+fn hash_file(path: &Path) -> Result<String> {
+    let bytes = std::fs::read(path)
+        .with_context(|| format!("Cannot read file for hashing: {}", path.display()))?;
+    let mut hasher = Sha256::new();
+    hasher.update(&bytes);
+    let result = hasher.finalize();
+    Ok(format!("{:x}", result))
+}
+
+fn get_mtime(path: &Path) -> u64 {
+    path.metadata()
+        .ok()
+        .and_then(|m| m.modified().ok())
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(0)
+}
+
+fn is_binary(path: &Path) -> bool {
+    let Ok(bytes) = std::fs::read(path) else {
+        return true;
+    };
+    let check_len = bytes.len().min(8192);
+    bytes[..check_len].contains(&0)
+}
+
+fn compute_root_hash(files: &BTreeMap<String, FileEntry>) -> String {
+    let mut hasher = Sha256::new();
+    for (path, entry) in files {
+        hasher.update(path.as_bytes());
+        hasher.update(b"\0");
+        hasher.update(entry.content_hash.as_bytes());
+        hasher.update(b"\0");
+    }
+    format!("{:x}", hasher.finalize())
+}
+
+fn build_directory_hashes(
+    files: &BTreeMap<String, FileEntry>,
+    directories: &mut BTreeMap<String, String>,
+) {
+    // Collect all parent directories
+    let mut dir_children: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+
+    for (path, entry) in files {
+        let p = std::path::Path::new(path);
+        if let Some(parent) = p.parent() {
+            let dir = parent.display().to_string();
+            let dir = if dir.is_empty() { ".".to_string() } else { dir };
+            dir_children
+                .entry(dir)
+                .or_default()
+                .push((path.clone(), entry.content_hash.clone()));
+        }
+    }
+
+    for (dir, mut children) in dir_children {
+        children.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut hasher = Sha256::new();
+        for (name, hash) in &children {
+            hasher.update(name.as_bytes());
+            hasher.update(b"\0");
+            hasher.update(hash.as_bytes());
+            hasher.update(b"\0");
+        }
+        directories.insert(dir, format!("{:x}", hasher.finalize()));
+    }
+}
