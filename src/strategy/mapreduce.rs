@@ -1,3 +1,11 @@
+//! Map-reduce strategy: extract per chunk, merge per question, verify.
+//!
+//! [inferred] Chosen when the corpus is too large to pack and every chunk
+//! must be read, unlike RAG which reads only similar chunks. Failures are
+//! isolated per chunk and per question so a long run still returns an
+//! answer for every question. Serves FR-1 (document-pipeline behaviour
+//! this work keeps unchanged) and FR-2.
+
 use anyhow::Result;
 
 use crate::config::Config;
@@ -8,6 +16,9 @@ use crate::walk::Document;
 
 /// Map-reduce: chunk corpus, extract per question, merge, verify.
 /// Builds LLM provider from config.
+///
+/// [inferred] A thin wrapper so the pipeline itself lives in
+/// [`execute_with`], where tests inject a mock provider.
 pub async fn execute(
     corpus: &[Document],
     questions: &[String],
@@ -21,6 +32,10 @@ pub async fn execute(
 /// Map-reduce with an injected LLM provider. Used by `execute` and by tests.
 /// Per-chunk extraction failures are logged and skipped; per-question merge
 /// and verification failures become GAP answers with an error note.
+///
+/// [inferred] Chunks are processed one at a time rather than concurrently,
+/// which keeps load on a local model predictable and log output ordered.
+/// GAP answers skip verification because there is nothing to check.
 pub async fn execute_with(
     corpus: &[Document],
     questions: &[String],
@@ -127,12 +142,23 @@ pub async fn execute_with(
     })
 }
 
+/// One map-phase unit of work: delimited file text and the files it came
+/// from.
+///
+/// [inferred] Carries its source files so every partial answer can cite
+/// them without re-parsing the delimiters.
 struct Chunk {
+    /// File text wrapped in `│── file: … ──│` delimiters.
     content: String,
+    /// Relative paths of the files in `content`.
     source_files: Vec<String>,
 }
 
-/// Build chunks from corpus, keeping files together when possible
+/// Build chunks from corpus, keeping files together when possible.
+///
+/// [inferred] Small files are packed together to cut LLM calls, and a file
+/// larger than the budget is split with [`tokens::chunk_text`] into
+/// chunks marked `(partial)` that each cite only that file.
 fn build_chunks(corpus: &[Document], max_chunk_tokens: usize) -> Vec<Chunk> {
     let mut chunks = Vec::new();
     let mut current_content = String::new();
@@ -185,7 +211,14 @@ fn build_chunks(corpus: &[Document], max_chunk_tokens: usize) -> Vec<Chunk> {
     chunks
 }
 
-/// Extract partial answers from a single chunk
+/// Extract partial answers from a single chunk.
+///
+/// [inferred] All questions are asked in one prompt per chunk. Answer
+/// lines that do not parse, or that say `NO_INFO`, are dropped rather than
+/// failing the chunk. The citation hashes the quoted source excerpt, or the
+/// extracted text when no excerpt is given, so provenance points at source
+/// wording rather than the model's paraphrase. A `Q0:` line is out of
+/// range and underflows `num - 1`.
 async fn extract_from_chunk(
     llm: &dyn crate::llm::LlmProvider,
     chunk: &Chunk,
@@ -270,7 +303,12 @@ Be precise. Do not infer beyond what is explicitly stated."#,
     Ok(partials)
 }
 
-/// Merge multiple partial answers into a single comprehensive answer
+/// Merge multiple partial answers into a single comprehensive answer.
+///
+/// [inferred] A single partial is returned as SUPPORTED with no LLM call.
+/// An unparsed confidence defaults to SUPPORTED rather than GAP, because
+/// partials exist; an unparsed answer keeps the full response. Reported
+/// conflicts go into `verification_note`.
 async fn merge_partials(
     llm: &dyn crate::llm::LlmProvider,
     question: &str,
@@ -356,6 +394,9 @@ CONFLICTS: [any conflicts found, or NONE]"#,
     Ok(answer)
 }
 
+/// Value after the first line starting with `prefix`, or empty.
+///
+/// [inferred] Strips bold markers first, as models often bold the labels.
 fn extract_line_value(text: &str, prefix: &str) -> String {
     for line in text.lines() {
         let trimmed = crate::markdown::strip_field_markers(line);

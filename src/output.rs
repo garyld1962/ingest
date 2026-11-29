@@ -1,3 +1,10 @@
+//! Rendering of an `IngestResult` as a Markdown report or JSON.
+//!
+//! [inferred] Two formats serve two readers: Markdown for people, with
+//! coverage warnings up front, and JSON for tools that consume citations
+//! and confidence directly. Serves FR-1 (document-pipeline behaviour this
+//! work keeps unchanged) and FR-2.
+
 use anyhow::Result;
 
 use crate::provenance::IngestResult;
@@ -73,7 +80,10 @@ pub fn to_markdown(result: &IngestResult) -> String {
     out
 }
 
-/// Render the result as JSON
+/// Render the result as JSON.
+///
+/// [inferred] Pretty-printed so the output is readable and diffable; the
+/// schema is the serde form of `IngestResult`.
 pub fn to_json(result: &IngestResult) -> Result<String> {
     Ok(serde_json::to_string_pretty(result)?)
 }

@@ -1,3 +1,11 @@
+//! DOCX text extraction.
+//!
+//! [inferred] Reads `word/document.xml` straight from the zip archive and
+//! keeps heading levels and table rows as Markdown, because the downstream
+//! chunker splits on headings and provenance depends on stable sections.
+//! Serves FR-1 (document-extraction behaviour this work keeps unchanged)
+//! and FR-2.
+
 use anyhow::{Context, Result};
 use quick_xml::events::Event;
 use quick_xml::Reader;
@@ -9,6 +17,11 @@ use std::path::Path;
 /// DOCX is a zip archive containing word/document.xml.
 /// Paragraphs have style references (Heading1, Heading2, etc.)
 /// that we convert to markdown heading markers for downstream chunking.
+///
+/// [inferred] Fails only when the file is not a zip or has no
+/// `word/document.xml`; a missing or unreadable `styles.xml` falls back to
+/// the built-in `Heading1`..`Heading9` names, so headings still survive in
+/// most documents.
 pub fn extract(path: &Path) -> Result<String> {
     let file = std::fs::File::open(path)
         .with_context(|| format!("Cannot open DOCX: {}", path.display()))?;
@@ -31,7 +44,12 @@ pub fn extract(path: &Path) -> Result<String> {
     parse_document_xml(&doc_xml, &style_map)
 }
 
-/// Map style IDs to heading levels (e.g., "Heading1" → 1, "Heading2" → 2)
+/// Map style IDs to heading levels (e.g., "Heading1" → 1, "Heading2" → 2).
+///
+/// [inferred] Reads `w:outlineLvl` from each style so custom or localized
+/// heading styles are recognised, then adds the standard `HeadingN` ids
+/// without overriding what the document defines. A parse error stops
+/// reading and keeps what was found so far rather than failing extraction.
 fn read_style_map(
     archive: &mut zip::ZipArchive<std::fs::File>,
 ) -> std::collections::HashMap<String, u8> {
@@ -92,7 +110,13 @@ fn read_style_map(
     map
 }
 
-/// Parse word/document.xml, extracting paragraphs with heading markers
+/// Parse word/document.xml, extracting paragraphs with heading markers.
+///
+/// [inferred] A streaming state machine over quick-xml events, so large
+/// documents are never held as a DOM. Headings become `#` lines, other
+/// paragraphs are separated by blank lines, and each table row becomes one
+/// pipe-delimited line. Malformed XML logs a warning and returns the text
+/// read so far, preferring partial content to none.
 fn parse_document_xml(
     xml: &str,
     style_map: &std::collections::HashMap<String, u8>,

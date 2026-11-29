@@ -1,3 +1,10 @@
+//! Token estimation and chunking for the document pipeline.
+//!
+//! [inferred] Uses a 4-bytes-per-token estimate instead of a real tokenizer
+//! so sizing needs no model files and works the same for every provider.
+//! Serves FR-1 (document-pipeline behaviour this work keeps unchanged) and
+//! FR-2.
+
 use crate::walk::Document;
 
 /// Approximate token count using a simple ~4-char/token heuristic.
@@ -11,6 +18,9 @@ pub fn approx_tokens(text: &str) -> usize {
 }
 
 /// Sum of `approx_tokens` across a corpus.
+///
+/// [inferred] Counts content only, not paths or headers, so the total
+/// slightly underestimates a packed prompt.
 pub fn approx_corpus_tokens(corpus: &[Document]) -> usize {
     corpus.iter().map(|doc| approx_tokens(&doc.content)).sum()
 }
@@ -23,6 +33,11 @@ pub fn approx_corpus_tokens(corpus: &[Document]) -> usize {
 /// paragraph-based (blank-line) splitting, then to per-line splitting
 /// within oversized paragraphs, then to hard-splitting at character
 /// boundaries for any single line that still overflows.
+///
+/// [inferred] Small adjacent sections are merged greedily up to the budget
+/// so retrieval does not return many tiny fragments. Text is split and
+/// rejoined with newlines but never rewritten, so citations still quote
+/// the source wording.
 pub fn chunk_text(text: &str, max_tokens: usize) -> Vec<String> {
     let max_chars = max_tokens * 4;
 
@@ -67,6 +82,10 @@ pub fn chunk_text(text: &str, max_tokens: usize) -> Vec<String> {
 /// Segment `text` at markdown heading boundaries. Each returned section
 /// starts with its heading (or with the pre-heading preamble for the
 /// first section when the file doesn't start with a heading).
+///
+/// [inferred] Each line gets a trailing `\n`, so line endings are
+/// normalised. A whitespace-only preamble joins the next section instead of
+/// forming its own, and trailing whitespace-only lines are dropped.
 fn split_on_headings(text: &str) -> Vec<String> {
     let mut sections: Vec<String> = Vec::new();
     let mut current = String::new();
@@ -85,6 +104,9 @@ fn split_on_headings(text: &str) -> Vec<String> {
 }
 
 /// `line` is a markdown ATX heading: 1..=6 `#` characters followed by whitespace.
+///
+/// [inferred] Requiring whitespace after the hashes keeps `#hashtag` and
+/// `#include` lines from splitting a chunk.
 fn is_markdown_heading(line: &str) -> bool {
     let trimmed = line.trim_start();
     if !trimmed.starts_with('#') {
@@ -103,6 +125,9 @@ fn is_markdown_heading(line: &str) -> bool {
 /// Paragraph- and line-based chunking (the original `chunk_text` strategy).
 /// Used as a fallback when no heading boundaries are available, or within a
 /// single oversized section.
+///
+/// [inferred] Hard splits use `char_indices` so a chunk never ends inside a
+/// multi-byte UTF-8 character.
 fn chunk_by_paragraphs(text: &str, max_tokens: usize) -> Vec<String> {
     let max_chars = max_tokens * 4;
 
