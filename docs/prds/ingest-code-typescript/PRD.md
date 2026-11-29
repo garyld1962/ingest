@@ -244,16 +244,16 @@ Every bold term resolves to a row in ./ONTOLOGY.md.
 ## Acceptance Criteria
 
 Milestone 1
-- [ ] `cargo fmt --all -- --check` exits 0.
-- [ ] `cargo clippy --locked --all-targets -- -D warnings` exits 0.
-- [ ] The formatting commit contains only `cargo fmt --all` output, and all
+- [x] `cargo fmt --all -- --check` exits 0.
+- [x] `cargo clippy --locked --all-targets -- -D warnings` exits 0.
+- [x] The formatting commit contains only `cargo fmt --all` output, and all
       tests that passed before it pass after it.
-- [ ] `tests/real_documents.rs` passes unchanged, with its fixture hashes and
+- [x] `tests/real_documents.rs` passes unchanged, with its fixture hashes and
       extraction assertions untouched.
-- [ ] `CLAUDE.md` is tracked and reads `default_branch: master`.
-- [ ] `docs/decisions/INDEX.md` lists a record each for the separate Code
+- [x] `CLAUDE.md` is tracked and reads `default_branch: master`.
+- [x] `docs/decisions/INDEX.md` lists a record each for the separate Code
       Index, content-hash freshness, and the out-of-process Helper Protocol.
-- [ ] Every public item in the FR-2 file list has a documentation comment
+- [x] Every public item in the FR-2 file list has a documentation comment
       citing `Serves FR-<n>`; retrofitted document-pipeline rationale carries
       `[inferred]`.
 

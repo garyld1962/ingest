@@ -16,6 +16,10 @@
 //!
 //! Serves FR-2 and FR-9.
 
+// Makes the strict Clippy run reject any undocumented public item in this
+// tree, so FR-2 coverage cannot silently regress. Serves FR-2.
+#![warn(missing_docs)]
+
 /// Builds or incrementally updates the Code Index, and reports whether a
 /// stored snapshot is still fresh. Serves FR-9.
 pub mod index;
