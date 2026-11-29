@@ -6,6 +6,10 @@
 //! module entirely. Serves FR-1 (document-extraction behaviour this work
 //! keeps unchanged) and FR-2.
 
+/// [inferred] Content-addressed cache of extracted text, keyed by the SHA-256
+/// of the source bytes so an edited document always misses; `ingest-code`
+/// reuses its `hash_bytes` so both binaries hash file content the same way.
+/// Serves FR-1 and FR-2.
 pub mod cache;
 pub mod docx;
 pub mod pdf;

@@ -5,6 +5,9 @@
 //! tests run against scripted mocks with no network. Serves FR-1
 //! (document-pipeline behaviour this work keeps unchanged) and FR-2.
 
+/// [inferred] GitHub Models backend for both provider traits, selected when
+/// the configured provider is `"github"`; it needs a token, so it is kept
+/// apart from the token-free Ollama client in this file. Serves FR-1 and FR-2.
 pub mod github;
 pub mod mock;
 
