@@ -2,15 +2,19 @@
 //! search, relationship traversal and token-budgeted context.
 //!
 //! Every query runs against one [`Snapshot`] loaded under a single SQLite read
-//! transaction, so a result never mixes rows from two index runs. Queries use
-//! only the stored index: no network, no API key, no embeddings and no LLM.
+//! transaction, so a result never mixes rows from two index runs. Query results
+//! come only from the stored index: no network, no API key, no embeddings and
+//! no LLM. Loading the snapshot does touch the working tree, though, to report
+//! freshness: [`Snapshot::load`] reads and hashes the current repository
+//! inputs, and runs `dotnet --list-sdks` when a semantic helper is configured.
 //! When semantic analysis is `unavailable` or `incomplete`, syntax lookup still
 //! works and the envelope reports the degraded status. See
 //! docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md.
 //!
 //! Every command answer is wrapped in a [`Response`] envelope that carries the
-//! envelope version, provenance, freshness, capabilities and diagnostics next
-//! to the command's own `data`. Metadata is scoped to the selection: only the
+//! Helper Protocol version, provenance, freshness, capabilities and diagnostics
+//! next to the command's own `data`. The envelope carries the Helper Protocol
+//! version only for now; FR-10 gives it a version of its own. Metadata is scoped to the selection: only the
 //! paths and Symbol ids that appear in `data` pull in their file hashes,
 //! diagnostics, semantic declarations and unresolved relationships, because
 //! whole-repository maps would swamp a small context request. Repository-wide
@@ -103,6 +107,13 @@ impl Snapshot {
     ///
     /// Fails when the index file is missing or holds no state, with a message
     /// telling the caller to run `ingest-code index`.
+    ///
+    /// Loading is not a pure index read. To report freshness it calls
+    /// [`freshness`], which rescans the repository under `root`, reads and
+    /// hashes the current inputs, and, when the index was built with a
+    /// semantic helper, fingerprints that helper, which runs
+    /// `dotnet --list-sdks`. The scan result only fills [`Snapshot::freshness`];
+    /// query results still come from the stored index alone.
     pub fn load(root: &Path) -> Result<Self> {
         let store = CodeStore::read(root)?;
         let (state, files) = store.snapshot()?;
@@ -484,10 +495,12 @@ impl Snapshot {
     }
     /// Builds a token-budgeted set of source chunks around a declaration.
     ///
-    /// Candidates are added in priority order: the requested declarations, the
-    /// imports of their files, their enclosing types, and with `include_related`
-    /// their resolved callers and callees and test candidates guessed from path
-    /// and name. Each chunk appears once.
+    /// Candidates are added in this order: all requested declarations first;
+    /// then, for each match in order, the imports of its file followed by its
+    /// enclosing types; then, with `include_related`, the resolved callers and
+    /// callees and the test candidates guessed from path and name. Imports and
+    /// enclosing types are therefore interleaved per match, not grouped across
+    /// all matches. Each chunk appears once.
     ///
     /// The budget is checked against the serialized JSON of all accepted items,
     /// not the source text alone, because metadata costs tokens too. A chunk that
