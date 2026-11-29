@@ -28,9 +28,10 @@ public static class Program
     /// matched case-sensitively.
     /// </summary>
     /// <remarks>
-    /// [inferred] Case-sensitive matching makes a request that misspells a field fail loudly
-    /// instead of binding to the wrong property. The tests reuse these options so they parse
-    /// exactly what the Rust side receives.
+    /// [inferred] Case-sensitive matching keeps a field whose name differs only in case from
+    /// binding to a property. Such a field is ignored and its property keeps the default value;
+    /// the serializer does not reject it. The tests reuse these options so they parse exactly
+    /// what the Rust side receives.
     /// </remarks>
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -271,7 +272,10 @@ public sealed class Analysis
 public static class Analyzer
 {
     /// <summary>A syntax Symbol bound to its Roslyn symbol and declaration node.</summary>
-    /// <remarks>[inferred] Keeps the source text so later passes can compute byte ranges without rereading the file.</remarks>
+    /// <remarks>
+    /// [inferred] Keeps the source text so later passes can compute byte ranges without rereading
+    /// the file. Serves FR-9.
+    /// </remarks>
     /// <param name="Symbol">The declared Roslyn symbol.</param>
     /// <param name="Node">The declaration syntax node.</param>
     /// <param name="Id">The syntax Symbol id.</param>
@@ -282,6 +286,10 @@ public static class Analyzer
         string Source, string Project);
 
     /// <summary>A requested Source File that was loaded, hash-checked and bound.</summary>
+    /// <remarks>
+    /// [inferred] Every file is bound before any Relationship is resolved, so the syntax root and
+    /// semantic model are kept here for the second pass over call and reference sites. Serves FR-9.
+    /// </remarks>
     /// <param name="Document">The Roslyn document.</param>
     /// <param name="Root">The document's syntax root.</param>
     /// <param name="Model">The document's semantic model.</param>

@@ -110,8 +110,9 @@ fn compact(s: &str) -> String {
 /// the syntax tree, so its name and context are computed here and passed in as
 /// the starting scope. When the tree has errors, declarations are kept as
 /// best effort, a warning Diagnostic is added, and the whole file is also
-/// emitted as `syntax_error_fallback` Chunks so no source is lost. A file
-/// with no declarations still gets one `file` Chunk.
+/// emitted as `syntax_error_fallback` Chunks so no source is lost. A
+/// non-empty file that yields no Chunks, such as one holding only `using`
+/// directives, is covered by `file` Chunks instead.
 ///
 /// # Errors
 ///
@@ -450,13 +451,15 @@ impl Extractor<'_> {
     /// Returns the byte offset where the Symbol's source range should begin
     /// and the comment's exact text. Only a run of contiguous `///` lines
     /// directly above the declaration counts, or failing that one `/** */`
-    /// block ending directly above it. When code shares the declaration's line
-    /// before `start`, or no comment is found, it returns `(start, "")`.
+    /// block that is the last non-whitespace text before the declaration's
+    /// line; blank lines may separate that block from the declaration. When
+    /// code shares the declaration's line before `start`, or no comment is
+    /// found, it returns `(start, "")`.
     ///
-    /// [inferred] Requiring the comment to touch the declaration keeps an
+    /// [inferred] Requiring `///` lines to touch the declaration keeps an
     /// unrelated comment from being attached after a blank line. The text is
-    /// returned unchanged, `///` markers included, so the documentation is a
-    /// verbatim slice of the file like every other stored string.
+    /// returned unchanged, comment markers included, so the documentation is
+    /// a verbatim slice of the file like every other stored string.
     fn documentation(&self, start: usize) -> (usize, String) {
         // Attach only contiguous XML doc lines immediately above the first attribute/modifier.
         let line_start = self.source[..start].rfind('\n').map_or(0, |p| p + 1);

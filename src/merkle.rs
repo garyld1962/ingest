@@ -38,6 +38,7 @@ pub struct MerkleTree {
 ///
 /// [inferred] Stores mtime beside the hash so an unchanged mtime can skip
 /// re-reading the file on the next build.
+/// Serves FR-1 and FR-2.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FileEntry {
     /// Lowercase hex SHA-256 of the file bytes.
@@ -51,6 +52,7 @@ pub struct FileEntry {
 ///
 /// [inferred] Change detection compares content hashes, not mtimes, so a
 /// touched but unchanged file is not reported as modified.
+/// Serves FR-1 and FR-2.
 #[derive(Debug)]
 pub enum FileChange {
     /// The path exists only in the new tree.

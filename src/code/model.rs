@@ -164,7 +164,10 @@ pub struct Chunk {
     pub range: SourceRange,
     /// Verbatim source text over `range`.
     pub text: String,
-    /// symbol, type_header, syntax_split, text_split, or syntax_error_fallback.
+    /// How the chunk was cut: `symbol`, `type_header`, `type_context`,
+    /// `import`, `file`, `syntax_split`, `text_split` or
+    /// `syntax_error_fallback`. A context query may also return
+    /// `context_budget_split` for a chunk it shortened to fit the budget.
     pub strategy: String,
 }
 /// A problem found while parsing or analyzing source.

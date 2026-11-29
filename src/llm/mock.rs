@@ -22,6 +22,7 @@ use crate::llm::{EmbeddingProvider, LlmProvider};
 ///
 /// [inferred] Each entry holds the texts passed to one call, so tests can
 /// check both the batching and the total work.
+/// Serves FR-1 and FR-2.
 #[derive(Default, Clone)]
 pub struct EmbedCallLog(Arc<Mutex<Vec<Vec<String>>>>);
 
@@ -53,6 +54,7 @@ impl EmbedCallLog {
 ///
 /// [inferred] Shared through `Arc<Mutex<_>>` so the test keeps a handle
 /// after the mock moves into a `Box<dyn LlmProvider>`.
+/// Serves FR-1 and FR-2.
 #[derive(Default, Clone)]
 pub struct LlmCallLog(Arc<Mutex<Vec<String>>>);
 
@@ -76,6 +78,7 @@ impl LlmCallLog {
 ///
 /// [inferred] Equal texts get equal vectors, so similarity search over mock
 /// embeddings is repeatable across runs.
+/// Serves FR-1 and FR-2.
 pub struct MockEmbedder {
     /// Model name reported by `model_name`.
     name: String,
@@ -144,6 +147,7 @@ impl EmbeddingProvider for MockEmbedder {
 ///
 /// [inferred] Returns the same text for every prompt, so a test controls the
 /// parsed answer exactly and checks the prompts through the log.
+/// Serves FR-1 and FR-2.
 pub struct MockLlm {
     /// Model name reported by `model_name`.
     name: String,

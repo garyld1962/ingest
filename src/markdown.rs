@@ -51,7 +51,7 @@ pub fn strip_markdown(text: &str) -> String {
 /// dependency is needed and each marker is handled in one pass. Link and
 /// image URLs are dropped and only their text is kept, because URLs add
 /// tokens but little meaning for embeddings. An unclosed `[` keeps the rest
-/// of the line as text rather than failing.
+/// of the text as written rather than failing.
 fn strip_inline_markers(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let chars: Vec<char> = text.chars().collect();
@@ -149,6 +149,9 @@ pub fn strip_field_markers(text: &str) -> String {
 }
 
 /// Unit tests for the strip functions.
+///
+/// [inferred] Kept in this file so the cases sit beside the functions they
+/// pin. Serves FR-1 and FR-2.
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -147,6 +147,7 @@ pub async fn execute_with(
 ///
 /// [inferred] Carries its source files so every partial answer can cite
 /// them without re-parsing the delimiters.
+/// Serves FR-1 and FR-2.
 struct Chunk {
     /// File text wrapped in `│── file: … ──│` delimiters.
     content: String,

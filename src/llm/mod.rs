@@ -102,6 +102,7 @@ pub struct OllamaClient {
 ///
 /// [inferred] Mirrors the Ollama wire format; only the fields this crate
 /// sets are modelled.
+/// Serves FR-1 and FR-2.
 #[derive(Serialize, Clone)]
 struct OllamaGenerateRequest {
     /// Model name.
@@ -117,6 +118,7 @@ struct OllamaGenerateRequest {
 /// Sampling options for Ollama generation.
 ///
 /// [inferred] Kept to the two settings that matter for factual extraction.
+/// Serves FR-1 and FR-2.
 #[derive(Serialize, Clone)]
 struct OllamaGenerateOptions {
     /// Sampling temperature; low for repeatable answers.
@@ -126,6 +128,9 @@ struct OllamaGenerateOptions {
 }
 
 /// Response body from Ollama `/api/generate` with streaming off.
+///
+/// [inferred] Only the generated text is modelled; serde ignores the other
+/// fields Ollama returns. Serves FR-1 and FR-2.
 #[derive(Deserialize)]
 struct OllamaGenerateResponse {
     /// The generated text.
@@ -133,6 +138,9 @@ struct OllamaGenerateResponse {
 }
 
 /// Request body for Ollama `/api/embed`.
+///
+/// [inferred] `input` is a list so one request embeds a whole batch. Serves
+/// FR-1 and FR-2.
 #[derive(Serialize, Clone)]
 struct OllamaEmbedRequest {
     /// Embedding model name.
@@ -142,6 +150,9 @@ struct OllamaEmbedRequest {
 }
 
 /// Response body from Ollama `/api/embed`.
+///
+/// [inferred] Only the vectors are modelled; serde ignores the other fields
+/// Ollama returns. Serves FR-1 and FR-2.
 #[derive(Deserialize)]
 struct OllamaEmbedResponse {
     /// One vector per input text, in input order.
