@@ -1,8 +1,63 @@
+//! Index updates and freshness checks for the Code Index.
+//!
+//! An update scans the repository, reuses the parsed records of every file
+//! whose content hash is unchanged, reparses the rest, optionally runs
+//! semantic analysis, and commits the result to
+//! [`CodeStore`](crate::code::store::CodeStore) in one transaction. Freshness is decided by comparing the SHA-256 hash of each
+//! input's bytes with the stored hash, never by modification time. See
+//! docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
+//!
+//! Cache invalidation: a change to
+//! [`SCHEMA_VERSION`](crate::code::model::SCHEMA_VERSION),
+//! [`PARSER_VERSION`](crate::code::model::PARSER_VERSION), the
+//! [`IndexSettings`](crate::code::model::IndexSettings) or the canonical
+//! repository root discards every cached file, because any of them can change the records a parse produces. Semantic
+//! analysis is refreshed across the whole repository whenever any input or
+//! the helper fingerprint changes, so a relationship that points at an edited
+//! or deleted callee cannot survive in an unchanged caller.
+//!
+//! Invariant: a committed snapshot matches one consistent set of inputs. The
+//! repository is scanned again just before commit, and the update is refused
+//! if any input hash changed while it was parsing or analysing.
+//!
+//! Failure modes: unreadable or non-UTF-8 C# source, a chunk size below four
+//! bytes, or a repository edited during indexing aborts the update and leaves
+//! the previous index in place. A failing semantic helper does not abort it;
+//! see [`crate::code::semantic::analyze`].
+//!
+//! Serves FR-3, FR-9 and FR-10.
 use super::{model::*, scan, store::CodeStore, syntax::parse_csharp};
 use anyhow::{ensure, Context, Result};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+/// Brings the Code Index under `root` up to date and returns the committed
+/// state with counts of reused, reparsed and deleted files.
+///
+/// The write lock is taken with [`CodeStore::begin_update`] before the
+/// previous state is read, so two concurrent updates cannot both build on the
+/// same old snapshot. A file is reused only when its stored `content_hash`
+/// equals the hash from this scan
+/// (docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md).
+/// `rebuild` forces full invalidation, which also clears damaged metadata
+/// inside the same transaction.
+///
+/// Semantic analysis is rerun when the cache was invalidated, when any input
+/// hash or the helper fingerprint changed, or when the previous run was
+/// `unavailable` or `incomplete`, so a transient helper failure is retried on
+/// the next update. Otherwise the previous [`SemanticAnalysis`] is kept.
+/// Without `settings.semantic` the analysis is recorded as `disabled`.
+///
+/// Before commit the repository is scanned a second time. If any input hash
+/// differs from the first scan, the update fails with "Repository changed
+/// during indexing; retry index" rather than commit symbols parsed from one
+/// version of a file alongside relationships computed from another.
+///
+/// # Errors
+///
+/// Returns an error when `max_chunk_bytes` is below four, the root cannot be
+/// resolved, a source cannot be read or parsed, the store cannot be opened or
+/// written, or inputs changed during indexing. Serves FR-3, FR-9 and FR-10.
 pub async fn update_index(
     root: &Path,
     settings: IndexSettings,
@@ -99,6 +154,17 @@ pub async fn update_index(
     Ok((state, stats))
 }
 
+/// Reports whether a stored snapshot still matches the repository on disk,
+/// and why not.
+///
+/// [`super::query::Snapshot::load`] calls this, so each query response says whether its ranges can be
+/// trusted. The check rescans and hashes current inputs rather than reading
+/// timestamps
+/// (docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md),
+/// and it also compares the schema and parser versions, the canonical root,
+/// the helper fingerprint and the Git commit. It never fails: a scan error
+/// becomes a stale reason, because a snapshot that cannot be verified must
+/// not be labelled fresh. Serves FR-9 and FR-10.
 pub fn freshness(root: &Path, state: &IndexState) -> Freshness {
     let mut reasons = vec![];
     let mut changed_inputs = vec![];
