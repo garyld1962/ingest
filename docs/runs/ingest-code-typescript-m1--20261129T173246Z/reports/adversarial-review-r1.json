@@ -1,0 +1,99 @@
+{
+  "id": "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+  "absence_claims": [
+    {
+      "claim": "No runtime behaviour change found; the fmt commit equals fresh rustfmt output for all 17 files (reviewer-verified, tests not rerun)",
+      "surface": "commit fe47c72 (cargo fmt) and commit f683f62 (Clippy fixes)"
+    },
+    {
+      "claim": "No assertion was weakened or removed; changes are formatting only",
+      "surface": "tests/unit_tests.rs diff"
+    },
+    {
+      "claim": "No comment cites an FR number that is absent from the PRD/AERS",
+      "surface": "Doc comments in the changed src/** files and helpers/IngestCode.Roslyn/Program.cs"
+    },
+    {
+      "claim": "No reviewer rated any finding high; verdict is PASS, so there are no critical or major findings",
+      "surface": "Reviewer severity ratings across all three Codex lenses"
+    }
+  ],
+  "components": [
+    "Project docs and decisions",
+    "ingest-code source navigation (Rust)",
+    "Roslyn semantic helper",
+    "ingest document pipeline (Rust)",
+    "Rust integration tests"
+  ],
+  "considered_rejected": [
+    "scan.rs:4 module doc 'hashes every input that can change what the index or helper would produce' (architect, medium): rejected as overreach; the same sentence enumerates the tracked set and the next paragraph documents the generated-file exclusion",
+    "store.rs:143 CodeStore.update 'IndexState always describes exactly the file rows committed with it' (architect, medium): rejected; the sentence describes atomic commit ordering inside one transaction, and the contrived call update(&state, &[], &[], true) is a caller-contract matter owned by update_index, not a contradiction of the comment",
+    "Behaviour change hidden in fmt/clippy/docs commits: all three reviewers inspected the non-comment lines and found none; fe47c72 matches fresh rustfmt output for all 17 files",
+    "Weakened tests in tests/unit_tests.rs: reviewers found formatting-only changes",
+    "Unknown FR numbers in doc comments: none found by any reviewer",
+    "CLAUDE.md default_branch: HEAD reads `default_branch: master`, matching the PRD acceptance criterion (confirmed by lead with grep)",
+    "CLAUDE.md lint/build/test commands reference helpers/ingest-code-ts, which does not exist yet: not raised as a finding because reviewers report AERS explicitly defers those command paths to Milestone 3"
+  ],
+  "findings": [
+    "F-16",
+    "F-3",
+    "F-6",
+    "F-17",
+    "F-18",
+    "F-19",
+    "F-4",
+    "F-20",
+    "F-21",
+    "F-22",
+    "F-23",
+    "F-24",
+    "F-25",
+    "F-26"
+  ],
+  "inspected": [
+    "CLAUDE.md",
+    "docs/prds/ingest-code-typescript/PRD.md",
+    "docs/prds/ingest-code-typescript/AERS.md (requirements source, read by reviewers)",
+    "src/code/mod.rs",
+    "src/code/model.rs",
+    "src/code/store.rs",
+    "src/code/syntax.rs",
+    "src/code/query.rs",
+    "src/code/index.rs",
+    "src/code/scan.rs",
+    "src/code/semantic.rs",
+    "src/bin/ingest-code.rs",
+    "helpers/IngestCode.Roslyn/Program.cs",
+    "src/config.rs",
+    "src/extract/docx.rs",
+    "src/extract/mod.rs",
+    "src/extract/pdf.rs",
+    "src/llm/mock.rs",
+    "src/llm/mod.rs",
+    "src/main.rs",
+    "src/markdown.rs",
+    "src/merkle.rs",
+    "src/output.rs",
+    "src/store/mod.rs",
+    "src/strategy/mapreduce.rs",
+    "src/strategy/pack.rs",
+    "src/strategy/query.rs",
+    "src/strategy/rag.rs",
+    "src/tokens.rs",
+    "src/walk.rs",
+    "tests/unit_tests.rs (diff only)",
+    "commit fe47c72 compared with fresh rustfmt output (by reviewers)",
+    "commit f683f62 Clippy fixes (by reviewers)"
+  ],
+  "not_verified": [
+    "Build, clippy, dotnet build and all test suites were not rerun: reviewers ran in a read-only sandbox; only `cargo fmt --all -- --check` was run by them",
+    "CLAUDE.md runtime_probes and the pnpm/TypeScript helper commands (helpers/ingest-code-ts does not exist yet; AERS defers it to Milestone 3 per the reviewers)",
+    "docs/plans/ingest-code-typescript-m1.md, docs/decisions/** and docs/runs/** (excluded); a plan-level decision that field or method comments may inherit the module's `Serves FR-<n>` citation was therefore not checked",
+    "helpers/IngestCode.Roslyn.Tests and tests/real_documents.rs content (not in the diff; reviewers only confirmed real_documents.rs is unchanged)",
+    "Lead verification covered the cited regions of each finding, not every doc comment in the 30 changed files; claims in comments no reviewer flagged were not independently re-read by the lead",
+    "src/code/index.rs freshness body around line 195-205 was confirmed only through the `hash != state.helper_hash` line, not read in full by the lead"
+  ],
+  "outcome": "Approve",
+  "round": 1,
+  "stage": "Adversarial review"
+}

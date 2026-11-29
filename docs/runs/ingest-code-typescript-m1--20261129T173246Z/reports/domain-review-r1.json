@@ -1,0 +1,110 @@
+{
+  "id": "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+  "absence_claims": [
+    {
+      "claim": "No non-comment change other than rustfmt reflow, import reordering, the four Clippy fixes in f683f62 and the added #![warn(missing_docs)] in src/code/mod.rs; Program.cs has no non-comment change",
+      "surface": "git diff cfde27b..HEAD for src/** and helpers/IngestCode.Roslyn/Program.cs with comment lines removed"
+    },
+    {
+      "claim": "The formatting commit contains nothing beyond cargo fmt output",
+      "surface": "commit fe47c72 compared with cargo fmt --all run on the base commit"
+    },
+    {
+      "claim": "No Documentation Comment cites a Requirement that is missing from the PRD",
+      "surface": "FR citations in src/**, helpers/IngestCode.Roslyn/Program.cs, tests/** and CLAUDE.md, checked against docs/prds/ingest-code-typescript/PRD.md"
+    },
+    {
+      "claim": "No test file changed other than by the rustfmt commit",
+      "surface": "tests/** commit history in the range"
+    },
+    {
+      "claim": "No /// comment was added to a clap-derived item, so no new help text is introduced by the diff",
+      "surface": "src/main.rs and src/bin/ingest-code.rs diff"
+    }
+  ],
+  "components": [
+    "Project docs and decisions",
+    "ingest-code source navigation (Rust)",
+    "Roslyn semantic helper",
+    "ingest document pipeline (Rust)",
+    "Rust integration tests"
+  ],
+  "considered_rejected": [
+    "CLAUDE.md lint/build/test commands reference helpers/ingest-code-ts, which does not exist yet \u2014 the plan states the tradeoff (Rust and .NET parts are used until the helper exists) and required CLAUDE.md to change only its default_branch line",
+    "CLAUDE.md is committed with mode 100755 \u2014 cosmetic, no effect on the delivery contract",
+    "strategy/mapreduce.rs extract_from_chunk: a `Q0:` answer line underflows `num - 1` \u2014 a real defect, but it predates this diff; the new comment documents it accurately and the PR promises no behaviour change. Worth a separate fix",
+    "src/code/semantic.rs invoke: helper stderr is read only up to 1 MiB, so a chattier helper blocks until the timeout \u2014 pre-existing behaviour and the new comment's wording (bounded at 1 MiB) is consistent with it",
+    "src/code/scan.rs matches `*.designer.cs` case-sensitively, so `Form1.Designer.cs` is not excluded by name \u2014 pre-existing behaviour, and the comment describes it literally",
+    "Missing `[inferred]` mark on backfilled reasoning in src/code (for example Snapshot::search, Page) \u2014 the maintainability Domain has no rule for a missing mark, and FR-2 requires the mark only for document-pipeline code",
+    "parse_csharp comment says a file with no declarations gets one `file` Chunk, while a large file gets several pieces \u2014 imprecise but not a contradiction worth a finding",
+    "`// Search symbol names and source text` and `// Semantic callees` on ingest-code clap variants are loose (search is over source text; callees include unresolved syntax candidates) \u2014 plain comments, not Documentation Comments, and covered by the missing-doc-comment finding for that file",
+    "strip_inline_markers comment says an unclosed `[` keeps the rest of the line, while the scan runs over the whole text \u2014 edge-case imprecision only",
+    "`/// <summary>` on C# local functions (Point, TargetId, Owner) would raise CS1587 if documentation generation were enabled \u2014 the csproj does not enable it and the C# standard asks for these comments",
+    "Clippy fixes (map_or(false) to is_some_and, format! literals to push_str, redundant binding) \u2014 checked as behaviour-equivalent",
+    "src/code/mod.rs leaves `pub mod model/semantic/store` without an outer comment \u2014 each file has its own //! comment and the reason is stated in the module comment",
+    "Security, correctness, concurrency, performance, resilience, operability, tests, data-integrity and api-contract lenses on the code change itself \u2014 the non-comment diff is rustfmt output plus four equivalent lint fixes, so there is no new behaviour for those lenses to fault"
+  ],
+  "findings": [
+    "F-1",
+    "F-2",
+    "F-3",
+    "F-4",
+    "F-5",
+    "F-6",
+    "F-7",
+    "F-8",
+    "F-9",
+    "F-10",
+    "F-11",
+    "F-12",
+    "F-13",
+    "F-14",
+    "F-15"
+  ],
+  "inspected": [
+    "git diff cfde27b..HEAD (38 files; code-only projection with comment lines removed, to confirm non-comment changes are rustfmt output plus the four Clippy fixes)",
+    "commit f683f62 (Clippy fixes in src/markdown.rs, src/merkle.rs, src/output.rs, src/walk.rs)",
+    "commit fe47c72: re-ran cargo fmt --all on an archive of the base commit and diffed it against the commit tree (identical apart from files added by the earlier commit)",
+    "cargo fmt --all -- --check (exit 0)",
+    "cargo clippy --locked --all-targets -- -D warnings (clean)",
+    "cargo test --locked without helper env vars (all suites pass, 1 ignored)",
+    "CLAUDE.md (full)",
+    "docs/prds/ingest-code-typescript/PRD.md (requirements FR-1..FR-10, Milestone 1 acceptance criteria, risks)",
+    "docs/plans/ingest-code-typescript-m1.md (context only: constraints on CLAUDE.md, citation rule, acceptance greps)",
+    "src/code/mod.rs (full)",
+    "src/code/model.rs (full)",
+    "src/code/index.rs (full)",
+    "src/code/scan.rs (full)",
+    "src/code/store.rs (full)",
+    "src/code/semantic.rs (full)",
+    "src/code/syntax.rs (full)",
+    "src/code/query.rs (full)",
+    "src/bin/ingest-code.rs (full)",
+    "helpers/IngestCode.Roslyn/Program.cs (full)",
+    "helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj",
+    "src/config.rs, src/llm/mod.rs, src/merkle.rs (code read against the new comments)",
+    "src/extract/pdf.rs, src/walk.rs, src/markdown.rs, src/strategy/mapreduce.rs, src/strategy/rag.rs, src/store/mod.rs, src/main.rs (targeted spot checks of the new comments' factual claims)",
+    "Added comment lines of every document-pipeline file in the diff (src/config.rs, src/extract/**, src/llm/**, src/main.rs, src/markdown.rs, src/merkle.rs, src/output.rs, src/store/mod.rs, src/strategy/**, src/tokens.rs, src/walk.rs)",
+    "tests/unit_tests.rs (commit history: only the rustfmt commit touches it)",
+    "tests/code_syntax.rs lines 13-14 (context for Symbol ranges)",
+    ".claude/skills/domain-review: profiles/full.yaml, concept/maintainability.md, concept/_severity.md, standards/rust.md, standards/csharp.md",
+    "rg of every FR-<n> cited in src, Program.cs, tests and CLAUDE.md against the PRD (FR-1, 2, 3, 4, 9, 10 all exist)"
+  ],
+  "not_verified": [
+    "Worker separation: this session has no tool to dispatch domain workers, so one reviewer applied every Domain lens in a single pass instead of parallel per-Domain workers",
+    "The other concept prompts (security, correctness, architecture, tests, performance, operability, resilience, concurrency, requirements, data-integrity, api-contract, skill-prose) and the dialect/platform overlay files were not opened; those lenses were applied from the rule ids supplied in the task",
+    "jev-gate verify_code_invariants pre-audit (no .jev-gate.toml invariants found; skipped)",
+    "change_kind.py was not run; Change Kinds were assigned by extension (CLAUDE.md and PRD.md as other, .rs/.cs as code)",
+    "dotnet build -warnaserror and dotnet test for helpers/IngestCode.Roslyn (not run)",
+    "CLAUDE.md runtime_probes (not run)",
+    "Byte-for-byte equality of ingest and ingest-code --help output before and after (inferred from the diff adding only // comments on clap items, not executed)",
+    "src/extract/docx.rs, src/extract/mod.rs, src/llm/mock.rs, src/output.rs, src/tokens.rs, src/strategy/pack.rs, src/strategy/query.rs: new comments read, but their factual claims were not each checked against the code",
+    "src/llm/github.rs, src/extract/cache.rs, src/lib.rs, src/provenance.rs, src/verify.rs, src/strategy/mod.rs (not in the diff, not opened)",
+    "helpers/IngestCode.Roslyn.Tests (not opened)",
+    "docs/decisions/** and docs/runs/** content (excluded from review; only the existence of the three cited record paths was confirmed)",
+    "Whether clap derive offers a way to keep /// rustdoc on an item while leaving its help text empty"
+  ],
+  "outcome": "Needs changes",
+  "round": 1,
+  "stage": "Domain review"
+}

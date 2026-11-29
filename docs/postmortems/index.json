@@ -1,0 +1,44 @@
+[
+  {
+    "run": "ingest-code-typescript-m1--20261129T173246Z",
+    "run_folder": "docs/runs/ingest-code-typescript-m1--20261129T173246Z/",
+    "plan_slug": "ingest-code-typescript-m1",
+    "verdict": null,
+    "gate_state": "exhausted-in-documentation-pass",
+    "trigger": "terminal-state-not-success",
+    "recommendations": [
+      {
+        "id": "R-001",
+        "target": "plan-template",
+        "type": "add-rubric-rule",
+        "summary": "Do not pull formatting-only files into documentation scope; document only files with a logic change",
+        "actionable": true,
+        "confidence": "high"
+      },
+      {
+        "id": "R-002",
+        "target": "claude-md/commands",
+        "type": "tune-threshold",
+        "summary": "fix_cycle_limit.per_run of 20 was consumed by documentation-accuracy Findings before the last three review stages ran",
+        "actionable": true,
+        "confidence": "medium"
+      },
+      {
+        "id": "R-003",
+        "target": "execute-prd-skill",
+        "type": "improve-prompt",
+        "summary": "A per-item acceptance criterion was ticked on a per-file grep",
+        "actionable": false,
+        "confidence": "high"
+      },
+      {
+        "id": "R-004",
+        "target": "plan-template",
+        "type": "add-rubric-rule",
+        "summary": "An enforcing task needs write scope over every file its rule can fail on",
+        "actionable": false,
+        "confidence": "medium"
+      }
+    ]
+  }
+]
