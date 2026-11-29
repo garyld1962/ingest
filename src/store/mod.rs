@@ -242,8 +242,8 @@ impl Database {
     ///
     /// [inferred] Vectors are deleted by id first because the virtual table
     /// has no foreign key to cascade from. The deletes do not share a
-    /// transaction, so a failure part-way can leave orphan vectors that no
-    /// longer join to a chunk.
+    /// transaction, so a failure part-way can leave chunk rows without
+    /// vectors, which similarity search then never returns.
     pub fn delete_by_source_file(&self, source_file: &str) -> Result<usize> {
         // vec_documents rows are keyed by documents.id, so fan out via id set.
         let ids: Vec<i64> = self
