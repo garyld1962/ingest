@@ -2,3 +2,6 @@
 /helpers/**/bin/
 /helpers/**/obj/
 .ingest-code/
+/GuardClauses/
+/stateless/
+.lavish/
