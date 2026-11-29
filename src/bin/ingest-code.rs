@@ -23,145 +23,186 @@ use ingest::code::{index::update_index, model::IndexSettings, query::Snapshot};
 use serde::Serialize;
 use std::path::PathBuf;
 
-// Top-level arguments. `--root` is global so it can follow any subcommand.
-// Serves FR-9. The clap-derived items in this file carry plain `//` comments
-// rather than `///`, because clap copies `///` text into `--help` output and
-// this change must not alter the CLI's behaviour.
+/// Top-level arguments of `ingest-code`.
+///
+/// `--root` is global so it can follow any subcommand. clap copies a `///`
+/// comment into `--help` output unless the item sets its help text itself, so
+/// every clap-derived item in this file pins that text with an explicit
+/// `about`/`long_about` or `help`/`long_help` attribute. The comments can then
+/// explain the design without changing what the CLI prints. Serves FR-9.
 #[derive(Parser)]
 #[command(
     name = "ingest-code",
     version,
-    about = "C# source navigation with exact source provenance"
+    about = "C# source navigation with exact source provenance",
+    long_about = None
 )]
 struct Cli {
-    // Repository root to index or query; defaults to the current directory.
-    #[arg(long, global = true, default_value = ".")]
+    /// Repository root to index or query; defaults to the current directory.
+    #[arg(long, global = true, default_value = ".", help = None, long_help = None)]
     root: PathBuf,
-    // The subcommand to run.
+    /// The subcommand to run.
     #[command(subcommand)]
     command: Commands,
 }
-// The subcommands. `Index` is the only one that writes; the rest read one
-// snapshot and report its freshness. Serves FR-9 and FR-10.
+/// The subcommands of `ingest-code`.
+///
+/// `Index` is the only one that writes; the rest read one snapshot and report
+/// its freshness. Serves FR-9 and FR-10.
 #[derive(Subcommand)]
 enum Commands {
-    /// Scan C# files and transactionally update .ingest-code/index.sqlite.
+    /// Scans C# files and transactionally updates `.ingest-code/index.sqlite`.
+    #[command(
+        about = "Scan C# files and transactionally update .ingest-code/index.sqlite",
+        long_about = None
+    )]
     Index {
-        // Repository to index; overrides `--root` when given.
+        /// Repository to index; overrides `--root` when given.
+        #[arg(help = None, long_help = None)]
         location: Option<PathBuf>,
-        // Discard every cached record and reparse all files.
-        #[arg(long)]
+        /// Discard every cached record and reparse all files.
+        #[arg(long, help = None, long_help = None)]
         rebuild: bool,
-        // Largest source chunk in bytes; at least four.
-        #[arg(long, default_value_t = 8192)]
+        /// Largest source chunk in bytes; at least four.
+        #[arg(long, default_value_t = 8192, help = None, long_help = None)]
         max_chunk_bytes: usize,
-        // Index generated, vendor and build-output files that are skipped by default.
-        #[arg(long)]
+        /// Index generated, vendor and build-output files that are skipped by default.
+        #[arg(long, help = None, long_help = None)]
         include_generated: bool,
-        /// Explicitly load projects through Roslyn/MSBuild design-time evaluation.
-        #[arg(long)]
+        /// Run semantic analysis by loading projects through the Roslyn helper.
+        /// Off by default so that plain indexing never starts a helper process.
+        #[arg(
+            long,
+            help = "Explicitly load projects through Roslyn/MSBuild design-time evaluation",
+            long_help = None
+        )]
         semantic: bool,
-        // Path to `IngestCode.Roslyn.dll`, required for semantic analysis.
-        #[arg(long)]
+        /// Path to `IngestCode.Roslyn.dll`, required for semantic analysis.
+        #[arg(long, help = None, long_help = None)]
         helper: Option<PathBuf>,
-        // Project or solution path relative to the repository.
-        #[arg(long)]
+        /// Project or solution path relative to the repository.
+        #[arg(long, help = None, long_help = None)]
         project: Option<String>,
-        // MSBuild configuration passed to the helper.
-        #[arg(long, default_value = "Debug")]
+        /// MSBuild configuration passed to the helper.
+        #[arg(long, default_value = "Debug", help = None, long_help = None)]
         configuration: String,
-        // One target framework to select in a multi-target project.
-        #[arg(long)]
+        /// One target framework to select in a multi-target project.
+        #[arg(long, help = None, long_help = None)]
         target_framework: Option<String>,
-        // Seconds before the helper is killed and analysis reports `unavailable`.
-        #[arg(long, default_value_t = 120)]
+        /// Seconds before the helper is killed and analysis reports `unavailable`.
+        #[arg(long, default_value_t = 120, help = None, long_help = None)]
         semantic_timeout_seconds: u64,
     },
-    // Report index totals, settings and semantic analysis status.
+    /// Report index totals, settings and semantic analysis status.
+    #[command(about = None, long_about = None)]
     Status,
-    // Find symbols by name or qualified name.
+    /// Find symbols by name or qualified name.
+    #[command(about = None, long_about = None)]
     FindSymbol(Lookup),
-    // Like `FindSymbol`, restricted to methods.
+    /// Like `FindSymbol`, restricted to methods.
+    #[command(about = None, long_about = None)]
     FindMethod(Lookup),
-    // List the symbols of the index or of one file.
+    /// List the symbols of the index or of one file.
+    #[command(about = None, long_about = None)]
     Outline {
-        // Restrict the outline to this repository-relative path.
-        #[arg(long)]
+        /// Restrict the outline to this repository-relative path.
+        #[arg(long, help = None, long_help = None)]
         path: Option<String>,
-        // Page window.
+        /// Page window.
         #[command(flatten)]
         page: Pagination,
     },
-    // Search symbol names and source text.
+    /// Search symbol names and source text.
+    #[command(about = None, long_about = None)]
     Search {
-        // Text to search for.
+        /// Text to search for.
+        #[arg(help = None, long_help = None)]
         query: String,
-        // Restrict the search to this repository-relative path.
-        #[arg(long)]
+        /// Restrict the search to this repository-relative path.
+        #[arg(long, help = None, long_help = None)]
         path: Option<String>,
-        // Page window.
+        /// Page window.
         #[command(flatten)]
         page: Pagination,
     },
-    // Return a symbol's source and surrounding context within a token budget.
+    /// Return a symbol's source and surrounding context within a token budget.
+    #[command(about = None, long_about = None)]
     Context {
-        // Symbol selector.
+        /// Symbol selector.
+        #[arg(help = None, long_help = None)]
         symbol: String,
-        // Disambiguate by repository-relative path.
-        #[arg(long)]
+        /// Disambiguate by repository-relative path.
+        #[arg(long, help = None, long_help = None)]
         path: Option<String>,
-        // Disambiguate an overload by signature.
-        #[arg(long)]
+        /// Disambiguate an overload by signature.
+        #[arg(long, help = None, long_help = None)]
         signature: Option<String>,
-        // Approximate token budget for the returned context.
-        #[arg(long, default_value_t = 4000)]
+        /// Approximate token budget for the returned context.
+        #[arg(long, default_value_t = 4000, help = None, long_help = None)]
         budget: usize,
-        // Also include related declarations from semantic analysis.
-        #[arg(long)]
+        /// Also include related declarations from semantic analysis.
+        #[arg(long, help = None, long_help = None)]
         related: bool,
     },
-    // Semantic references to a symbol.
+    /// Semantic references to a symbol.
+    #[command(about = None, long_about = None)]
     References(Related),
-    // Semantic callers of a symbol.
+    /// Semantic callers of a symbol.
+    #[command(about = None, long_about = None)]
     Callers(Related),
-    // Semantic callees of a symbol.
+    /// Semantic callees of a symbol.
+    #[command(about = None, long_about = None)]
     Callees(Related),
-    // Semantic implementations of an interface or overridable member.
+    /// Semantic implementations of an interface or overridable member.
+    #[command(about = None, long_about = None)]
     Implementations(Related),
 }
-// Arguments shared by `find-symbol` and `find-method`. Serves FR-9.
+/// Arguments shared by `find-symbol` and `find-method`.
+///
+/// One struct serves both so the two commands cannot drift apart in the
+/// filters they accept. Serves FR-9.
 #[derive(Args)]
+#[command(about = None, long_about = None)]
 struct Lookup {
-    // Symbol name or qualified name.
+    /// Symbol name or qualified name.
+    #[arg(help = None, long_help = None)]
     symbol: String,
-    // Restrict matches to this repository-relative path.
-    #[arg(long)]
+    /// Restrict matches to this repository-relative path.
+    #[arg(long, help = None, long_help = None)]
     path: Option<String>,
-    // Restrict matches to this signature.
-    #[arg(long)]
+    /// Restrict matches to this signature.
+    #[arg(long, help = None, long_help = None)]
     signature: Option<String>,
-    // Page window.
+    /// Page window.
     #[command(flatten)]
     page: Pagination,
 }
-// Offset and limit for paged results. Every list command is paged so a large
-// repository cannot produce an unbounded response; the envelope reports
-// totals so a caller can tell a page was cut. Serves FR-10.
+/// Offset and limit for paged results.
+///
+/// Every list command is paged so a large repository cannot produce an
+/// unbounded response; the envelope reports totals so a caller can tell a
+/// page was cut. Serves FR-10.
 #[derive(Args)]
+#[command(about = None, long_about = None)]
 struct Pagination {
-    // Most items to return.
-    #[arg(long, default_value_t = 50)]
+    /// Most items to return.
+    #[arg(long, default_value_t = 50, help = None, long_help = None)]
     limit: usize,
-    // Items to skip before the page starts.
-    #[arg(long, default_value_t = 0)]
+    /// Items to skip before the page starts.
+    #[arg(long, default_value_t = 0, help = None, long_help = None)]
     offset: usize,
 }
-// Arguments shared by the relationship subcommands. Serves FR-9.
+/// Arguments shared by the relationship subcommands.
+///
+/// `references`, `callers`, `callees` and `implementations` differ only in
+/// the direction they query, so they share one argument shape. Serves FR-9.
 #[derive(Args)]
+#[command(about = None, long_about = None)]
 struct Related {
-    // Symbol selector.
+    /// Symbol selector.
+    #[arg(help = None, long_help = None)]
     symbol: String,
-    // Page window.
+    /// Page window.
     #[command(flatten)]
     page: Pagination,
 }
