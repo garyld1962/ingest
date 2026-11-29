@@ -499,8 +499,10 @@ impl Extractor<'_> {
     ///
     /// [inferred] Hashing those fields makes the id stable when the same bytes
     /// are indexed again, distinct for every split of one Symbol, and new
-    /// whenever the range moves, so a stale Chunk id never points at
-    /// different text.
+    /// whenever the range moves. The id identifies a position (path, Symbol,
+    /// range and strategy), not content: an edit that keeps those four the
+    /// same keeps the id while the text changes. Callers detect changed text
+    /// by comparing [`ParsedFile::content_hash`], not the Chunk id.
     fn chunk(&self, start: usize, end: usize, symbol_id: Option<&str>, strategy: &str) -> Chunk {
         Chunk {
             id: hash_bytes(
