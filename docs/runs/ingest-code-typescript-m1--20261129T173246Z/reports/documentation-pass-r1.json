@@ -1,0 +1,103 @@
+{
+  "id": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1",
+  "absence_claims": [
+    {
+      "claim": "No doc comment cites a Requirement that the PRD folder does not define; the only ids cited are FR-1, FR-2, FR-3, FR-4, FR-9 and FR-10.",
+      "surface": "All 28 changed code files"
+    },
+    {
+      "claim": "Every function, method, struct, enum, trait, named field, variant, const and static has a `///` comment, and every file has a `//!` module comment that names an FR.",
+      "surface": "All 27 changed Rust files except src/bin/ingest-code.rs and src/main.rs"
+    },
+    {
+      "claim": "Every type, method, local function, field and property has an XML documentation comment, and every type comment has `<remarks>` that name an FR.",
+      "surface": "helpers/IngestCode.Roslyn/Program.cs"
+    },
+    {
+      "claim": "Every cited Decision Record path (0001, 0002, 0003 under docs/decisions/ingest-code-typescript-m1/) exists.",
+      "surface": "All 28 changed code files"
+    }
+  ],
+  "components": [
+    "Project docs and decisions",
+    "ingest-code source navigation (Rust)",
+    "Roslyn semantic helper",
+    "ingest document pipeline (Rust)",
+    "Rust integration tests"
+  ],
+  "considered_rejected": [
+    "src/llm/mock.rs EmbedCallLog and LlmCallLog: the single tuple field has no `///` of its own. Rejected because the struct comment states what the wrapped Arc<Mutex<Vec<..>>> holds, and the two types have no named field to carry a comment.",
+    "src/code/query.rs ContextItem and ContextResult: short type comments. Rejected because each names FR-10 and states the purpose (the reason a chunk was chosen; an account of what did not fit), which is thin but not a name restatement.",
+    "src/code/mod.rs, src/extract/mod.rs, src/llm/mod.rs: `pub mod model; semantic; store; docx; pdf; mock` declarations carry no outer `///`. Rejected because each module file has its own `//!` comment, which is the module's Documentation Comment under the standard.",
+    "src/code/model.rs SCHEMA_VERSION and module comment say a differing schema stamp causes a rebuild. Rejected as a separate finding: the code does rebuild when the stamp differs and the state still parses; the incompatible-shape case is already carried by the two store.rs fingerprints.",
+    "src/store/mod.rs VEC_AUTO_EXT: the comment describes the registration rather than the value. Rejected because it does say what the Once guards and that repeated calls are safe.",
+    "tests/unit_tests.rs lines 15-17: a plain `//` note says ingest is a binary crate and tests live in each module, which no longer matches the file. Rejected because it is not a Documentation Comment and predates this change.",
+    "src/strategy/query.rs answer_one_question: 'the best evidence is always included' fails only when the top chunk alone exceeds 6000 tokens. Rejected as an edge case outside default chunk sizes.",
+    "src/code/syntax.rs is_type: says type kinds 'can enclose members' although `delegate` cannot. Rejected as immaterial wording.",
+    "Unknown requirements: every cited id (FR-1, FR-2, FR-3, FR-4, FR-9, FR-10) is defined in docs/prds/ingest-code-typescript/PRD.md and listed in AERS.md; `AR-PDF-PAGE-MARKERS` in pdf.rs is an accepted risk from CLAUDE.md, not a Requirement."
+  ],
+  "findings": [
+    "F-3",
+    "F-5",
+    "F-6",
+    "F-8",
+    "F-9",
+    "F-16",
+    "F-18",
+    "F-19",
+    "F-20",
+    "F-21",
+    "F-22",
+    "F-25",
+    "F-26",
+    "F-27"
+  ],
+  "inspected": [
+    "helpers/IngestCode.Roslyn/Program.cs",
+    "src/bin/ingest-code.rs",
+    "src/code/index.rs",
+    "src/code/mod.rs",
+    "src/code/model.rs",
+    "src/code/query.rs",
+    "src/code/scan.rs",
+    "src/code/semantic.rs",
+    "src/code/store.rs",
+    "src/code/syntax.rs",
+    "src/config.rs",
+    "src/extract/docx.rs",
+    "src/extract/mod.rs",
+    "src/extract/pdf.rs",
+    "src/llm/mock.rs",
+    "src/llm/mod.rs",
+    "src/main.rs",
+    "src/markdown.rs",
+    "src/merkle.rs",
+    "src/output.rs",
+    "src/store/mod.rs",
+    "src/strategy/mapreduce.rs",
+    "src/strategy/pack.rs",
+    "src/strategy/query.rs",
+    "src/strategy/rag.rs",
+    "src/tokens.rs",
+    "src/walk.rs",
+    "tests/unit_tests.rs",
+    ".claude/skills/domain-review/standards/rust.md",
+    ".claude/skills/domain-review/standards/csharp.md",
+    "docs/prds/ingest-code-typescript/PRD.md (FR definitions)",
+    "docs/prds/ingest-code-typescript/AERS.md (FR ids)",
+    "docs/runs/ingest-code-typescript-m1--20261129T173246Z/receipt.md (earlier finding summaries, read for context only)",
+    "git show c1f84f7 (documentation-pass commit diff)",
+    "Cargo.lock (tree-sitter versions named by PARSER_VERSION)"
+  ],
+  "not_verified": [
+    "tests/unit_tests.rs: every function has a doc comment (checked by script and by reading each comment), but only about 15 of the roughly 110 test comments were compared line by line with the test body",
+    "Whether each reasoning comment that lacks the `[inferred]` mark was written by the agent that wrote the code; none of the four rules covers a missing mark, so it was not assessed",
+    "Behaviour of tree-sitter-c-sharp for file_scoped_namespace_declaration (whether its node text ends at the semicolon), which the EnclosingContext.signature comment depends on",
+    "System.Text.Json behaviour for the corrected Program.JsonOptions remark was judged from knowledge of the library, not by running the helper",
+    "src/strategy/mod.rs, src/extract/cache.rs, src/llm/github.rs, src/provenance.rs, src/verify.rs and src/lib.rs are not in the changed-file list and were not checked",
+    "No lint, build or test command was run in this round"
+  ],
+  "outcome": "Needs changes",
+  "round": 1,
+  "stage": "Documentation pass"
+}

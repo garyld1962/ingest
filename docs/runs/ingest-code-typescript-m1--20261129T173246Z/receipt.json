@@ -1,0 +1,4515 @@
+{
+  "schema_version": 2,
+  "run_id": "ingest-code-typescript-m1--20261129T173246Z",
+  "plan_slug": "ingest-code-typescript-m1",
+  "plan_sha": "6058f33e2315e2469e32054f376a4bb5e3fe329a68f13070b9f3dcaa407e35ad",
+  "base_sha": "cfde27b81923b6e04e68b7d912670cb1a92a5286",
+  "repo": {
+    "root_commit": "e4488ba0fc683c1f84f7c38f4f73070422d184cf",
+    "origin": "git@github.com:garyld1962/ingest.git"
+  },
+  "launch": {
+    "branch": "execute-plan/ingest-code-typescript-m1-20261129T165259Z",
+    "commands": {
+      "build": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+      "defaultBranch": "master",
+      "lint": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+      "test": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore"
+    },
+    "flags": {
+      "modelRouting": "auto"
+    }
+  },
+  "started_at": "2026-11-29T17:33:07Z",
+  "settings": {
+    "accepted_risks": [
+      {
+        "file": "tests/real_documents.rs",
+        "reason": "pdf-extract 0.7 omits form-feed (\\x0C) page separators; tracked via #[ignore] acceptance test until PDF backend replacement.",
+        "target": "test_pdf_extraction_marks_page_boundaries"
+      }
+    ],
+    "adversarial_review": "on",
+    "fix_cycle_limit": {
+      "per_finding": 3,
+      "per_run": 20
+    },
+    "minimum_grade": "senior"
+  },
+  "stages": [
+    {
+      "name": "PRD validation",
+      "notes": "Ready (structural 0, ontology Ready, composite 0; recorded in the plan for PRD 3abd16dfc951, which is unchanged)",
+      "result": "Passed",
+      "recorded_at": "2026-11-29T17:33:48Z"
+    },
+    {
+      "name": "Planning",
+      "result": "Passed",
+      "recorded_at": "2026-11-29T17:33:48Z"
+    },
+    {
+      "name": "Implementation",
+      "result": "Passed",
+      "recorded_at": "2026-11-29T17:51:44Z"
+    },
+    {
+      "name": "Milestone review",
+      "notes": "the only milestone ends with the last task; the Domain review covers the same diff",
+      "result": "Skipped",
+      "skip_reason": "not applicable",
+      "recorded_at": "2026-11-29T17:51:44Z"
+    },
+    {
+      "name": "Checkpoint",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/checkpoint/r1"
+      ],
+      "result": "Passed",
+      "recorded_at": "2026-11-29T17:57:37Z"
+    },
+    {
+      "domains": [
+        "concept/security",
+        "concept/correctness",
+        "concept/architecture",
+        "concept/tests",
+        "concept/performance",
+        "concept/operability",
+        "concept/resilience",
+        "concept/concurrency",
+        "concept/requirements",
+        "concept/maintainability",
+        "concept/data-integrity",
+        "concept/api-contract",
+        "dialect/csharp-async"
+      ],
+      "name": "Domain review",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2"
+      ],
+      "result": "Passed",
+      "recorded_at": "2026-11-29T18:15:04Z"
+    },
+    {
+      "name": "Adversarial review",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+      ],
+      "result": "Passed",
+      "recorded_at": "2026-11-29T18:24:20Z"
+    },
+    {
+      "domains": [
+        "concept/maintainability"
+      ],
+      "name": "Documentation pass",
+      "notes": "the run reached the per_run fix-cycle limit (20) at F-30",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r3"
+      ],
+      "result": "Failed",
+      "recorded_at": "2026-11-29T19:09:18Z"
+    },
+    {
+      "name": "Professional review",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T19:09:18Z"
+    },
+    {
+      "name": "Plan alignment",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T19:09:18Z"
+    },
+    {
+      "name": "PRD acceptance",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T19:09:18Z"
+    }
+  ],
+  "domains": [
+    "concept/security",
+    "concept/correctness",
+    "concept/architecture",
+    "concept/tests",
+    "concept/performance",
+    "concept/operability",
+    "concept/resilience",
+    "concept/concurrency",
+    "concept/requirements",
+    "concept/maintainability",
+    "concept/data-integrity",
+    "concept/api-contract",
+    "dialect/csharp-async"
+  ],
+  "findings": [
+    {
+      "evidence": "src/code/model.rs:140: src/code/syntax.rs:370-375 sets `source_range: SourceRange::new(self.source, start, node.end_byte())` where `start` comes from `self.documentation(node.start_byte())`, and `declaration_range: SourceRange::new(self.source, node.start_byte(), node.end_byte())`. tests/code_syntax.rs:13-14 asserts source_range.start_line == 3 and declaration_range.start_line == 4. The Roslyn helper binds on DeclarationRange.StartByte (Program.cs:397), so the meaning is part of the Helper Protocol.",
+      "fingerprint": {
+        "file": "src/code/model.rs",
+        "rule": "stale-doc-comment",
+        "source": "concept/maintainability",
+        "target": "Symbol"
+      },
+      "id": "F-1",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The comments on Symbol.source_range and Symbol.declaration_range describe the wrong spans. declaration_range is documented as \"Range of the declaration header\", but the extractor stores the whole declaration node including its body. source_range is documented as \"the whole declaration, including its body\", but it also starts at the leading documentation comment.",
+      "history": [
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:04:57Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:06:44Z",
+          "cause": "fix committed 73363b237191294f938e0b5fb45669398fcb9d36"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:15:04Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/domain-review/r2: src/code/model.rs:137-145 now says source_range starts where `documentation` starts and ends at the end of the body, and declaration_range is the whole declaration node without the leading documentation comment. This matches src/code/syntax.rs:370-375 (source_range from the `documentation()` start, declaration_range from node.start_byte() to node.end_byte()) and tests/code_syntax.rs:13-14."
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/query.rs:48: src/code/query.rs:200 `Response { protocol_version: PROTOCOL_VERSION, ...`. src/code/model.rs:36-37 says of the same constant: \"The query response currently reports the same number; FR-10 later gives the response its own version.\" The two new comments contradict each other.",
+      "fingerprint": {
+        "file": "src/code/query.rs",
+        "rule": "stale-doc-comment",
+        "source": "concept/maintainability",
+        "target": "Response"
+      },
+      "id": "F-2",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "Response.protocol_version is documented as \"Version of this envelope shape, separate from the Helper Protocol\", but the code fills it with the Helper Protocol constant. The separate envelope version is FR-10 work that has not landed.",
+      "history": [
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:04:57Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:07:38Z",
+          "cause": "fix committed c6b2d8b2982a9a1dfda0c360be53c8e9307c8e2e"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:15:04Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/domain-review/r2: src/code/query.rs:48-51 now says the field is currently the Helper Protocol version and FR-10 will add a separate envelope version. This matches query.rs:203 `protocol_version: PROTOCOL_VERSION` and the PROTOCOL_VERSION comment at model.rs:33-38."
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/scan.rs:19: src/code/scan.rs:163-164 `if root.join(&rel).is_file() { let bytes = std::fs::read(root.join(&rel))?;` \u2014 `Path::is_file` and `fs::read` resolve symlinks, and `obj` itself may be a symlinked directory, so a linked restore asset outside the root is read and hashed.",
+      "fingerprint": {
+        "file": "src/code/scan.rs",
+        "rule": "stale-doc-comment",
+        "source": "concept/maintainability",
+        "target": "scan"
+      },
+      "id": "F-3",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2",
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The module comment states the invariant \"the scan never reads outside the selected root. Symbolic links are not followed\". The walk does skip symlinks, but the restore-asset step reads `obj/project.assets.json` and `obj/project.nuget.cache` through `is_file()` and `fs::read`, both of which follow symlinks.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:04:57Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:36:14Z",
+          "cause": "fix committed 9c8a20b3442d0cf49bd97a2cf584e139d61110cd"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: The module comment now limits the no-reads-outside-root invariant to the walk and adds a paragraph saying the restore-asset step opens obj/project.assets.json and obj/project.nuget.cache with calls that follow symbolic links. The `scan` comment's walk rules, restore-asset hashing and error list match the code (follow_links(false), hidden-directory filter, std::fs::read on restore assets)."
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/syntax.rs:452: src/code/syntax.rs:480-484: `let prefix = self.source[..line_start].trim_end(); if prefix.ends_with(\"*/\")` \u2014 `trim_end` removes intervening blank lines, so `/** doc */\\n\\n\\nclass A {}` attaches the block to A.",
+      "fingerprint": {
+        "file": "src/code/syntax.rs",
+        "rule": "stale-doc-comment",
+        "source": "concept/maintainability",
+        "target": "Extractor.documentation"
+      },
+      "id": "F-4",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2",
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+      ],
+      "severity": "minor",
+      "state": "Verified",
+      "summary": "The comment says a `/** */` block counts only when it ends directly above the declaration, and that requiring the comment to touch the declaration keeps an unrelated comment from attaching after a blank line. That holds for `///` runs only; the block-comment path tolerates any number of blank lines.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:04:57Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:35:12Z",
+          "cause": "fixed by the Documentation pass; re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1: Lines 452-462 now say a `/** */` block counts when it is the last non-whitespace text before the declaration's line and that blank lines may separate it, and limit the touch rule to `///` lines. This matches the `prefix.trim_end().ends_with(\"*/\")` path at lines 483-490."
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/store.rs:12: src/code/index.rs:74 `let previous = if rebuild { None } else { store.state()? };` runs before the `p.schema_version != SCHEMA_VERSION` check at line 77; src/code/store.rs:101-106 `state()` returns \"Invalid index metadata; rebuild index\" when the JSON does not match the current shape. Snapshot::load fails the same way. FR-3 (Milestone 2) changes the IndexState shape.",
+      "fingerprint": {
+        "file": "src/code/store.rs",
+        "rule": "stale-doc-comment",
+        "source": "concept/maintainability",
+        "target": "store module comment: SCHEMA_VERSION rebuild claim"
+      },
+      "id": "F-5",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The module comment says a change to the stored serde form \"is handled by bumping SCHEMA_VERSION, which makes the next index run rebuild from scratch\". That is true for ParsedFile rows but not for an incompatible IndexState change: the stored state is deserialized before the version is compared, so the next run fails and asks for a manual rebuild.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:04:57Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1; target not in the symbol list"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:37:05Z",
+          "cause": "fix committed 8660847d2b131f0dc72a1fdeb96186d37604d4f6"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: The module comment now says the rebuild happens 'provided the stored IndexState still parses' and that an incompatible IndexState shape fails with a rebuild hint. This matches update_index, which calls store.state() (deserialize, 'Invalid index metadata; rebuild index') before comparing schema_version."
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "helpers/IngestCode.Roslyn/Program.cs:46: Program.cs:56 `if (!MSBuildLocator.IsRegistered) MSBuildLocator.RegisterDefaults();` precedes the `try` at line 58; RegisterDefaults throws when no MSBuild instance is found. The Rust side still degrades correctly (semantic.rs:225 treats a non-zero exit as unavailable), so only the comment is wrong.",
+      "fingerprint": {
+        "file": "helpers/IngestCode.Roslyn/Program.cs",
+        "rule": "stale-doc-comment",
+        "source": "concept/maintainability",
+        "target": "Program.Main"
+      },
+      "id": "F-6",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2",
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The remarks say any exception becomes an `unavailable` response and the method always returns 0. MSBuild registration and response serialization sit outside the try block, so a machine with no .NET SDK/MSBuild instance gets an unhandled exception and a non-zero exit instead.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:05:09Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:37:57Z",
+          "cause": "fix committed e03644b42128b5276966beebfdbc4ebc57cb5c20"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: Remarks now say exceptions from reading the request or analysis become an `unavailable` response with exit 0, while MSBuild registration and response writing run outside the handler and end the process non-zero. The code has RegisterDefaults() before the try and SerializeAsync after it; semantic.rs invoke() turns a non-zero exit into an error that analyze() reports as `unavailable`."
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/model.rs:162: model.rs:162 lists \"symbol, type_header, syntax_split, text_split, or syntax_error_fallback\". syntax.rs emits `type_context` (lines 402, 405), `import` (251) and `file` (172); query.rs:602 emits `context_budget_split`.",
+      "fingerprint": {
+        "file": "src/code/model.rs",
+        "rule": "stale-doc-comment",
+        "source": "concept/maintainability",
+        "target": "Chunk"
+      },
+      "id": "F-7",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2"
+      ],
+      "severity": "minor",
+      "state": "Verified",
+      "summary": "The comment on Chunk.strategy lists five values but the code emits four more. The line predates this change, but the documentation pass left it in place next to the new comments.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:05:09Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:35:22Z",
+          "cause": "fixed by the Documentation pass; re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1: Chunk.strategy (lines 167-170) now lists symbol, type_header, type_context, import, file, syntax_split, text_split, syntax_error_fallback and context_budget_split. These are exactly the labels emitted in src/code/syntax.rs (lines 171, 173, 252, 391, 403, 552, 554) and src/code/query.rs line 605."
+        }
+      ]
+    },
+    {
+      "evidence": "src/bin/ingest-code.rs:36: src/bin/ingest-code.rs:26-29 states the choice; lines 36-167 show `//` above each clap item, with `///` only on `Index` (48) and `semantic` (61). standards/rust.md: \"Every struct, enum ... Every struct field, enum variant\" carries its own Documentation Comment.",
+      "fingerprint": {
+        "file": "src/bin/ingest-code.rs",
+        "rule": "missing-doc-comment",
+        "source": "concept/maintainability",
+        "target": "Cli"
+      },
+      "id": "F-8",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "Cli, Commands, Lookup, Pagination and Related, and nearly all of their fields and variants, carry plain `//` comments instead of rustdoc. The Rust Documentation Standard requires a `///` comment on every struct, enum, field and variant. The file explains the choice (clap copies `///` into --help), so this is a deliberate trade against the standard that no decision record or standard exception covers.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:05:09Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:39:27Z",
+          "cause": "fix committed f903ca83dff2ccbfbb42f58501e59b1db01dea34"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: `struct Cli` at line 40 has a `///` comment at lines 26-32 that explains the global --root, the pinned help text and cites FR-9; both fields have `///` comments."
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/main.rs:26: src/main.rs: the `//` block above `struct Cli` explains the choice; `enum Strategy` (162) and `enum OutputFormat` (175) and their variants have `//` comments only.",
+      "fingerprint": {
+        "file": "src/main.rs",
+        "rule": "missing-doc-comment",
+        "source": "concept/maintainability",
+        "target": "Cli"
+      },
+      "id": "F-9",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "Cli, Strategy and OutputFormat and their fields and variants carry plain `//` comments instead of rustdoc, for the same clap --help reason as in ingest-code.rs. The Rust Documentation Standard requires `///` on each.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:05:09Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:40:53Z",
+          "cause": "fix committed f6fcd455cdcfebdea4fa5b9cf69c8c17b2d3206b"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: `struct Cli` at line 28 has a `///` comment at lines 14-20 with reasoning and 'Serves FR-1 and FR-2', and its `command` field has a `///` comment."
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/llm/mock.rs:26: Script over the changed files: the doc block above each of `pub struct EmbedCallLog` (26), `LlmCallLog` (57), `MockEmbedder` (79), `MockLlm` (147) contains no `FR-`.",
+      "fingerprint": {
+        "file": "src/llm/mock.rs",
+        "rule": "reasoning-free-doc-comment",
+        "source": "concept/maintainability",
+        "target": "EmbedCallLog"
+      },
+      "id": "F-10",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2"
+      ],
+      "severity": "minor",
+      "state": "Verified",
+      "summary": "The type comments on EmbedCallLog, LlmCallLog, MockEmbedder and MockLlm give reasoning but name no Requirement. The Rust standard asks each type comment to name the FR it serves; only the module comment does.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:05:09Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:35:22Z",
+          "cause": "fixed by the Documentation pass; re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1: EmbedCallLog (line 25), LlmCallLog (57), MockEmbedder (81) and MockLlm (150) each now end with 'Serves FR-1 and FR-2.' after their reasoning."
+        }
+      ]
+    },
+    {
+      "evidence": "src/merkle.rs:42: Doc blocks above `pub struct FileEntry` (42) and `pub enum FileChange` (55) contain no `FR-`.",
+      "fingerprint": {
+        "file": "src/merkle.rs",
+        "rule": "reasoning-free-doc-comment",
+        "source": "concept/maintainability",
+        "target": "FileEntry"
+      },
+      "id": "F-11",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2"
+      ],
+      "severity": "minor",
+      "state": "Verified",
+      "summary": "The type comments on FileEntry and FileChange give reasoning but name no Requirement, unlike MerkleTree in the same file.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:05:09Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:35:22Z",
+          "cause": "fixed by the Documentation pass; re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1: FileEntry (line 41) and FileChange (line 55) now carry 'Serves FR-1 and FR-2.' after their reasoning."
+        }
+      ]
+    },
+    {
+      "evidence": "src/llm/mod.rs:106: Doc blocks at src/llm/mod.rs:106, 121, 130, 137, 146 contain no `FR-`; lines 130-146 are single-line restatements such as \"Request body for Ollama `/api/embed`.\"",
+      "fingerprint": {
+        "file": "src/llm/mod.rs",
+        "rule": "reasoning-free-doc-comment",
+        "source": "concept/maintainability",
+        "target": "OllamaGenerateRequest"
+      },
+      "id": "F-12",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2"
+      ],
+      "severity": "minor",
+      "state": "Verified",
+      "summary": "The five Ollama wire structs (OllamaGenerateRequest, OllamaGenerateOptions, OllamaGenerateResponse, OllamaEmbedRequest, OllamaEmbedResponse) have type comments with no Requirement, and the last three give no reasoning either.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:05:19Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:35:22Z",
+          "cause": "fixed by the Documentation pass; re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1: All five Ollama wire structs (lines 101-160) now have an `[inferred]` reasoning sentence and 'Serves FR-1 and FR-2.'"
+        }
+      ]
+    },
+    {
+      "evidence": "src/strategy/mapreduce.rs:150: Doc block above `struct Chunk` at src/strategy/mapreduce.rs:150 contains no `FR-`.",
+      "fingerprint": {
+        "file": "src/strategy/mapreduce.rs",
+        "rule": "reasoning-free-doc-comment",
+        "source": "concept/maintainability",
+        "target": "Chunk"
+      },
+      "id": "F-13",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2"
+      ],
+      "severity": "minor",
+      "state": "Verified",
+      "summary": "The type comment on the map-phase Chunk struct gives reasoning but names no Requirement.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:05:19Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:35:22Z",
+          "cause": "fixed by the Documentation pass; re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1: Lines 145-150: the comment keeps its reasoning and now ends 'Serves FR-1 and FR-2.'"
+        }
+      ]
+    },
+    {
+      "evidence": "helpers/IngestCode.Roslyn/Program.cs:292: Program.cs:284-293 (IndexedDocument: `<summary>` and `<param>` only) and 273-282 (IndexedDeclaration: `<remarks>` without `FR-`).",
+      "fingerprint": {
+        "file": "helpers/IngestCode.Roslyn/Program.cs",
+        "rule": "reasoning-free-doc-comment",
+        "source": "concept/maintainability",
+        "target": "Analyzer.IndexedDocument"
+      },
+      "id": "F-14",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2"
+      ],
+      "severity": "minor",
+      "state": "Verified",
+      "summary": "Analyzer.IndexedDocument has a summary and params but no `<remarks>` reasoning and no Requirement. Analyzer.IndexedDeclaration (line 281) has remarks but also names no Requirement. The C# standard asks for both on every type.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:05:19Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:35:22Z",
+          "cause": "fixed by the Documentation pass; re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1: Lines 289-292 add `<remarks>` with reasoning and 'Serves FR-9'; Analyzer.IndexedDeclaration (lines 275-278) also names FR-9 now."
+        }
+      ]
+    },
+    {
+      "acceptance_criterion": "Every public item in the FR-2 file list has a documentation comment citing `Serves FR-<n>`; retrofitted document-pipeline rationale carries `[inferred]`.",
+      "evidence": "docs/prds/ingest-code-typescript/PRD.md:256: Script over src/code/*.rs: 20 of 29 `pub fn` doc blocks contain no `FR-` (for example store.rs index_path, CodeStore::open, CodeStore::update; query.rs Snapshot::load, Snapshot::search, Snapshot::context; model.rs SourceRange::new). Plan acceptance checks (docs/plans/ingest-code-typescript-m1.md:124, 141, 157, 176, 257) only grep each file for one `Serves FR-[0-9]+`.",
+      "fingerprint": {
+        "file": "docs/prds/ingest-code-typescript/PRD.md",
+        "rule": "partial-delivery",
+        "source": "concept/requirements",
+        "target": "Every public item in the FR-2 file list has a documentation comment citing `Serves FR-<n>`"
+      },
+      "id": "F-15",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/domain-review/r2"
+      ],
+      "severity": "minor",
+      "state": "Recorded",
+      "summary": "This acceptance criterion is ticked, but as worded it is not met: most public functions and all public fields in the FR-2 file list have Documentation Comments that cite no Requirement. The plan verified the citation per file with a grep, and the Documentation Standard asks for it per module and type, so the tick rests on a narrower reading than the criterion states.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:05:19Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/domain-review/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/syntax.rs:497: Comment: 'new whenever the range moves, so a stale Chunk id never points at different text.' The id is hash_bytes of \"{path}\\0{symbol_id}\\0{start}\\0{end}\\0{strategy}\"; the symbol id (syntax.rs:339-341) hashes kind, name, parameter key and path, not the body. Changing `return 1;` to `return 2;` keeps path, symbol id, offsets and strategy, so the same Chunk id now names different text. Raised by all three reviewers (medium); confirmed by lead.",
+      "fingerprint": {
+        "file": "src/code/syntax.rs",
+        "rule": "stale-doc-comment",
+        "source": "adversarial-review",
+        "target": "Extractor.chunk"
+      },
+      "id": "F-16",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The comment claims a stale Chunk id never points at different text, but the id does not hash the content.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:23:45Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:41:55Z",
+          "cause": "fix committed d777bed4161dea3b19648a79efedcf3570b846b3"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: The comment now says the id hashes path, owning Symbol id, byte range and strategy, and 'identifies a position ... not content', with changed text detected by ParsedFile::content_hash. The code hashes exactly `{path}\\0{symbol_id}\\0{start}\\0{end}\\0{strategy}`."
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "docs/prds/ingest-code-typescript/PRD.md:256: PRD FR-2: every module, public item and C# type or member 'shall carry a documentation comment that explains invariants, failure modes and tradeoffs, and cites Serves FR-<n>'. Rough counts at HEAD: src/code/model.rs about 133 public items vs 18 citations; query.rs 59 vs 8; store.rs 9 vs 2; src/llm/mock.rs 17 vs 1; src/merkle.rs 16 vs 2. Examples: `Snapshot.find` is only 'Paginated [`Snapshot::matches`].'; `EmbedCallLog.len` is only 'Number of `embed` calls made so far.'; also `SourceRange` fields, `SourceRange.new`, `CodeStore.begin_update`, `Config.load`, `FileEntry`, C# `Analysis.Status`. `#![warn(missing_docs)]` checks presence only. Raised by all three reviewers (medium). The excluded plan was not checked for a decision allowing items to inherit a module citation.",
+      "fingerprint": {
+        "file": "docs/prds/ingest-code-typescript/PRD.md",
+        "rule": "partial-delivery",
+        "source": "adversarial-review",
+        "target": "Milestone 1 acceptance criterion: every public item cites `Serves FR-<n>`"
+      },
+      "id": "F-17",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+      ],
+      "severity": "minor",
+      "state": "Recorded",
+      "summary": "The ticked FR-2 acceptance box says every public item cites `Serves FR-<n>`, but most item-level comments carry no citation and some carry no reasoning.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:23:45Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/extract/docx.rs:21: Comment: 'a missing or unreadable `styles.xml` falls back to the built-in `Heading1`..`Heading9` names'. `read_style_map` returns the empty `map` at lines 58-64 when `archive.by_name(\"word/styles.xml\")` or `read_to_string` fails; the `Heading{i}` entries are inserted only at lines 104-107 after a successful parse. Such documents lose heading recognition. 'Fails only when the file is not a zip or has no word/document.xml' also omits the `File::open` and document read errors. Raised by skeptic and minimalist (medium); confirmed by lead.",
+      "fingerprint": {
+        "file": "src/extract/docx.rs",
+        "rule": "stale-doc-comment",
+        "source": "adversarial-review",
+        "target": "extract"
+      },
+      "id": "F-18",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r3"
+      ],
+      "severity": "major",
+      "state": "Unresolved",
+      "summary": "The comment says a missing or unreadable styles.xml falls back to the built-in Heading1..Heading9 names, but that path returns an empty map.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:23:45Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:42:49Z",
+          "cause": "fix committed 908027ada46406484c0e957705360c5304d10662"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:57:12Z",
+          "cause": "reported again by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:58:10Z",
+          "cause": "fix committed 908027ada46406484c0e957705360c5304d10662"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T19:08:44Z",
+          "cause": "reported again by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r3"
+        },
+        {
+          "state": "Unresolved",
+          "time": "2026-11-29T19:09:18Z",
+          "cause": "Exhausted"
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/store/mod.rs:243: Comment: 'a failure part-way can leave orphan vectors that no longer join to a chunk.' Code: every `DELETE FROM vec_documents WHERE rowid = ?1` runs first with `?`, then `DELETE FROM documents WHERE source_file = ?1`. A failure mid-way leaves `documents` rows whose vectors are gone. Raised by skeptic (low) and minimalist (medium); confirmed by lead.",
+      "fingerprint": {
+        "file": "src/store/mod.rs",
+        "rule": "stale-doc-comment",
+        "source": "adversarial-review",
+        "target": "Database.delete_by_source_file"
+      },
+      "id": "F-19",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The documented partial-failure outcome is reversed: vectors are deleted first, so a failure leaves chunk rows without vectors, not orphan vectors.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:23:45Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:43:39Z",
+          "cause": "fix committed 7e14e96a9bd0c9f2b7625de5baccad81ee709f6c"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: The comment now says the deletes do not share a transaction, so a failure part-way can leave chunk rows without vectors. The code deletes vec_documents rows one by one and then the documents rows, with no transaction."
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/model.rs:204: Comment on `Relationship.target_name`: 'Target name as written at the site.' Program.cs:475 supplies `target?.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) ?? node.ToString()`, so a resolved call carries a display signature and only unbound sites carry source text. Raised by skeptic (medium) and architect (low); confirmed by lead.",
+      "fingerprint": {
+        "file": "src/code/model.rs",
+        "rule": "stale-doc-comment",
+        "source": "adversarial-review",
+        "target": "Relationship"
+      },
+      "id": "F-20",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "`target_name` is documented as the name written at the site, but for resolved semantic edges it is a compiler display string.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:24:00Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:44:32Z",
+          "cause": "fix committed 03b283437f46232524fe7fecd51d1b42e3bb7765"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: `target_name` now says a syntax candidate or unbound site carries the source text (`new` for target-typed new) and a resolved semantic edge carries the compiler's display name. This matches syntax.rs (text of function/type node or \"new\") and Program.cs (target?.ToDisplayString(...) ?? node.ToString())."
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/query.rs:6: Module doc: 'Queries use only the stored index'. `Snapshot::load` line 110 calls `freshness(root, &state)`, which rescans input files and recomputes `helper_fingerprint`; semantic.rs:59-61 runs `Command::new(\"dotnet\").arg(\"--list-sdks\").output()` with no timeout. A syntax lookup therefore depends on the live working tree and can wait on the toolchain. Raised by architect (medium); confirmed by lead.",
+      "fingerprint": {
+        "file": "src/code/query.rs",
+        "rule": "stale-doc-comment",
+        "source": "adversarial-review",
+        "target": "Snapshot.load"
+      },
+      "id": "F-21",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The module says queries use only the stored index, but loading a snapshot rescans the repository and runs `dotnet --list-sdks`.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:24:00Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:45:43Z",
+          "cause": "fix committed 08bc799dca3ff0f7ab70409f02b79fe1c1e19fdd"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: The comment now says loading is not a pure index read: it calls freshness, which rescans and hashes the repository inputs and fingerprints a configured helper by running `dotnet --list-sdks`. The code calls freshness(root, &state), which calls scan::scan and helper_fingerprint."
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/store.rs:12: Module doc: 'A change to that form is handled by bumping SCHEMA_VERSION, which makes the next index run rebuild from scratch.' `state()` runs `serde_json::from_str(&s).context(\"Invalid index metadata; rebuild index\")` and index.rs:74 propagates it (`store.state()?`) before the `p.schema_version != SCHEMA_VERSION` check at line 77. An incompatible `IndexState` shape gives an error asking for a manual rebuild, not an automatic one. Raised by architect (medium); confirmed by lead from the cited lines.",
+      "fingerprint": {
+        "file": "src/code/store.rs",
+        "rule": "stale-doc-comment",
+        "source": "adversarial-review",
+        "target": "CodeStore.state"
+      },
+      "id": "F-22",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The module says a record-form change is handled by bumping SCHEMA_VERSION and rebuilding, but an incompatible state shape fails to deserialize before the version is compared.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:24:00Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:37:05Z",
+          "cause": "fix committed 8660847d2b131f0dc72a1fdeb96186d37604d4f6"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: The comment says it returns None when nothing is committed and fails with a rebuild hint when the stored JSON does not match the current record shape. The code uses .optional() and serde_json::from_str with context 'Invalid index metadata; rebuild index'."
+        }
+      ],
+      "raised": [
+        {
+          "from": "minor",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "helpers/IngestCode.Roslyn/Program.cs:161: CLAUDE.md:7: 'Every SourceRange uses UTF-8 byte offsets ... matching source[start_byte..end_byte] verbatim.' Comment: 'in a file that starts with one its bytes sit 3 earlier than the file's own.' Lines 369-371 build the range with `ByteRange.From(source, location.SourceSpan)` over Roslyn text with no BOM adjustment. The comment is accurate; the contract and the code disagree. This behaviour predates the diff. Raised by skeptic and architect (medium).",
+      "fingerprint": {
+        "file": "helpers/IngestCode.Roslyn/Program.cs",
+        "rule": "untraced-non-negotiable",
+        "source": "adversarial-review",
+        "target": "AnalysisDiagnostic"
+      },
+      "id": "F-23",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+      ],
+      "severity": "minor",
+      "state": "Recorded",
+      "summary": "The newly tracked CLAUDE.md promises raw-file byte coordinates for every SourceRange, while the new comment records that compiler diagnostic ranges are 3 bytes early in BOM-prefixed files.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:24:00Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "helpers/IngestCode.Roslyn/Program.cs:31: Comment: 'Case-sensitive matching makes a request that misspells a field fail loudly instead of binding to the wrong property.' The options set only `PropertyNamingPolicy = SnakeCaseLower` and `PropertyNameCaseInsensitive = false`; no unmapped-member handling is configured, so `Target_Framework` or `Project` is skipped and the nullable property stays null. Raised by skeptic and minimalist (low); confirmed by lead from the options shown.",
+      "fingerprint": {
+        "file": "helpers/IngestCode.Roslyn/Program.cs",
+        "rule": "stale-doc-comment",
+        "source": "adversarial-review",
+        "target": "Program.JsonOptions"
+      },
+      "id": "F-24",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+      ],
+      "severity": "nit",
+      "state": "Verified",
+      "summary": "The comment says case-sensitive matching makes a misspelled field fail loudly, but System.Text.Json silently ignores unmapped properties.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:24:00Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1; target not in the symbol list"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:35:22Z",
+          "cause": "fixed by the Documentation pass; re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1: Lines 31-34 now say a field whose name differs only in case is ignored, its property keeps the default, and the serializer does not reject it. The 'fail loudly' claim is gone."
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/query.rs:487: Comment: 'Candidates are added in priority order: the requested declarations, the imports of their files, their enclosing types'. The second `for symbol in &matches` loop pushes one file's imports and then that symbol's enclosing types before moving to the next match, so the first match's enclosing types precede the second file's imports and can consume their budget. Raised by skeptic (low); confirmed by lead.",
+      "fingerprint": {
+        "file": "src/code/query.rs",
+        "rule": "stale-doc-comment",
+        "source": "adversarial-review",
+        "target": "Snapshot.context"
+      },
+      "id": "F-25",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The documented global priority (all imports, then enclosing types) differs from the per-match ordering the code uses.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:24:08Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:45:43Z",
+          "cause": "fix committed 08bc799dca3ff0f7ab70409f02b79fe1c1e19fdd"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:48Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: The comment gives the order as all requested declarations, then per match its file's imports followed by its enclosing types, then with include_related the resolved callers and callees and the test candidates. The two loops over `matches` and the include_related block follow that order, and the budget and cut rules match the binary-search code."
+        }
+      ],
+      "raised": [
+        {
+          "from": "nit",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/semantic.rs:38: Comment: 'Returns `None` when the helper or one of those files cannot be read, which freshness reports as a changed or unavailable helper.' index.rs:203 adds the stale reason only under `if hash != state.helper_hash`; when indexing already stored `None`, a later `None` gives no reason. Raised by skeptic (low); lead confirmed the comparison line only.",
+      "fingerprint": {
+        "file": "src/code/semantic.rs",
+        "rule": "stale-doc-comment",
+        "source": "adversarial-review",
+        "target": "helper_fingerprint"
+      },
+      "id": "F-26",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1",
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "A `None` fingerprint is reported as a helper problem only when it differs from the stored one, not whenever the helper is unavailable.",
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-11-29T18:24:08Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/adversarial-review/r1"
+        },
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:50Z",
+          "cause": "severity raised to major by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:46:32Z",
+          "cause": "fix committed b9eeeed476013091241e4da7633880aa24b9087e"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:55Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: The comment now says None is returned when the helper or a tracked file cannot be read and that freshness reports a helper problem only when the fingerprint differs from the stored one. freshness() pushes its reason only on `hash != state.helper_hash`."
+        }
+      ],
+      "raised": [
+        {
+          "from": "nit",
+          "report": "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+        }
+      ]
+    },
+    {
+      "evidence": "src/code/query.rs:11: Lines 11-12: 'wrapped in a [`Response`] envelope that carries the envelope version, provenance, freshness ...'. Response.protocol_version (lines 48-52) says 'Currently the Helper Protocol version ... because the envelope has no version of its own yet', and line 203 fills it with PROTOCOL_VERSION. The F-2 fix corrected the field comment but left this sentence.",
+      "fingerprint": {
+        "file": "src/code/query.rs",
+        "rule": "stale-doc-comment",
+        "source": "documentation-pass",
+        "target": "query module comment: envelope version claim"
+      },
+      "id": "F-27",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The module comment says the Response envelope carries the envelope version, which the corrected field comment in the same file denies.",
+      "history": [
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:34:59Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r1; target not in the symbol list"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:45:43Z",
+          "cause": "fix committed 08bc799dca3ff0f7ab70409f02b79fe1c1e19fdd"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T18:57:55Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2: The module comment now says the envelope 'carries the Helper Protocol version only for now; FR-10 gives it a version of its own'. response_with_scope sets protocol_version: PROTOCOL_VERSION, and the Response.protocol_version field comment says the same."
+        }
+      ]
+    },
+    {
+      "evidence": "src/main.rs:40: src/main.rs lines 34-40: `// The `ingest` subcommands. The existing `///` comments on variants and fields are the CLI help text and stay unchanged.` / `// [inferred] `init` and `embed` share [`run_embed`]; ...` / `#[derive(Subcommand)]` / `enum Commands {`. The Rust standard requires a `///` comment on every enum, with design reasoning and an `FR-<n>` citation. `Cli`, `Strategy` and `OutputFormat` in the same file were converted to `///` in commit f6fcd45; `Commands` was left out.",
+      "fingerprint": {
+        "file": "src/main.rs",
+        "rule": "missing-doc-comment",
+        "source": "documentation-pass",
+        "target": "Commands"
+      },
+      "id": "F-28",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2"
+      ],
+      "severity": "major",
+      "state": "Verified",
+      "summary": "The `Commands` enum has no rustdoc comment. Its description is written as ordinary `//` lines, so rustdoc does not see it, and it cites no requirement.",
+      "history": [
+        {
+          "state": "Open",
+          "time": "2026-11-29T18:57:12Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r2"
+        },
+        {
+          "state": "Fix claimed",
+          "time": "2026-11-29T18:59:02Z",
+          "cause": "fix committed c17a2632bba8097cb73088c74e85cd275209bf7a"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-11-29T19:09:18Z",
+          "cause": "re-checked by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r3: Commands has a rustdoc comment at lines 34-41 with [inferred] reasoning and 'Serves FR-1 and FR-2', and an explicit about/long_about at lines 43-46; `ingest --help` still prints 'Aggregate file corpus for LLM consumption with provenance tracking'."
+        }
+      ]
+    },
+    {
+      "evidence": "src/strategy/query.rs:111: Comment lines 110-111: 'Chunks are added in similarity order until the next one would exceed the budget, so the best evidence is always included.' Code lines 139-143: `for doc in &similar { let chunk_tokens = ...; if budget_used + chunk_tokens > MAX_RETRIEVAL_CONTEXT_TOKENS { break; } ...`. With budget_used == 0 and a top chunk over 6000 tokens (possible for a database built with `ingest embed --max-chunk-tokens` above 6000), the loop breaks with context_parts empty.",
+      "fingerprint": {
+        "file": "src/strategy/query.rs",
+        "rule": "stale-doc-comment",
+        "source": "documentation-pass",
+        "target": "answer_one_question"
+      },
+      "id": "F-29",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r3"
+      ],
+      "severity": "major",
+      "state": "Unresolved",
+      "summary": "The comment says the best evidence is always included in the prompt, but the loop stops before adding the first chunk when that chunk alone exceeds the 6000-token budget, so the prompt can carry no context at all.",
+      "history": [
+        {
+          "state": "Open",
+          "time": "2026-11-29T19:08:44Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r3"
+        },
+        {
+          "state": "Unresolved",
+          "time": "2026-11-29T19:09:18Z",
+          "cause": "Exhausted"
+        }
+      ]
+    },
+    {
+      "evidence": "src/tokens.rs:88: Comment lines 87-88: 'A whitespace-only preamble joins the next section instead of forming its own, and trailing whitespace-only lines are dropped.' Code lines 93-102: every line, blank or not, is appended to `current` (`current.push_str(line); current.push('\\n');`), and the final `if !current.trim().is_empty() { sections.push(current); }` pushes the whole string. For '# A\\nbody\\n\\n   \\n' the single section returned is '# A\\nbody\\n\\n   \\n', trailing blank lines included.",
+      "fingerprint": {
+        "file": "src/tokens.rs",
+        "rule": "stale-doc-comment",
+        "source": "documentation-pass",
+        "target": "split_on_headings"
+      },
+      "id": "F-30",
+      "reports": [
+        "ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r3"
+      ],
+      "severity": "major",
+      "state": "Unresolved",
+      "summary": "The comment says trailing whitespace-only lines are dropped, but they are kept at the end of the last section; only a text that is whitespace throughout yields nothing.",
+      "history": [
+        {
+          "state": "Open",
+          "time": "2026-11-29T19:08:44Z",
+          "cause": "reported by ingest-code-typescript-m1--20261129T173246Z/documentation-pass/r3"
+        },
+        {
+          "state": "Unresolved",
+          "time": "2026-11-29T19:09:18Z",
+          "cause": "Exhausted"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "change_kinds": {
+    "CLAUDE.md": "other",
+    "docs/decisions/INDEX.md": "other",
+    "docs/decisions/index.json": "other",
+    "docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md": "other",
+    "docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md": "other",
+    "docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md": "other",
+    "docs/plans/ingest-code-typescript-m1.md": "other",
+    "docs/prds/ingest-code-typescript/PRD.md": "other",
+    "docs/runs/ingest-code-typescript-m1--20261129T165259Z/receipt.json": "other",
+    "docs/runs/ingest-code-typescript-m1--20261129T165259Z/receipt.md": "other",
+    "helpers/IngestCode.Roslyn/Program.cs": "code",
+    "src/bin/ingest-code.rs": "code",
+    "src/code/index.rs": "code",
+    "src/code/mod.rs": "code",
+    "src/code/model.rs": "code",
+    "src/code/query.rs": "code",
+    "src/code/scan.rs": "code",
+    "src/code/semantic.rs": "code",
+    "src/code/store.rs": "code",
+    "src/code/syntax.rs": "code",
+    "src/config.rs": "code",
+    "src/extract/docx.rs": "code",
+    "src/extract/mod.rs": "code",
+    "src/extract/pdf.rs": "code",
+    "src/llm/mock.rs": "code",
+    "src/llm/mod.rs": "code",
+    "src/main.rs": "code",
+    "src/markdown.rs": "code",
+    "src/merkle.rs": "code",
+    "src/output.rs": "code",
+    "src/store/mod.rs": "code",
+    "src/strategy/mapreduce.rs": "code",
+    "src/strategy/pack.rs": "code",
+    "src/strategy/query.rs": "code",
+    "src/strategy/rag.rs": "code",
+    "src/tokens.rs": "code",
+    "src/walk.rs": "code",
+    "tests/unit_tests.rs": "code"
+  },
+  "applied": {
+    "1": 4281738086,
+    "2": 712649177,
+    "3": 1712045011,
+    "4": 2295862478,
+    "5": 2360716300,
+    "6": 4256067769,
+    "7": 764296416,
+    "8": 2997765113,
+    "9": 3052045435,
+    "10": 3065763906,
+    "11": 2048582507,
+    "12": 1196515851,
+    "13": 1841314302,
+    "14": 175465779,
+    "15": 3506616495,
+    "16": 3456971704,
+    "17": 1300617632,
+    "18": 3888335502,
+    "19": 1865796701,
+    "20": 1981505832,
+    "21": 1784247075,
+    "22": 2586457007,
+    "23": 3107251697,
+    "24": 1716436794,
+    "25": 672083963,
+    "26": 2297014572,
+    "27": 4288296248,
+    "28": 3671150247,
+    "29": 4188559155,
+    "30": 678412379,
+    "31": 574950430,
+    "32": 1434837144,
+    "33": 2048037552,
+    "34": 448192821,
+    "35": 1681493554,
+    "36": 2785981896,
+    "37": 1552639103,
+    "38": 2342143853,
+    "39": 2672044675,
+    "40": 2356726505,
+    "41": 731844677,
+    "42": 3452602303,
+    "43": 153362397,
+    "44": 899283485,
+    "45": 973753006,
+    "46": 2928517949,
+    "47": 2678633007,
+    "48": 1797038633,
+    "49": 64389183,
+    "50": 1739345869,
+    "51": 3653990982,
+    "52": 397590801,
+    "53": 656152482,
+    "54": 1870480884,
+    "55": 2389179230,
+    "56": 392864160,
+    "57": 2864835254,
+    "58": 2538361484,
+    "59": 3938702574,
+    "60": 1876652539,
+    "61": 2952614580,
+    "62": 1117407026,
+    "63": 2478534656,
+    "64": 1239669890,
+    "65": 2953546060,
+    "66": 2717495754,
+    "67": 212335047,
+    "68": 2813057932,
+    "69": 531462758,
+    "70": 995133259,
+    "71": 2244645104,
+    "72": 582539983,
+    "73": 648637167,
+    "74": 2798582537,
+    "75": 1867867035,
+    "76": 2932915709,
+    "77": 179151144,
+    "78": 3971721342,
+    "79": 1560128529,
+    "80": 333655955,
+    "81": 653611831,
+    "82": 16133898,
+    "83": 3028218425,
+    "84": 891716041,
+    "85": 2392885120,
+    "86": 3555484068,
+    "87": 2626413584,
+    "88": 284327099,
+    "89": 1311888793,
+    "90": 343616710,
+    "91": 3193339529,
+    "92": 2236703287,
+    "93": 623202948,
+    "94": 3878714044,
+    "95": 2610544923,
+    "96": 3178056578,
+    "97": 1863603752,
+    "98": 3779867343,
+    "99": 1087708941,
+    "100": 3608061513,
+    "101": 2302457375,
+    "102": 188400763,
+    "103": 4004530311,
+    "104": 3078373069,
+    "105": 610004375,
+    "106": 98460389,
+    "107": 3179832437,
+    "108": 1234786617,
+    "109": 1770841610,
+    "110": 4093878632,
+    "111": 10485647,
+    "112": 2483546054,
+    "113": 497287774,
+    "114": 3866893788,
+    "115": 4159340939,
+    "116": 3557707119,
+    "117": 1890690273,
+    "118": 2354227014,
+    "119": 1629137296,
+    "120": 1038470967,
+    "121": 1281374967,
+    "122": 3762182624,
+    "123": 4039959396,
+    "124": 3331710344,
+    "125": 2213189089,
+    "126": 1943430704,
+    "127": 1454000301,
+    "128": 1537812223,
+    "129": 1180353974,
+    "130": 2208941414,
+    "131": 128894033,
+    "132": 3334402959,
+    "133": 1172703163,
+    "134": 4083125737,
+    "135": 2534771319,
+    "136": 2247769727,
+    "137": 301440009,
+    "138": 2789952664,
+    "139": 3521953751,
+    "140": 3743082640,
+    "141": 1942148332,
+    "142": 345273461,
+    "143": 2892362132,
+    "144": 365113321,
+    "145": 3686660057,
+    "146": 398400646,
+    "147": 1519153407,
+    "148": 652434544,
+    "149": 4162268759,
+    "150": 2354746278,
+    "151": 2764864711,
+    "152": 1807267951,
+    "153": 2040498622,
+    "154": 1992956126,
+    "155": 3412471503,
+    "156": 3217539442,
+    "157": 3792619827,
+    "158": 1276263358,
+    "159": 2764450461,
+    "160": 766336931
+  },
+  "components": [
+    {
+      "files": [
+        "CLAUDE.md",
+        "docs/decisions/**",
+        "docs/prds/ingest-code-typescript/PRD.md"
+      ],
+      "name": "Project docs and decisions"
+    },
+    {
+      "files": [
+        "src/code/mod.rs",
+        "src/code/model.rs",
+        "src/code/store.rs",
+        "src/code/syntax.rs",
+        "src/code/query.rs",
+        "src/code/index.rs",
+        "src/code/scan.rs",
+        "src/code/semantic.rs",
+        "src/bin/ingest-code.rs"
+      ],
+      "name": "ingest-code source navigation (Rust)"
+    },
+    {
+      "files": [
+        "helpers/IngestCode.Roslyn/Program.cs"
+      ],
+      "name": "Roslyn semantic helper"
+    },
+    {
+      "files": [
+        "src/**",
+        "src/markdown.rs",
+        "src/merkle.rs",
+        "src/output.rs",
+        "src/walk.rs",
+        "src/config.rs",
+        "src/main.rs",
+        "src/tokens.rs",
+        "src/extract/**",
+        "src/llm/**",
+        "src/llm/mod.rs",
+        "src/store/**",
+        "src/strategy/**"
+      ],
+      "name": "ingest document pipeline (Rust)"
+    },
+    {
+      "files": [
+        "tests/**"
+      ],
+      "name": "Rust integration tests"
+    }
+  ],
+  "evidence": [
+    {
+      "at": "Task 1 attempt 1",
+      "checks": [
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'for f in docs/decisions/ingest-code-typescript-m1/*.md; do for s in Context Decision Reasoning \"Rejected alternatives\" Consequences \"Revisit if\"; do grep -q \"$s\" \"$f\" || exit 1; done; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'grep -qi \"code index\" docs/decisions/INDEX.md && grep -qi \"content-hash\" docs/decisions/INDEX.md && grep -qi \"helper protocol\" docs/decisions/INDEX.md'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "python3 -c 'import json; d = json.load(open(\"docs/decisions/index.json\")); assert len(d) == 3'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "2707293662b7fb6381235eb975a72a98adf84040",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 2 attempt 1",
+      "checks": [
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "sh -c 'c=$(git log --format=%H -F --grep=\"Task 2 from docs/plans/ingest-code-typescript-m1.md\" | tail -1); test -n \"$c\" || exit 1; d=$(mktemp -d); git worktree add -q --detach \"$d\" \"$c^\" || exit 1; (cd \"$d\" && cargo fmt --all && git add -A && test \"$(git write-tree)\" = \"$(git rev-parse \"$c^{tree}\")\"); r=$?; git worktree remove --force \"$d\"; exit $r'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "2707293662b7fb6381235eb975a72a98adf84040",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 3 attempt 1",
+      "checks": [
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "2707293662b7fb6381235eb975a72a98adf84040",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 4 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'for f in src/code/mod.rs src/code/model.rs src/code/store.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/' src/code/store.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "2707293662b7fb6381235eb975a72a98adf84040",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 5 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'head -1 src/code/syntax.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/syntax.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "2707293662b7fb6381235eb975a72a98adf84040",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 6 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'head -1 src/code/query.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/query.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo test --locked --test code_cli --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "2707293662b7fb6381235eb975a72a98adf84040",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 7 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'for f in src/code/index.rs src/code/scan.rs src/code/semantic.rs src/bin/ingest-code.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md' src/code/scan.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' src/code/semantic.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo test --locked --test code_semantic --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "2707293662b7fb6381235eb975a72a98adf84040",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 8 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'for f in $(git diff --name-only 34caf0c -- src \":(exclude)src/code\" \":(exclude)src/bin/ingest-code.rs\"); do grep -q \"\\[inferred\\]\" \"$f\" || exit 1; head -1 \"$f\" | grep -q \"^//!\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "54d60dc0f0d9a5a47e8b616cb0c8d00b709654ed",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 9 attempt 1",
+      "checks": [
+        {
+          "command": "grep -Eq 'Serves FR-[0-9]+' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'roslyn-helper-v2/5.0.0' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "54d60dc0f0d9a5a47e8b616cb0c8d00b709654ed",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 10 attempt 1",
+      "checks": [
+        {
+          "command": "grep -q 'warn(missing_docs)' src/code/mod.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'grep -B1 \"^pub mod github;\" src/llm/mod.rs | head -1 | grep -q \"^///\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo build --locked --bins",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest-code --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj helpers/IngestCode.Roslyn.Tests",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md docs/decisions/INDEX.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'for f in src/code/*.rs src/bin/ingest-code.rs helpers/IngestCode.Roslyn/Program.cs; do grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 1$/,/^Milestone 2$/p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 7'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 2$/,\\$p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 0'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "49241e261026f0ffc8aa402b3d76e4019076c6e5",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "checkpoint:r1",
+      "checks": [
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'for f in docs/decisions/ingest-code-typescript-m1/*.md; do for s in Context Decision Reasoning \"Rejected alternatives\" Consequences \"Revisit if\"; do grep -q \"$s\" \"$f\" || exit 1; done; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'grep -qi \"code index\" docs/decisions/INDEX.md && grep -qi \"content-hash\" docs/decisions/INDEX.md && grep -qi \"helper protocol\" docs/decisions/INDEX.md'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "python3 -c 'import json; d = json.load(open(\"docs/decisions/index.json\")); assert len(d) == 3'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "sh -c 'c=$(git log --format=%H -F --grep=\"Task 2 from docs/plans/ingest-code-typescript-m1.md\" | tail -1); test -n \"$c\" || exit 1; d=$(mktemp -d); git worktree add -q --detach \"$d\" \"$c^\" || exit 1; (cd \"$d\" && cargo fmt --all && git add -A && test \"$(git write-tree)\" = \"$(git rev-parse \"$c^{tree}\")\"); r=$?; git worktree remove --force \"$d\"; exit $r'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "sh -c 'for f in src/code/mod.rs src/code/model.rs src/code/store.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/' src/code/store.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "sh -c 'head -1 src/code/syntax.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/syntax.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "sh -c 'head -1 src/code/query.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/query.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo test --locked --test code_cli --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "sh -c 'for f in src/code/index.rs src/code/scan.rs src/code/semantic.rs src/bin/ingest-code.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md' src/code/scan.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' src/code/semantic.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo test --locked --test code_semantic --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "sh -c 'for f in $(git diff --name-only 34caf0c -- src \":(exclude)src/code\" \":(exclude)src/bin/ingest-code.rs\"); do grep -q \"\\[inferred\\]\" \"$f\" || exit 1; head -1 \"$f\" | grep -q \"^//!\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "grep -Eq 'Serves FR-[0-9]+' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'roslyn-helper-v2/5.0.0' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'warn(missing_docs)' src/code/mod.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'grep -B1 \"^pub mod github;\" src/llm/mod.rs | head -1 | grep -q \"^///\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo build --locked --bins",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest-code --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj helpers/IngestCode.Roslyn.Tests",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md docs/decisions/INDEX.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'for f in src/code/*.rs src/bin/ingest-code.rs helpers/IngestCode.Roslyn/Program.cs; do grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 1$/,/^Milestone 2$/p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 7'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 2$/,\\$p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 0'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "lint",
+          "status": "passed"
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "49241e261026f0ffc8aa402b3d76e4019076c6e5",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "checkpoint:domain-review:r2",
+      "checks": [
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'for f in docs/decisions/ingest-code-typescript-m1/*.md; do for s in Context Decision Reasoning \"Rejected alternatives\" Consequences \"Revisit if\"; do grep -q \"$s\" \"$f\" || exit 1; done; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'grep -qi \"code index\" docs/decisions/INDEX.md && grep -qi \"content-hash\" docs/decisions/INDEX.md && grep -qi \"helper protocol\" docs/decisions/INDEX.md'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "python3 -c 'import json; d = json.load(open(\"docs/decisions/index.json\")); assert len(d) == 3'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "sh -c 'c=$(git log --format=%H -F --grep=\"Task 2 from docs/plans/ingest-code-typescript-m1.md\" | tail -1); test -n \"$c\" || exit 1; d=$(mktemp -d); git worktree add -q --detach \"$d\" \"$c^\" || exit 1; (cd \"$d\" && cargo fmt --all && git add -A && test \"$(git write-tree)\" = \"$(git rev-parse \"$c^{tree}\")\"); r=$?; git worktree remove --force \"$d\"; exit $r'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "sh -c 'for f in src/code/mod.rs src/code/model.rs src/code/store.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/' src/code/store.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "sh -c 'head -1 src/code/syntax.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/syntax.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "sh -c 'head -1 src/code/query.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/query.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo test --locked --test code_cli --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "sh -c 'for f in src/code/index.rs src/code/scan.rs src/code/semantic.rs src/bin/ingest-code.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md' src/code/scan.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' src/code/semantic.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo test --locked --test code_semantic --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "sh -c 'for f in $(git diff --name-only 34caf0c -- src \":(exclude)src/code\" \":(exclude)src/bin/ingest-code.rs\"); do grep -q \"\\[inferred\\]\" \"$f\" || exit 1; head -1 \"$f\" | grep -q \"^//!\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "grep -Eq 'Serves FR-[0-9]+' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'roslyn-helper-v2/5.0.0' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'warn(missing_docs)' src/code/mod.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'grep -B1 \"^pub mod github;\" src/llm/mod.rs | head -1 | grep -q \"^///\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo build --locked --bins",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest-code --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj helpers/IngestCode.Roslyn.Tests",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md docs/decisions/INDEX.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'for f in src/code/*.rs src/bin/ingest-code.rs helpers/IngestCode.Roslyn/Program.cs; do grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 1$/,/^Milestone 2$/p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 7'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 2$/,\\$p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 0'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "lint",
+          "status": "passed"
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "c6b2d8b2982a9a1dfda0c360be53c8e9307c8e2e",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Documentation pass edits",
+      "checks": [
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "c1f84f7974614b7d80bc0b844ad24745ecb0f9b1",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "checkpoint:documentation-pass:r2",
+      "checks": [
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'for f in docs/decisions/ingest-code-typescript-m1/*.md; do for s in Context Decision Reasoning \"Rejected alternatives\" Consequences \"Revisit if\"; do grep -q \"$s\" \"$f\" || exit 1; done; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'grep -qi \"code index\" docs/decisions/INDEX.md && grep -qi \"content-hash\" docs/decisions/INDEX.md && grep -qi \"helper protocol\" docs/decisions/INDEX.md'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "python3 -c 'import json; d = json.load(open(\"docs/decisions/index.json\")); assert len(d) == 3'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "sh -c 'c=$(git log --format=%H -F --grep=\"Task 2 from docs/plans/ingest-code-typescript-m1.md\" | tail -1); test -n \"$c\" || exit 1; d=$(mktemp -d); git worktree add -q --detach \"$d\" \"$c^\" || exit 1; (cd \"$d\" && cargo fmt --all && git add -A && test \"$(git write-tree)\" = \"$(git rev-parse \"$c^{tree}\")\"); r=$?; git worktree remove --force \"$d\"; exit $r'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "sh -c 'for f in src/code/mod.rs src/code/model.rs src/code/store.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/' src/code/store.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "sh -c 'head -1 src/code/syntax.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/syntax.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "sh -c 'head -1 src/code/query.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/query.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo test --locked --test code_cli --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "sh -c 'for f in src/code/index.rs src/code/scan.rs src/code/semantic.rs src/bin/ingest-code.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md' src/code/scan.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' src/code/semantic.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo test --locked --test code_semantic --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "sh -c 'for f in $(git diff --name-only 34caf0c -- src \":(exclude)src/code\" \":(exclude)src/bin/ingest-code.rs\"); do grep -q \"\\[inferred\\]\" \"$f\" || exit 1; head -1 \"$f\" | grep -q \"^//!\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "grep -Eq 'Serves FR-[0-9]+' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'roslyn-helper-v2/5.0.0' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'warn(missing_docs)' src/code/mod.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'grep -B1 \"^pub mod github;\" src/llm/mod.rs | head -1 | grep -q \"^///\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo build --locked --bins",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest-code --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj helpers/IngestCode.Roslyn.Tests",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md docs/decisions/INDEX.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'for f in src/code/*.rs src/bin/ingest-code.rs helpers/IngestCode.Roslyn/Program.cs; do grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 1$/,/^Milestone 2$/p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 7'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 2$/,\\$p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 0'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "lint",
+          "status": "passed"
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "b9eeeed476013091241e4da7633880aa24b9087e",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "checkpoint:documentation-pass:r3",
+      "checks": [
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'for f in docs/decisions/ingest-code-typescript-m1/*.md; do for s in Context Decision Reasoning \"Rejected alternatives\" Consequences \"Revisit if\"; do grep -q \"$s\" \"$f\" || exit 1; done; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'grep -qi \"code index\" docs/decisions/INDEX.md && grep -qi \"content-hash\" docs/decisions/INDEX.md && grep -qi \"helper protocol\" docs/decisions/INDEX.md'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "python3 -c 'import json; d = json.load(open(\"docs/decisions/index.json\")); assert len(d) == 3'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "sh -c 'c=$(git log --format=%H -F --grep=\"Task 2 from docs/plans/ingest-code-typescript-m1.md\" | tail -1); test -n \"$c\" || exit 1; d=$(mktemp -d); git worktree add -q --detach \"$d\" \"$c^\" || exit 1; (cd \"$d\" && cargo fmt --all && git add -A && test \"$(git write-tree)\" = \"$(git rev-parse \"$c^{tree}\")\"); r=$?; git worktree remove --force \"$d\"; exit $r'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "sh -c 'for f in src/code/mod.rs src/code/model.rs src/code/store.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/' src/code/store.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "sh -c 'head -1 src/code/syntax.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/syntax.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "sh -c 'head -1 src/code/query.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/query.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo test --locked --test code_cli --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "sh -c 'for f in src/code/index.rs src/code/scan.rs src/code/semantic.rs src/bin/ingest-code.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md' src/code/scan.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' src/code/semantic.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo test --locked --test code_semantic --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "sh -c 'for f in $(git diff --name-only 34caf0c -- src \":(exclude)src/code\" \":(exclude)src/bin/ingest-code.rs\"); do grep -q \"\\[inferred\\]\" \"$f\" || exit 1; head -1 \"$f\" | grep -q \"^//!\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "grep -Eq 'Serves FR-[0-9]+' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'roslyn-helper-v2/5.0.0' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'warn(missing_docs)' src/code/mod.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'grep -B1 \"^pub mod github;\" src/llm/mod.rs | head -1 | grep -q \"^///\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo build --locked --bins",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest-code --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj helpers/IngestCode.Roslyn.Tests",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md docs/decisions/INDEX.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'for f in src/code/*.rs src/bin/ingest-code.rs helpers/IngestCode.Roslyn/Program.cs; do grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 1$/,/^Milestone 2$/p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 7'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 2$/,\\$p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 0'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "lint",
+          "status": "passed"
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "c17a2632bba8097cb73088c74e85cd275209bf7a",
+      "dirty": true,
+      "passed": true
+    }
+  ],
+  "tasks": [
+    {
+      "attempts": 1,
+      "commit": "5321e60f29f6e806712caa4c8e249ad8b34626f1",
+      "id": 1,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "fe47c7229655f0ab4e242c36ff730cbb84a13436",
+      "id": 2,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "f683f62",
+      "id": 3,
+      "lane": "fast_lane",
+      "model": "sonnet",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "48f63486268886dd83c29e7794eb14f1d0bc8d29",
+      "id": 4,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "4b12ea4d7d96f7b36657a558a553814a804e80eb",
+      "id": 5,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "551a97f",
+      "id": 6,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "d8e1ec3c495feb276e8cf01679e780dc1df59453",
+      "id": 7,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "54d60dc0f0d9a5a47e8b616cb0c8d00b709654ed",
+      "id": 8,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "c789240d50f3480615c4f25c8a0c7d3ce89961c1",
+      "id": 9,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "49241e261026f0ffc8aa402b3d76e4019076c6e5",
+      "id": 10,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    }
+  ],
+  "doc_standards": {
+    "helpers/IngestCode.Roslyn/Program.cs": "csharp",
+    "src/bin/ingest-code.rs": "rust",
+    "src/code/index.rs": "rust",
+    "src/code/mod.rs": "rust",
+    "src/code/model.rs": "rust",
+    "src/code/query.rs": "rust",
+    "src/code/scan.rs": "rust",
+    "src/code/semantic.rs": "rust",
+    "src/code/store.rs": "rust",
+    "src/code/syntax.rs": "rust",
+    "src/config.rs": "rust",
+    "src/extract/docx.rs": "rust",
+    "src/extract/mod.rs": "rust",
+    "src/extract/pdf.rs": "rust",
+    "src/llm/mock.rs": "rust",
+    "src/llm/mod.rs": "rust",
+    "src/main.rs": "rust",
+    "src/markdown.rs": "rust",
+    "src/merkle.rs": "rust",
+    "src/output.rs": "rust",
+    "src/store/mod.rs": "rust",
+    "src/strategy/mapreduce.rs": "rust",
+    "src/strategy/pack.rs": "rust",
+    "src/strategy/query.rs": "rust",
+    "src/strategy/rag.rs": "rust",
+    "src/tokens.rs": "rust",
+    "src/walk.rs": "rust",
+    "tests/unit_tests.rs": "rust"
+  },
+  "file_domains": {
+    "CLAUDE.md": [
+      "concept/architecture",
+      "concept/operability",
+      "concept/requirements",
+      "concept/security"
+    ],
+    "docs/prds/ingest-code-typescript/PRD.md": [
+      "concept/requirements"
+    ],
+    "helpers/IngestCode.Roslyn/Program.cs": [
+      "concept/architecture",
+      "concept/concurrency",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security",
+      "dialect/csharp-async"
+    ],
+    "src/bin/ingest-code.rs": [
+      "concept/api-contract",
+      "concept/architecture",
+      "concept/concurrency",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security"
+    ],
+    "src/code/index.rs": [
+      "concept/architecture",
+      "concept/concurrency",
+      "concept/correctness",
+      "concept/data-integrity",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security"
+    ],
+    "src/code/mod.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements"
+    ],
+    "src/code/model.rs": [
+      "concept/api-contract",
+      "concept/architecture",
+      "concept/concurrency",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security"
+    ],
+    "src/code/query.rs": [
+      "concept/api-contract",
+      "concept/architecture",
+      "concept/concurrency",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security"
+    ],
+    "src/code/scan.rs": [
+      "concept/architecture",
+      "concept/concurrency",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security"
+    ],
+    "src/code/semantic.rs": [
+      "concept/architecture",
+      "concept/concurrency",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security"
+    ],
+    "src/code/store.rs": [
+      "concept/architecture",
+      "concept/concurrency",
+      "concept/correctness",
+      "concept/data-integrity",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security"
+    ],
+    "src/code/syntax.rs": [
+      "concept/architecture",
+      "concept/concurrency",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security"
+    ],
+    "src/config.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/requirements",
+      "concept/security"
+    ],
+    "src/extract/docx.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements"
+    ],
+    "src/extract/mod.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements"
+    ],
+    "src/extract/pdf.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements"
+    ],
+    "src/llm/mock.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements",
+      "concept/tests"
+    ],
+    "src/llm/mod.rs": [
+      "concept/architecture",
+      "concept/concurrency",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security"
+    ],
+    "src/main.rs": [
+      "concept/api-contract",
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/operability",
+      "concept/requirements",
+      "concept/security"
+    ],
+    "src/markdown.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/tests"
+    ],
+    "src/merkle.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/performance",
+      "concept/requirements"
+    ],
+    "src/output.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/performance",
+      "concept/requirements"
+    ],
+    "src/store/mod.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/data-integrity",
+      "concept/maintainability",
+      "concept/performance",
+      "concept/requirements",
+      "concept/resilience",
+      "concept/security"
+    ],
+    "src/strategy/mapreduce.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements",
+      "concept/resilience"
+    ],
+    "src/strategy/pack.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements"
+    ],
+    "src/strategy/query.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements",
+      "concept/resilience"
+    ],
+    "src/strategy/rag.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements"
+    ],
+    "src/tokens.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements"
+    ],
+    "src/walk.rs": [
+      "concept/architecture",
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements",
+      "concept/security"
+    ],
+    "tests/unit_tests.rs": [
+      "concept/correctness",
+      "concept/maintainability",
+      "concept/requirements",
+      "concept/tests"
+    ]
+  },
+  "terminal_state": "Exhausted",
+  "limit_reached": {
+    "limit": "per_run",
+    "value": 20
+  },
+  "frozen_at": "2026-11-29T19:09:18Z"
+}

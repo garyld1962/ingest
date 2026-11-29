@@ -1,3 +1,11 @@
+//! Retrieval-augmented strategy for corpora too large to fit in one
+//! context window.
+//!
+//! [inferred] Chosen when the corpus exceeds the context budget and the
+//! caller has specific questions: only the chunks most similar to each
+//! question reach the model. Serves FR-1 (document-pipeline behaviour this
+//! work keeps unchanged) and FR-2.
+
 use anyhow::Result;
 
 use crate::config::Config;
@@ -5,10 +13,19 @@ use crate::provenance::{CoverageSummary, IngestResult};
 use crate::tokens;
 use crate::walk::Document;
 
-/// Chunk size for RAG embedding — smaller chunks = more precise retrieval
+/// Chunk size for RAG embedding — smaller chunks = more precise retrieval.
+///
+/// [inferred] The approximate token count of each embedded chunk; 500 is
+/// small enough for precise retrieval and large enough to keep a paragraph
+/// of context.
 const RAG_CHUNK_TOKENS: usize = 500;
 
-/// RAG strategy: chunk corpus, embed chunks, retrieve relevant chunks per question, answer
+/// RAG strategy: chunk corpus, embed chunks, retrieve relevant chunks per question, answer.
+///
+/// [inferred] Uses an in-memory database so a one-shot run leaves no files
+/// behind, and retrieves 20 candidates per question so the answering step
+/// can trim to budget. Fails when no questions are given, because retrieval
+/// needs a query.
 pub async fn execute(
     corpus: &[Document],
     questions: &[String],
@@ -26,20 +43,19 @@ pub async fn execute(
     db.init()?;
 
     // Embed the corpus with chunking
-    eprintln!("Embedding {} documents (chunk size: {} tokens)...", corpus.len(), RAG_CHUNK_TOKENS);
+    eprintln!(
+        "Embedding {} documents (chunk size: {} tokens)...",
+        corpus.len(),
+        RAG_CHUNK_TOKENS
+    );
     crate::store::embed_corpus(&db, embedder.as_ref(), corpus, RAG_CHUNK_TOKENS).await?;
 
     // retrieve more candidates, then trim to budget
     let top_k = 20;
 
-    let answers = super::query::answer_questions(
-        &db,
-        embedder.as_ref(),
-        llm.as_ref(),
-        questions,
-        top_k,
-    )
-    .await?;
+    let answers =
+        super::query::answer_questions(&db, embedder.as_ref(), llm.as_ref(), questions, top_k)
+            .await?;
 
     let coverage_summary = CoverageSummary::from_answers(&answers);
 

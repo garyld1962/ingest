@@ -1,4 +1,24 @@
 //! Versioned adapter boundary; syntax indexing does not depend on .NET availability.
+//!
+//! Semantic analysis runs in a separate helper process (`IngestCode.Roslyn`)
+//! that reads one JSON request with a `protocol_version` on stdin and writes
+//! one JSON response on stdout. Keeping the compiler out of process means
+//! syntax lookup needs no .NET runtime, and a helper problem can only reduce
+//! semantic coverage. See
+//! docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
+//!
+//! Failure modes: a missing helper, launch failure, timeout, non-zero exit,
+//! oversized or malformed response, protocol mismatch, or a response that
+//! names unknown symbols or invalid ranges all become a [`SemanticAnalysis`]
+//! with status `unavailable` and one warning diagnostic, never an index error.
+//! The syntax index is still committed, so lookup keeps working.
+//!
+//! Limits: the helper is killed after
+//! [`IndexSettings::semantic_timeout_seconds`], stdout is capped at 64 MiB and
+//! stderr at 1 MiB. Helper stderr is drained but never shown, because it can
+//! contain the analysed repository's MSBuild output.
+//!
+//! Serves FR-9 and FR-10.
 use super::model::*;
 use serde::Serialize;
 use std::path::Path;
@@ -6,6 +26,19 @@ use std::process::Stdio;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 /// Track the helper, Roslyn dependencies and available SDKs, not just the entry DLL.
+///
+/// Hashes the helper DLL, the `Microsoft.CodeAnalysis*` and
+/// `Microsoft.Build.Locator` assemblies beside it, its `.deps.json` and
+/// `.runtimeconfig.json`, and the output of `dotnet --list-sdks`. A change to
+/// any of them can change analysis results, so a new fingerprint makes the
+/// next semantic index run refresh all relationships and marks the stored
+/// snapshot stale. The hash detects version changes; it is not a dependency
+/// integrity check.
+///
+/// Returns `None` when the helper or one of those files cannot be read.
+/// [`super::index::freshness`] reports a helper problem only when the
+/// fingerprint differs from the stored one, so a helper that was unreadable
+/// both at index time and now is not reported. Serves FR-10.
 pub fn helper_fingerprint(helper: &str) -> Option<String> {
     use crate::extract::cache::hash_bytes;
     let path = Path::new(helper);
@@ -33,22 +66,54 @@ pub fn helper_fingerprint(helper: &str) -> Option<String> {
     Some(hash_bytes(&serde_json::to_vec(&hashes).ok()?))
 }
 
+/// The Helper Protocol request written to the helper's stdin.
+///
+/// Fields borrow from [`IndexSettings`] and the parsed files, so building the
+/// request copies no source text. The helper reads the files itself from
+/// `root`. See
+/// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
+/// Serves FR-9.
 #[derive(Serialize)]
 struct Request<'a> {
+    /// Must equal [`PROTOCOL_VERSION`]; the helper answers `unavailable` to
+    /// any other version.
     protocol_version: u32,
+    /// Canonical repository root the helper loads projects from.
     root: String,
+    /// Project or solution path relative to `root`, or `None` to let the
+    /// helper discover C# projects.
     project: &'a Option<String>,
+    /// MSBuild configuration, such as `Debug`.
     configuration: &'a str,
+    /// One target framework to select in a multi-target project.
     target_framework: &'a Option<String>,
+    /// The indexed files and the syntax symbols the helper may bind to.
     files: Vec<FileRequest<'a>>,
 }
+/// One indexed file in a [`Request`].
+///
+/// The helper must answer only with ids from `symbols`, which lets
+/// [`validate_response`] reject anything that does not match the syntax index.
+/// Serves FR-9.
 #[derive(Serialize)]
 struct FileRequest<'a> {
+    /// Repository-relative path with `/` separators.
     path: &'a str,
+    /// SHA-256 hash of the bytes the symbols were parsed from.
     content_hash: &'a str,
+    /// Syntax symbols for this file, with their ids and source ranges.
     symbols: &'a [Symbol],
 }
 
+/// Runs semantic analysis and always returns a result, never an error.
+///
+/// Any failure in [`invoke`] becomes status `unavailable` with one warning
+/// diagnostic that carries the cause. Semantic analysis is optional
+/// enrichment, so a missing toolchain, a timeout or a broken helper must not
+/// cost the user the syntax index they asked for. The index layer also
+/// retries an `unavailable` result on the next update. See
+/// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
+/// Serves FR-9 and FR-10.
 pub async fn analyze(
     root: &Path,
     settings: &IndexSettings,
@@ -70,6 +135,23 @@ pub async fn analyze(
         },
     }
 }
+/// Launches the helper with `dotnet`, exchanges one request and response,
+/// and validates the result.
+///
+/// stdin, stdout and stderr are serviced concurrently, because writing the
+/// whole request before reading would deadlock once the helper fills a pipe
+/// buffer. stdout is read up to one byte past 64 MiB so an oversized response
+/// is detected without reading the rest of it, and stderr is bounded at
+/// 1 MiB and discarded. The whole exchange runs under
+/// [`IndexSettings::semantic_timeout_seconds`]; on timeout the process is
+/// killed, and `kill_on_drop` covers every other early return.
+///
+/// # Errors
+///
+/// Returns an error when no helper is configured or found, `dotnet` cannot be
+/// launched, the exchange times out, the helper exits non-zero, or the
+/// response is too large, not valid JSON, or fails [`validate_response`].
+/// [`analyze`] turns every such error into `unavailable`. Serves FR-9.
 async fn invoke(
     root: &Path,
     settings: &IndexSettings,
@@ -164,6 +246,21 @@ async fn invoke(
     }
 }
 
+/// Checks that a helper response is consistent with the syntax index before
+/// it is stored.
+///
+/// The helper is a separate program, so its output is treated as untrusted.
+/// The protocol version and status must be known; every declaration and
+/// relationship must name symbol ids from `files`; and every non-call and
+/// relationship range must lie inside an indexed file, on UTF-8 character
+/// boundaries, with lines and columns that match the indexed bytes exactly.
+/// This keeps a stale or faulty helper from storing ranges that would slice
+/// the wrong source. See
+/// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
+///
+/// # Errors
+///
+/// Returns an error naming the first check that fails. Serves FR-9 and FR-10.
 pub fn validate_response(response: &SemanticAnalysis, files: &[ParsedFile]) -> anyhow::Result<()> {
     use anyhow::{ensure, Context};
     ensure!(

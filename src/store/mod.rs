@@ -1,3 +1,11 @@
+//! SQLite vector store for embedded document chunks.
+//!
+//! [inferred] Uses SQLite with the sqlite-vec extension so the index is
+//! one local file with no server, and nearest-neighbour search runs inside
+//! SQLite. This store holds document-pipeline chunks only; the code index
+//! is a separate database. Serves FR-1 (document-pipeline behaviour this
+//! work keeps unchanged) and FR-2.
+
 use anyhow::{bail, Context, Result};
 use rusqlite::{ffi, params, Connection, Error as RusqliteError};
 use serde::Serialize;
@@ -6,12 +14,19 @@ use std::sync::Once;
 
 use crate::walk::Document;
 
+/// Schema version stamped into `metadata`; 2 is the sqlite-vec layout,
+/// 1 was the legacy layout with embeddings stored in `documents`.
 const SCHEMA_VERSION: u32 = 2;
 
 /// Register sqlite-vec's entrypoint as a SQLite auto-extension so every
 /// `Connection::open` picks it up. Safe to call repeatedly.
 static VEC_AUTO_EXT: Once = Once::new();
 
+/// Register sqlite-vec once per process before any connection opens.
+///
+/// [inferred] Auto-extension registration is process-global, so a `Once`
+/// guard is the simplest way to make [`Database::open`] safe to call any
+/// number of times.
 fn ensure_vec_extension_registered() {
     VEC_AUTO_EXT.call_once(|| {
         // SAFETY: sqlite3_vec_init has the C signature required by
@@ -24,7 +39,9 @@ fn ensure_vec_extension_registered() {
                     *mut *mut std::os::raw::c_char,
                     *const ffi::sqlite3_api_routines,
                 ) -> std::os::raw::c_int,
-            >(sqlite_vec::sqlite3_vec_init as *const ())));
+            >(
+                sqlite_vec::sqlite3_vec_init as *const ()
+            )));
         }
     });
 }
@@ -32,6 +49,9 @@ fn ensure_vec_extension_registered() {
 /// Default path for the SQLite vector store, given a corpus root directory.
 /// Convention: `<location>/.ingest/db.sqlite`. Used by `init` and by
 /// auto-location in `query` when no explicit `--db` is supplied.
+///
+/// [inferred] Keeping the database beside the corpus means `query` can
+/// find it from the corpus path alone.
 pub fn default_db_path(location: &Path) -> PathBuf {
     location.join(".ingest").join("db.sqlite")
 }
@@ -39,6 +59,10 @@ pub fn default_db_path(location: &Path) -> PathBuf {
 /// Resolve the database path for a `query` invocation.
 /// If `explicit` is supplied, require it to exist. If not, probe
 /// `<search_root>/.ingest/db.sqlite`. On miss, return a helpful error.
+///
+/// [inferred] Fails instead of creating a database, because opening a
+/// missing path with SQLite would silently create an empty one and every
+/// query would return no results.
 pub fn resolve_db_path(explicit: Option<&Path>, search_root: &Path) -> Result<PathBuf> {
     if let Some(p) = explicit {
         if !p.exists() {
@@ -60,11 +84,24 @@ pub fn resolve_db_path(explicit: Option<&Path>, search_root: &Path) -> Result<Pa
     Ok(auto)
 }
 
+/// A SQLite store of document chunks and their sqlite-vec embeddings.
+///
+/// [inferred] Chunk text lives in `documents` and vectors in the
+/// `vec_documents` virtual table keyed by the same row id, so the vector
+/// table can be dropped and rebuilt at a new dimension without touching
+/// the schema of the text table. Serves FR-1 and FR-2.
 pub struct Database {
+    /// The open SQLite connection with sqlite-vec loaded.
     conn: Connection,
 }
 
 impl Database {
+    /// Open or create the database at `path` (`:memory:` for a temporary
+    /// one).
+    ///
+    /// [inferred] WAL with `synchronous = NORMAL` favours write speed during
+    /// bulk embedding over durability of the very last commit, which a
+    /// re-run can rebuild.
     pub fn open(path: &Path) -> Result<Self> {
         ensure_vec_extension_registered();
 
@@ -82,6 +119,9 @@ impl Database {
 
     /// True if the DB uses the legacy (v1) schema: `documents.embedding`
     /// BLOB column, dropped when we moved to sqlite-vec.
+    ///
+    /// [inferred] A failed probe reads as "not legacy", so a database with
+    /// no `documents` table is treated as new.
     fn has_legacy_schema(&self) -> bool {
         self.conn
             .query_row(
@@ -107,6 +147,12 @@ impl Database {
         Ok(())
     }
 
+    /// Create the current schema if missing and stamp
+    /// [`SCHEMA_VERSION`].
+    ///
+    /// [inferred] Idempotent through `IF NOT EXISTS`, so every command can
+    /// call it. The vector table is not created here because its dimension
+    /// is unknown until the first embedding arrives.
     pub fn init(&self) -> Result<()> {
         // Force a rebuild instead of silently migrating because the
         // embedding layout is not recoverable from a legacy DB.
@@ -140,6 +186,7 @@ impl Database {
         Ok(())
     }
 
+    /// Insert or replace one `metadata` value.
     pub fn set_metadata(&self, key: &str, value: &str) -> Result<()> {
         self.conn.execute(
             "INSERT INTO metadata (key, value) VALUES (?1, ?2)
@@ -149,6 +196,7 @@ impl Database {
         Ok(())
     }
 
+    /// Read one `metadata` value; `None` when the key is absent.
     pub fn get_metadata(&self, key: &str) -> Result<Option<String>> {
         let result = self.conn.query_row(
             "SELECT value FROM metadata WHERE key = ?1",
@@ -162,6 +210,12 @@ impl Database {
         }
     }
 
+    /// Fail when the stored embedding model differs from the current one.
+    ///
+    /// [inferred] Vectors from different models are not comparable, so
+    /// mixing them would return meaningless similarities. Only the model
+    /// name is compared; the provider appears in the message only. A
+    /// database with no stored model passes, as on a first embed.
     pub fn check_model_match(&self, current_model: &str, current_provider: &str) -> Result<()> {
         let stored_model = self.get_metadata("embedding_model")?;
         let stored_provider = self.get_metadata("embedding_provider")?;
@@ -183,6 +237,13 @@ impl Database {
         }
     }
 
+    /// Delete every chunk of one source file and its vectors; returns the
+    /// number of chunk rows removed.
+    ///
+    /// [inferred] Vectors are deleted by id first because the virtual table
+    /// has no foreign key to cascade from. The deletes do not share a
+    /// transaction, so a failure part-way can leave chunk rows without
+    /// vectors, which similarity search then never returns.
     pub fn delete_by_source_file(&self, source_file: &str) -> Result<usize> {
         // vec_documents rows are keyed by documents.id, so fan out via id set.
         let ids: Vec<i64> = self
@@ -193,10 +254,8 @@ impl Database {
 
         if self.vec_table_exists()? {
             for id in &ids {
-                self.conn.execute(
-                    "DELETE FROM vec_documents WHERE rowid = ?1",
-                    params![id],
-                )?;
+                self.conn
+                    .execute("DELETE FROM vec_documents WHERE rowid = ?1", params![id])?;
             }
         }
 
@@ -207,6 +266,10 @@ impl Database {
         Ok(count)
     }
 
+    /// Remove every chunk, vector and metadata value, keeping the schema.
+    ///
+    /// [inferred] Used by rebuilds; metadata is cleared too so the next
+    /// embed records the new model and dimension.
     pub fn clear_all_documents(&self) -> Result<()> {
         // Drop the vec0 virtual table entirely; dim may change on rebuild
         // (e.g. switching embedding models). It will be recreated on first
@@ -222,6 +285,7 @@ impl Database {
         Ok(())
     }
 
+    /// True once the first embedding has created `vec_documents`.
     fn vec_table_exists(&self) -> Result<bool> {
         let n: i64 = self.conn.query_row(
             "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='vec_documents'",
@@ -233,6 +297,10 @@ impl Database {
 
     /// Create the vec0 virtual table for the detected embedding dimension.
     /// Idempotent: no-op if the table already exists.
+    ///
+    /// [inferred] The dimension comes from the first vector inserted and is
+    /// recorded as `embedding_dim`. A later vector of another length is
+    /// rejected by sqlite-vec on insert rather than here.
     fn ensure_vec_table(&self, dim: usize) -> Result<()> {
         if self.vec_table_exists()? {
             return Ok(());
@@ -246,6 +314,13 @@ impl Database {
         Ok(())
     }
 
+    /// Insert one chunk, and its embedding when given; returns the row id.
+    ///
+    /// [inferred] Non-finite and zero-norm vectors are refused before any
+    /// write, because cosine distance is undefined for them and they would
+    /// corrupt rankings. The chunk and vector inserts are separate
+    /// statements, so a failed vector insert leaves a chunk row with no
+    /// vector.
     pub fn insert_document(
         &self,
         source_file: &str,
@@ -293,6 +368,10 @@ impl Database {
 
     /// Find top-k most similar documents to a query embedding using sqlite-vec's
     /// cosine-distance virtual table. Returns `similarity = 1 - distance`.
+    ///
+    /// [inferred] An empty store returns no results rather than an error, so
+    /// callers can report a GAP. The query vector gets the same finite and
+    /// non-zero checks as stored ones.
     pub fn find_similar(&self, query_embedding: &[f32], top_k: usize) -> Result<Vec<SimilarDoc>> {
         if !self.vec_table_exists()? {
             return Ok(Vec::new());
@@ -338,18 +417,33 @@ impl Database {
     }
 }
 
+/// One retrieval hit: a stored chunk and its similarity to the query.
+///
+/// [inferred] Serializable so `ingest query --retrieve-only` can
+/// emit hits as JSON with their provenance intact. Serves FR-1 and FR-2.
 #[derive(Debug, Serialize)]
 pub struct SimilarDoc {
+    /// Row id in `documents`.
     pub id: i64,
+    /// Relative path of the file the chunk came from.
     pub source_file: String,
+    /// Zero-based position of the chunk within its file.
     pub chunk_index: i32,
+    /// The stored chunk text, with its original Markdown.
     pub content: String,
+    /// Approximate token count of `content`.
     pub token_count: usize,
+    /// Cosine similarity, `1 - distance`; higher is closer.
     pub similarity: f32,
 }
 
 /// Embed all documents in a corpus, chunking large documents before storage.
 /// Each chunk gets its own embedding and row in the database.
+///
+/// [inferred] Markdown is stripped only from the text sent to the embedder;
+/// the stored chunk keeps its original text so citations quote the source.
+/// Texts go to the embedder in batches of 10, and the first failed batch
+/// stops the run with earlier batches already stored.
 pub async fn embed_corpus(
     db: &Database,
     embedder: &dyn crate::llm::EmbeddingProvider,
@@ -388,7 +482,13 @@ pub async fn embed_corpus(
         for ((source_file, chunk_index, content), embedding) in batch.iter().zip(embeddings.iter())
         {
             let token_count = crate::tokens::approx_tokens(content);
-            db.insert_document(source_file, *chunk_index, content, token_count, Some(embedding))?;
+            db.insert_document(
+                source_file,
+                *chunk_index,
+                content,
+                token_count,
+                Some(embedding),
+            )?;
         }
     }
 
@@ -396,9 +496,8 @@ pub async fn embed_corpus(
     Ok(())
 }
 
+/// Encode a vector as little-endian `f32` bytes, the blob format sqlite-vec
+/// reads.
 fn f32_slice_to_bytes(floats: &[f32]) -> Vec<u8> {
-    floats
-        .iter()
-        .flat_map(|f| f.to_le_bytes())
-        .collect()
+    floats.iter().flat_map(|f| f.to_le_bytes()).collect()
 }

@@ -1,3 +1,10 @@
+//! PDF text extraction.
+//!
+//! [inferred] Uses the pure-Rust `pdf-extract` crate so the tool needs no
+//! system PDF library, trading layout accuracy for a self-contained build.
+//! Serves FR-1 (document-extraction behaviour this work keeps unchanged)
+//! and FR-2.
+
 use anyhow::{Context, Result};
 use std::path::Path;
 
@@ -5,9 +12,15 @@ use std::path::Path;
 ///
 /// Uses pdf-extract for text extraction. Inserts page markers
 /// as markdown headings so the downstream chunker can split on them.
+///
+/// [inferred] Page markers are `## Page N` headings because the chunker
+/// already splits on headings, so no PDF-specific chunking is needed. Empty
+/// pages are skipped but keep their original number. pdf-extract 0.7 often
+/// emits no form-feed separators, so many PDFs take the single-page path
+/// and carry no markers (accepted risk `AR-PDF-PAGE-MARKERS`).
 pub fn extract(path: &Path) -> Result<String> {
-    let bytes = std::fs::read(path)
-        .with_context(|| format!("Cannot read PDF: {}", path.display()))?;
+    let bytes =
+        std::fs::read(path).with_context(|| format!("Cannot read PDF: {}", path.display()))?;
 
     let text = pdf_extract::extract_text_from_mem(&bytes)
         .with_context(|| format!("Cannot extract text from PDF: {}", path.display()))?;
@@ -37,7 +50,11 @@ pub fn extract(path: &Path) -> Result<String> {
     Ok(output)
 }
 
-/// Clean extracted PDF text: normalize whitespace, remove control chars
+/// Clean extracted PDF text: normalize whitespace, remove control chars.
+///
+/// [inferred] Tabs survive because they can carry table layout; trailing
+/// spaces and other control characters are noise from the PDF layout
+/// engine and are dropped.
 fn clean_text(text: &str) -> String {
     text.lines()
         .map(|line| {

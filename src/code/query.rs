@@ -1,3 +1,38 @@
+//! Read-side query layer for `ingest-code`: exact lookup, outline, lexical
+//! search, relationship traversal and token-budgeted context.
+//!
+//! Every query runs against one [`Snapshot`] loaded under a single SQLite read
+//! transaction, so a result never mixes rows from two index runs. Query results
+//! come only from the stored index: no network, no API key, no embeddings and
+//! no LLM. Loading the snapshot does touch the working tree, though, to report
+//! freshness: [`Snapshot::load`] reads and hashes the current repository
+//! inputs, and runs `dotnet --list-sdks` when a semantic helper is configured.
+//! When semantic analysis is `unavailable` or `incomplete`, syntax lookup still
+//! works and the envelope reports the degraded status. See
+//! docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md.
+//!
+//! Every command answer is wrapped in a [`Response`] envelope that carries the
+//! Helper Protocol version, provenance, freshness, capabilities and diagnostics
+//! next to the command's own `data`. The envelope carries the Helper Protocol
+//! version only for now; FR-10 gives it a version of its own. Metadata is scoped to the selection: only the
+//! paths and Symbol ids that appear in `data` pull in their file hashes,
+//! diagnostics, semantic declarations and unresolved relationships, because
+//! whole-repository maps would swamp a small context request. Repository-wide
+//! commands opt out with [`Snapshot::repository_response`].
+//!
+//! Selection rules: a selector matches a Symbol by exact name, qualified name,
+//! Symbol id, logical id or semantic id; there is no fuzzy matching. List
+//! results go through [`paginate`], which caps a page at 1000 items and
+//! reports `next_offset` only when more items remain.
+//!
+//! Context budget: [`Snapshot::context`] adds candidate chunks in priority
+//! order and measures the serialized JSON of the items with
+//! [`approx_tokens`]. A chunk that does not fit has its source text cut at a
+//! UTF-8 boundary found by binary search, with its [`SourceRange`] shortened
+//! to match, so returned text always equals `source[start_byte..end_byte]`.
+//! Anything cut or dropped is listed in [`ContextResult::omitted`].
+//!
+//! Serves FR-2, FR-9 and FR-10.
 use super::{index::freshness, model::*, store::CodeStore};
 use crate::tokens::approx_tokens;
 use anyhow::{ensure, Context, Result};
@@ -5,31 +40,80 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+/// The Response Envelope that wraps every `ingest-code` query answer.
+///
+/// The command result sits in `data`; every other field describes where that
+/// result came from and how far it can be trusted, so an agent can judge a
+/// stale or partly analysed answer without a second call. Diagnostics and
+/// unresolved relationships are capped at 100 entries each, with separate
+/// totals so a caller can tell the lists were cut. Serves FR-9 and FR-10.
 #[derive(Debug, Serialize)]
 pub struct Response<T: Serialize> {
+    /// Currently the Helper Protocol version ([`PROTOCOL_VERSION`]), because
+    /// the envelope has no version of its own yet. FR-10 will give the
+    /// Response Envelope a separate version; until then a caller cannot tell
+    /// an envelope shape change from a Helper Protocol change by this field.
     pub protocol_version: u32,
+    /// Index identity: repository, commit, content hash, parser and schema
+    /// versions, and the content hashes of the selected files only.
     pub provenance: Provenance,
+    /// Whether the indexed inputs still match the files on disk.
     pub freshness: Freshness,
+    /// What this index can answer: syntax lookup, the semantic status and which
+    /// semantic edge kinds are available, plus fixed coverage notes.
     pub capabilities: Capabilities,
+    /// Every project the semantic helper analysed, with its framework and
+    /// configuration.
     pub projects: Vec<ProjectAnalysis>,
+    /// Semantic declarations for Symbol ids that appear in `data`.
     pub semantic_declarations: Vec<SemanticDeclaration>,
+    /// Up to 100 diagnostics in scope (selected files, project files and
+    /// diagnostics with no path, or all of them for repository scope).
     pub diagnostics: Vec<Diagnostic>,
+    /// Count of all syntax and semantic diagnostics in the index.
     pub diagnostics_total: usize,
+    /// Count of diagnostics in scope before the 100-entry cap.
     pub diagnostics_selected_total: usize,
+    /// Count of all indexed diagnostics, grouped by severity.
     pub diagnostics_by_severity: BTreeMap<String, usize>,
+    /// Up to 100 unresolved relationships that touch the selection.
     pub unresolved_relationships: Vec<Relationship>,
+    /// Count of all unresolved relationships in the index.
     pub unresolved_relationships_total: usize,
+    /// Count of unresolved relationships in scope before the 100-entry cap.
     pub unresolved_relationships_selected_total: usize,
+    /// `"selection"` when metadata is filtered to `data`, `"repository"`
+    /// when it covers the whole index.
     pub metadata_scope: &'static str,
+    /// The command's own result.
     pub data: T,
 }
 /// A coherent snapshot is loaded under a SQLite read transaction.
+///
+/// Holds the index state and every parsed file in memory, so a command's
+/// lookups all see the same index run even if another process re-indexes
+/// meanwhile. Freshness is computed once at load time against the working
+/// tree by content hash. Serves FR-9 and FR-10.
 pub struct Snapshot {
+    /// Index-wide metadata, including semantic analysis results.
     pub state: IndexState,
+    /// Every parsed source file, keyed by repository-relative path.
     pub files: BTreeMap<String, ParsedFile>,
+    /// Freshness of the snapshot against the current working tree.
     pub freshness: Freshness,
 }
 impl Snapshot {
+    /// Opens the index under `root` and loads one coherent snapshot.
+    ///
+    /// Fails when the index file is missing or holds no state, with a message
+    /// telling the caller to run `ingest-code index`.
+    ///
+    /// Loading is not a pure index read. To report freshness it calls
+    /// [`freshness`], which rescans the repository under `root`, reads and
+    /// hashes the current inputs, and, when the index was built with a
+    /// semantic helper, fingerprints that helper, which runs
+    /// `dotnet --list-sdks`. The scan result only fills [`Snapshot::freshness`];
+    /// query results still come from the stored index alone.
     pub fn load(root: &Path) -> Result<Self> {
         let store = CodeStore::read(root)?;
         let (state, files) = store.snapshot()?;
@@ -41,12 +125,28 @@ impl Snapshot {
             freshness: fresh,
         })
     }
+    /// Wraps `data` in an envelope whose metadata is limited to the paths and
+    /// Symbol ids that `data` mentions.
     pub fn response<T: Serialize>(&self, data: T) -> Response<T> {
         self.response_with_scope(data, false)
     }
+    /// Wraps `data` in an envelope whose diagnostics and unresolved
+    /// relationships cover the whole repository, for commands such as `status`
+    /// that describe the index rather than a selection.
     pub fn repository_response<T: Serialize>(&self, data: T) -> Response<T> {
         self.response_with_scope(data, true)
     }
+    /// Builds the envelope for both scopes.
+    ///
+    /// The selection is found by walking the serialized `data` for `path` and id
+    /// keys (see [`collect_selected`]) rather than asking each command to report
+    /// it, so every command gets consistent scoping for free. Declaration paths
+    /// of selected ids are added as well, because a tight context budget can
+    /// omit every chunk and leave no path in `data`. When the selection has ids,
+    /// unresolved relationships are matched by source or target id; otherwise
+    /// they are matched by path. Semantic edges are reported as available only
+    /// when analysis is `complete` or `incomplete` and found at least one
+    /// project.
     fn response_with_scope<T: Serialize>(&self, data: T, repository: bool) -> Response<T> {
         let semantic = &self.state.semantics;
         let available = matches!(semantic.status.as_str(), "complete" | "incomplete")
@@ -131,9 +231,18 @@ impl Snapshot {
             unresolved_relationships_total: total, unresolved_relationships_selected_total,
             metadata_scope: if repository { "repository" } else { "selection" }, data }
     }
+    /// Every Symbol in the snapshot, in path order then file order.
     pub fn symbols(&self) -> Vec<&Symbol> {
         self.files.values().flat_map(|f| &f.symbols).collect()
     }
+    /// Every Symbol the selector names exactly, after the optional filters.
+    ///
+    /// The selector is compared with the name, qualified name, Symbol id,
+    /// logical id and semantic id; exact matching keeps lookups deterministic and
+    /// avoids returning a near miss as if it were the requested declaration.
+    /// `methods_only` keeps methods, constructors and operators. `path` and
+    /// `signature` narrow overloads and partial declarations; `signature` matches
+    /// either the syntax or the semantic signature.
     pub fn matches(
         &self,
         selector: &str,
@@ -164,6 +273,7 @@ impl Snapshot {
             })
             .collect()
     }
+    /// Paginated [`Snapshot::matches`].
     pub fn find(
         &self,
         selector: &str,
@@ -182,6 +292,7 @@ impl Snapshot {
             offset,
         )
     }
+    /// Paginated Symbols, optionally limited to one file, in file order.
     pub fn outline(&self, path: Option<&str>, limit: usize, offset: usize) -> Page<Symbol> {
         paginate(
             self.symbols()
@@ -193,6 +304,14 @@ impl Snapshot {
             offset,
         )
     }
+    /// Paginated exact substring matches over the stored source bytes.
+    ///
+    /// Matching is literal and case-sensitive: no tokenizing, no index and no
+    /// ranking, so results are reproducible and need nothing beyond the
+    /// snapshot. Each hit returns the exact match range, an excerpt of the
+    /// matching line limited to 128 bytes either side and moved inward to UTF-8
+    /// boundaries, and the smallest Symbol that encloses the match. An empty
+    /// query is an error, because it would match every byte offset.
     pub fn search(
         &self,
         query: &str,
@@ -241,6 +360,14 @@ impl Snapshot {
         }
         Ok(paginate(hits, limit, offset))
     }
+    /// Every relationship edge, semantic and syntax, in a stable order.
+    ///
+    /// Semantic edges from the helper come first in preference. A syntax call
+    /// candidate is kept only where the helper did not analyse the same source
+    /// start, and is dropped where the helper marked that range as not a call,
+    /// so a degraded index still answers call queries without duplicating or
+    /// contradicting semantic results. The output is sorted by path, start byte,
+    /// kind and target id.
     pub fn relationships(&self) -> Vec<Relationship> {
         let mut edges = self.state.semantics.relationships.clone();
         let non_calls: BTreeSet<_> = self
@@ -275,6 +402,15 @@ impl Snapshot {
         });
         edges
     }
+    /// Paginated edges for `direction` around the declarations a selector names.
+    ///
+    /// The selection is widened to every Symbol sharing a logical id (partial
+    /// declarations) and every declaration sharing a project and semantic id, so
+    /// a query on one part of a type finds edges recorded against another part.
+    /// `direction` is one of `references`, `callers`, `callees` or
+    /// `implementations`; anything else is an error. For `implementations`,
+    /// resolved implementation edges are followed to a fixed point so overrides
+    /// of overrides are included, and each edge keeps its direct target.
     pub fn related(
         &self,
         selector: &str,
@@ -357,6 +493,22 @@ impl Snapshot {
             .collect();
         Ok(paginate(edges, limit, offset))
     }
+    /// Builds a token-budgeted set of source chunks around a declaration.
+    ///
+    /// Candidates are added in this order: all requested declarations first;
+    /// then, for each match in order, the imports of its file followed by its
+    /// enclosing types; then, with `include_related`, the resolved callers and
+    /// callees and the test candidates guessed from path and name. Imports and
+    /// enclosing types are therefore interleaved per match, not grouped across
+    /// all matches. Each chunk appears once.
+    ///
+    /// The budget is checked against the serialized JSON of all accepted items,
+    /// not the source text alone, because metadata costs tokens too. A chunk that
+    /// would exceed it is cut by binary search to the longest prefix, at a UTF-8
+    /// boundary, that still fits; the cut chunk keeps its metadata, gets a
+    /// shortened exact [`SourceRange`] and the `context_budget_split` strategy,
+    /// and the dropped tail is recorded in `omitted`. A chunk where not even one
+    /// byte fits is omitted whole. A budget of zero is an error.
     pub fn context(
         &self,
         selector: &str,
@@ -508,6 +660,8 @@ impl Snapshot {
             tokens_used, budget_basis: "ceil(serialized UTF-8 bytes of items / 4), including signatures, docs and enclosing metadata".into(),
             items, omitted })
     }
+    /// Appends each not-yet-seen chunk owned by `symbol` to `out`, tagged with
+    /// `reason` so the caller can see why it was included.
     fn context_for(
         &self,
         symbol: &Symbol,
@@ -532,14 +686,27 @@ impl Snapshot {
         }
     }
 }
+/// One page of a list result.
+///
+/// Offset pagination is used because a snapshot is immutable while it is
+/// queried, so offsets stay stable across page requests against the same
+/// index run. Serves FR-10.
 #[derive(Debug, Serialize)]
 pub struct Page<T> {
+    /// Number of items before pagination.
     pub total: usize,
+    /// Index of the first returned item.
     pub offset: usize,
+    /// Page size actually applied, after the 1000-item cap.
     pub limit: usize,
+    /// The returned items.
     pub items: Vec<T>,
+    /// Offset of the next page, or `None` when this is the last page or
+    /// `limit` is zero.
     pub next_offset: Option<usize>,
 }
+/// Slices `items` into one [`Page`], capping `limit` at 1000 so one call
+/// cannot return an unbounded result.
 fn paginate<T>(items: Vec<T>, limit: usize, offset: usize) -> Page<T> {
     let total = items.len();
     let limit = limit.min(1000);
@@ -553,37 +720,70 @@ fn paginate<T>(items: Vec<T>, limit: usize, offset: usize) -> Page<T> {
         next_offset,
     }
 }
+/// One lexical search match with an exact range and a short excerpt.
+///
+/// Carries the file content hash so a caller can tell whether the hit still
+/// matches the file on disk. Serves FR-9 and FR-10.
 #[derive(Debug, Serialize)]
 pub struct SearchHit {
+    /// Repository-relative path of the matching file.
     pub path: String,
+    /// Content hash of the indexed file.
     pub content_hash: String,
+    /// Exact byte range of the matched text.
     pub match_range: SourceRange,
+    /// Byte range of `text` within the file.
     pub range: SourceRange,
+    /// Excerpt of the matching line around the match, verbatim from source.
     pub text: String,
+    /// Smallest Symbol whose source range encloses the match, if any.
     pub symbol: Option<Symbol>,
 }
+/// One source chunk returned by a context query, with the reason it was
+/// chosen. Serves FR-10.
 #[derive(Debug, Clone, Serialize)]
 pub struct ContextItem {
+    /// The chunk; its text equals the source slice its range names.
     pub chunk: Chunk,
+    /// The Symbol that owns the chunk; `None` for import chunks.
     pub symbol: Option<Symbol>,
+    /// Content hash of the file the chunk comes from.
     pub content_hash: String,
+    /// Why the chunk was included, for example `requested declaration`.
     pub reason: String,
 }
+/// A chunk that a context query cut or dropped to stay within the budget.
+///
+/// Reported explicitly so a caller never mistakes a partial answer for a
+/// complete one. Serves FR-10.
 #[derive(Debug, Serialize)]
 pub struct Omitted {
+    /// Id of the chunk that was cut or dropped.
     pub chunk_id: String,
+    /// What was left out, with the omitted byte range when the chunk was cut.
     pub reason: String,
 }
+/// The result of a context query: the chunks that fit the budget and an
+/// account of what did not. Serves FR-10.
 #[derive(Debug, Serialize)]
 pub struct ContextResult {
+    /// Symbol ids the selector matched.
     pub matches: Vec<String>,
+    /// The requested token budget.
     pub budget_tokens: usize,
+    /// Estimated tokens of the returned `items`; never more than the budget.
     pub tokens_used: usize,
+    /// How `tokens_used` is estimated.
     pub budget_basis: String,
+    /// Returned chunks in priority order.
     pub items: Vec<ContextItem>,
+    /// Chunks that were cut or dropped for the budget.
     pub omitted: Vec<Omitted>,
 }
 
+/// Collects every `path` value and every `id`, `symbol_id`, `source_id` and
+/// `target_id` string, plus the strings in any `matches` array, from a
+/// serialized response payload, recursing through objects and arrays.
 fn collect_selected(
     value: &serde_json::Value,
     paths: &mut BTreeSet<String>,

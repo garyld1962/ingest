@@ -1,0 +1,102 @@
+{
+  "id": "ingest-code-typescript-m1--20261129T173246Z/checkpoint/r1",
+  "absence_claims": [
+    {
+      "claim": "With comment lines and whitespace stripped, only seven files differ, and every difference is a formatting change, an equivalent lint rewrite or the missing_docs lint attribute; Program.cs and all src/code files other than mod.rs have no code change.",
+      "surface": "src/**, helpers/IngestCode.Roslyn/Program.cs, tests/unit_tests.rs (code-only comparison base..HEAD)"
+    },
+    {
+      "claim": "No failure seen: every command returned a JSON envelope with exit 0, returned byte ranges matched the source bytes exactly after non-ASCII text, argument errors exited 2 with INVALID_ARGUMENT, a missing index exited 1 with CODE_INDEX_ERROR, and an edit was reported as stale.",
+      "surface": "ingest-code CLI at HEAD on a C# fixture"
+    },
+    {
+      "claim": "No failure seen: stats and pack exited 0 with the expected output, and pack kept the Markdown source unmodified.",
+      "surface": "ingest CLI at HEAD (stats, pack, --help)"
+    },
+    {
+      "claim": "The helper answered an unsupported protocol version with status 'unavailable', and index --semantic without a project reported 'incomplete' with exit 0 while syntax lookup kept working.",
+      "surface": "Roslyn helper and semantic fallback"
+    }
+  ],
+  "components": [
+    "Project docs and decisions",
+    "ingest-code source navigation (Rust)",
+    "Roslyn semantic helper",
+    "ingest document pipeline (Rust)",
+    "Rust integration tests"
+  ],
+  "considered_rejected": [
+    "src/code/mod.rs gains `#![warn(missing_docs)]`: a compile-time lint only, no runtime effect, and it matches the plan's documentation goal",
+    "src/merkle.rs and src/walk.rs replace `map_or(false, ..)` with `is_some_and(..)`: equivalent, a strict-lint fix",
+    "src/markdown.rs returns `strip_inline_markers(&result)` directly instead of through a let binding: equivalent",
+    "src/output.rs replaces `format!` of a literal with the literal: same output, confirmed by the unchanged table header text",
+    "src/strategy/query.rs moves the `use anyhow::Result` line: import order only",
+    "Possible --help drift from new doc comments: the new comments on clap-derived items are plain `//`, and --help still shows empty descriptions for the previously undocumented ingest-code subcommands"
+  ],
+  "findings": [],
+  "inspected": [
+    "/home/gary/repos/ingest/.jev-gate.toml (absent, so the jev-gate invariant check was skipped)",
+    "git diff cfde27b..HEAD stat and code-only comparison (comments, blank lines and whitespace stripped) for every changed file under src/, helpers/ and tests/",
+    "/home/gary/repos/ingest/src/bin/ingest-code.rs and /home/gary/repos/ingest/src/main.rs diffs, read for new `///` comments on clap-derived items",
+    "/home/gary/repos/ingest/target/debug/ingest-code run on a C# fixture: index, status, find-method, find-symbol, outline, search, context, callers, re-index, missing-argument error, missing-index error, stale detection after an edit",
+    "/home/gary/repos/ingest/target/debug/ingest-code index --semantic with the built Roslyn helper on a fixture with no project file",
+    "/home/gary/repos/ingest/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll with a protocol_version 99 request",
+    "/home/gary/repos/ingest/target/debug/ingest run on a two-file document corpus: stats, pack, pack --help, top-level --help",
+    "git ls-files --error-unmatch CLAUDE.md",
+    "grep -qx 'default_branch: master' CLAUDE.md",
+    "test -f docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md",
+    "test -f docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md",
+    "test -f docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md",
+    "sh -c 'for f in docs/decisions/ingest-code-typescript-m1/*.md; do for s in Context Decision Reasoning \"Rejected alternatives\" Consequences \"Revisit if\"; do grep -q \"$s\" \"$f\" || exit 1; done; done'",
+    "sh -c 'grep -qi \"code index\" docs/decisions/INDEX.md && grep -qi \"content-hash\" docs/decisions/INDEX.md && grep -qi \"helper protocol\" docs/decisions/INDEX.md'",
+    "python3 -c 'import json; d = json.load(open(\"docs/decisions/index.json\")); assert len(d) == 3'",
+    "cargo fmt --all -- --check",
+    "sh -c 'c=$(git log --format=%H -F --grep=\"Task 2 from docs/plans/ingest-code-typescript-m1.md\" | tail -1); test -n \"$c\" || exit 1; d=$(mktemp -d); git worktree add -q --detach \"$d\" \"$c^\" || exit 1; (cd \"$d\" && cargo fmt --all && git add -A && test \"$(git write-tree)\" = \"$(git rev-parse \"$c^{tree}\")\"); r=$?; git worktree remove --force \"$d\"; exit $r'",
+    "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+    "cargo test --locked --test unit_tests --test real_documents",
+    "cargo clippy --locked --all-targets -- -D warnings",
+    "sh -c 'for f in src/code/mod.rs src/code/model.rs src/code/store.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+    "grep -q 'docs/decisions/ingest-code-typescript-m1/' src/code/store.rs",
+    "cargo test --locked --test code_syntax --test code_index --test code_cli",
+    "sh -c 'head -1 src/code/syntax.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/syntax.rs'",
+    "cargo test --locked --test code_syntax --test code_index",
+    "sh -c 'head -1 src/code/query.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/query.rs'",
+    "cargo test --locked --test code_cli --test code_index",
+    "sh -c 'for f in src/code/index.rs src/code/scan.rs src/code/semantic.rs src/bin/ingest-code.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+    "grep -q 'docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md' src/code/scan.rs",
+    "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' src/code/semantic.rs",
+    "cargo test --locked --test code_semantic --test code_index --test code_cli",
+    "sh -c 'for f in $(git diff --name-only 34caf0c -- src \":(exclude)src/code\" \":(exclude)src/bin/ingest-code.rs\"); do grep -q \"\\[inferred\\]\" \"$f\" || exit 1; head -1 \"$f\" | grep -q \"^//!\" || exit 1; done'",
+    "grep -Eq 'Serves FR-[0-9]+' helpers/IngestCode.Roslyn/Program.cs",
+    "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' helpers/IngestCode.Roslyn/Program.cs",
+    "grep -q 'roslyn-helper-v2/5.0.0' helpers/IngestCode.Roslyn/Program.cs",
+    "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+    "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+    "grep -q 'warn(missing_docs)' src/code/mod.rs",
+    "sh -c 'grep -B1 \"^pub mod github;\" src/llm/mod.rs | head -1 | grep -q \"^///\"'",
+    "cargo build --locked --bins",
+    "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+    "./target/debug/ingest --version",
+    "./target/debug/ingest-code --version",
+    "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj helpers/IngestCode.Roslyn.Tests",
+    "git ls-files --error-unmatch CLAUDE.md docs/decisions/INDEX.md",
+    "sh -c 'for f in src/code/*.rs src/bin/ingest-code.rs helpers/IngestCode.Roslyn/Program.cs; do grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+    "sh -c 'test \"$(sed -n \"/^Milestone 1$/,/^Milestone 2$/p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 7'",
+    "sh -c 'test \"$(sed -n \"/^Milestone 2$/,\\$p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" = 0'",
+    "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+    "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+    "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore"
+  ],
+  "not_verified": [
+    "jev-gate verify_code_invariants: skipped because .jev-gate.toml does not exist, so there are no invariants to send",
+    "Side-by-side output comparison against a binary built from the base commit cfde27b: not built; no-behaviour-change rests on the code-only source comparison plus the runs at HEAD",
+    "ingest run, init, embed and query: they need an LLM or embedding provider and were not run",
+    "Semantic analysis on a real .csproj (resolved references, callers, callees, implementations): the fixture had no project, so only the degraded 'incomplete' path was exercised",
+    "tests/unit_tests.rs behaviour beyond the code-only comparison (tests were run by the script, not by me)",
+    "docs/decisions/**, docs/runs/** and docs/plans/ingest-code-typescript-m1.md (excluded from review)",
+    "CLAUDE.md and docs/prds/ingest-code-typescript/PRD.md content"
+  ],
+  "outcome": "Approve",
+  "round": 1,
+  "stage": "Checkpoint"
+}

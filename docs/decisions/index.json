@@ -1,0 +1,26 @@
+[
+  {
+    "id": "20261129-0001",
+    "files": ["src/code/store.rs", "src/code/**", "src/bin/ingest-code.rs"],
+    "tags": ["storage", "source-fidelity", "code-index"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md"
+  },
+  {
+    "id": "20261129-0002",
+    "files": ["src/code/scan.rs", "src/code/index.rs", "src/code/query.rs"],
+    "tags": ["freshness", "caching", "hashing"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md"
+  },
+  {
+    "id": "20261129-0003",
+    "files": ["src/code/semantic.rs", "helpers/IngestCode.Roslyn/**", "helpers/ingest-code-ts/**"],
+    "tags": ["semantic-analysis", "helper-protocol", "degradation"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md"
+  }
+]

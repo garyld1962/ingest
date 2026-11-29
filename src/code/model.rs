@@ -1,23 +1,75 @@
 //! Versioned source-navigation records. Source is never normalized for storage.
+//!
+//! These are the records the Code Index stores and the query layer returns.
+//! Every range is a [`SourceRange`] over the raw UTF-8 bytes of a source file,
+//! and every chunk's `text` equals `source[start_byte..end_byte]` verbatim, so
+//! callers can map any result straight back to the file. That is why source
+//! never passes through the document pipeline's Markdown cleanup. See
+//! docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md.
+//!
+//! The records carry three version stamps ([`SCHEMA_VERSION`],
+//! [`PARSER_VERSION`], [`PROTOCOL_VERSION`]). A stored index whose schema or
+//! parser stamp differs from the running binary is rebuilt rather than
+//! misread, and a helper whose protocol version differs is rejected. Freshness
+//! of each file is tracked by content hash, never by modification time. See
+//! docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
+//!
+//! [inferred] Kinds, statuses and strategies are plain strings rather than Rust enums,
+//! so the JSON form stays stable for callers and the C# helper, and an
+//! unknown value from a newer helper still deserializes.
+//!
+//! Serves FR-2, FR-9 and FR-10.
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+/// Version of the stored record layout. A stored index with a different
+/// value is rebuilt from scratch on the next index run and reported as stale
+/// until then.
 pub const SCHEMA_VERSION: u32 = 1;
+/// Names the extractor and the exact Tree-sitter and grammar versions.
+/// Any grammar change can move ranges or symbols, so a different value
+/// forces a full rebuild and marks the stored index stale.
 pub const PARSER_VERSION: &str = "ingest-code-csharp-v1/tree-sitter-0.25.10/c-sharp-0.23.5";
+/// Version of the Helper Protocol between `ingest-code` and a semantic
+/// helper. A response with another version is treated as an invalid helper,
+/// so semantic analysis becomes `unavailable` while syntax lookup keeps
+/// working. The query response currently reports the same number; FR-10 later
+/// gives the response its own version. See
+/// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
 pub const PROTOCOL_VERSION: u32 = 1;
 
 /// End offsets are exclusive. Lines are one-based; columns count UTF-8 bytes.
+///
+/// A span of a source file that both machines and editors can use: byte
+/// offsets slice the source exactly, and line and column locate it for a
+/// person. Columns are bytes from the start of the line, not characters, so a
+/// multi-byte character advances the column by its byte length, and in a CRLF
+/// file the `\r` belongs to the line it ends. Serves FR-2 and FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SourceRange {
+    /// Byte offset of the first byte in the span.
     pub start_byte: usize,
+    /// Byte offset one past the last byte in the span.
     pub end_byte: usize,
+    /// One-based line of `start_byte`.
     pub start_line: usize,
+    /// One-based line of `end_byte`.
     pub end_line: usize,
+    /// Zero-based byte column of `start_byte` within its line.
     pub start_column: usize,
+    /// Zero-based byte column of `end_byte` within its line.
     pub end_column: usize,
 }
 impl SourceRange {
+    /// Builds the range for `source[start..end]`, computing lines and columns
+    /// from the bytes before each offset.
+    ///
+    /// Panics if either offset is past the end of `source` or not on a UTF-8
+    /// character boundary; callers pass offsets from the parser, which always
+    /// fall on boundaries. Each call rescans the prefix, which is linear in
+    /// the offset and is acceptable for per-symbol use.
     pub fn new(source: &str, start: usize, end: usize) -> Self {
+        /// Returns the one-based line and zero-based byte column of `offset`.
         fn point(s: &str, offset: usize) -> (usize, usize) {
             let prefix = &s[..offset];
             (
@@ -38,82 +90,191 @@ impl SourceRange {
     }
 }
 
+/// One declaration that contains a symbol, such as its namespace or type.
+///
+/// [inferred] Stored with each symbol so a lookup can show where the symbol sits without
+/// reading other records. Serves FR-2.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EnclosingContext {
+    /// Declaration kind, for example `namespace` or `class`.
     pub kind: String,
+    /// Fully qualified name of the enclosing declaration.
     pub qualified_name: String,
+    /// Declaration text up to its body.
     pub signature: String,
+    /// Range of the whole enclosing declaration.
     pub range: SourceRange,
 }
+/// A declaration found by syntax extraction.
+///
+/// Two identities are kept. `logical_id` hashes the kind, name and signature
+/// key, so the parts of a partial type share one logical identity. `id` adds
+/// the path and an occurrence count, so every location stays distinct. Both
+/// come from syntax alone and are provisional until semantic analysis maps
+/// them to compiler symbols. Serves FR-2 and FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Symbol {
+    /// Unique id of this declaration location.
     pub id: String,
+    /// Id shared by every location of the same logical declaration.
     pub logical_id: String,
+    /// Simple name.
     pub name: String,
+    /// Name including enclosing namespaces and types.
     pub qualified_name: String,
+    /// Declaration kind, for example `class`, `method` or `property`.
     pub kind: String,
+    /// Declaration text up to its body.
     pub signature: String,
+    /// Leading documentation comment, exactly as written; empty when absent.
     pub documentation: String,
+    /// Repository-relative path of the file.
     pub path: String,
+    /// Language of the file, for example `csharp`.
     pub language: String,
+    /// True when the declaration is one part of a partial type or member.
     pub partial: bool,
+    /// Range of the declaration together with its leading documentation
+    /// comment: it starts where `documentation` starts and ends at the end of
+    /// the body. Equal to `declaration_range` when there is no documentation
+    /// comment.
     pub source_range: SourceRange,
+    /// Range of the whole declaration node, from its first attribute or
+    /// modifier through the end of its body, without the leading
+    /// documentation comment.
     pub declaration_range: SourceRange,
+    /// Enclosing declarations, outermost first.
     pub enclosing: Vec<EnclosingContext>,
 }
+/// An exact slice of a source file returned as context.
+///
+/// `text` is the file's bytes over `range` with no normalization. Large
+/// declarations are split into several chunks under the configured byte
+/// budget instead of being truncated. Serves FR-2 and FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Chunk {
+    /// Stable id of the chunk.
     pub id: String,
+    /// The symbol this chunk belongs to, or `None` for chunks outside any
+    /// symbol, such as imports or fallback text.
     pub symbol_id: Option<String>,
+    /// Repository-relative path of the file.
     pub path: String,
+    /// Range of the chunk in the file.
     pub range: SourceRange,
+    /// Verbatim source text over `range`.
     pub text: String,
-    /// symbol, type_header, syntax_split, text_split, or syntax_error_fallback.
+    /// How the chunk was cut: `symbol`, `type_header`, `type_context`,
+    /// `import`, `file`, `syntax_split`, `text_split` or
+    /// `syntax_error_fallback`. A context query may also return
+    /// `context_budget_split` for a chunk it shortened to fit the budget.
     pub strategy: String,
 }
+/// A problem found while parsing or analyzing source.
+///
+/// Diagnostics are reported rather than raised, so one bad file or a failing
+/// helper lowers coverage instead of failing the whole index. Serves FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Diagnostic {
+    /// File the diagnostic is about, or `None` for a run-level problem such as
+    /// a missing helper.
     pub path: Option<String>,
+    /// Location in the file, when known.
     pub range: Option<SourceRange>,
+    /// Severity, for example `warning` or `error`.
     pub severity: String,
+    /// Human-readable description.
     pub message: String,
+    /// What produced it, for example `tree-sitter` or `roslyn-adapter`.
     pub origin: String,
 }
+/// An edge between symbols: a call, reference or implementation.
+///
+/// Syntax extraction records call candidates with `resolved` false and no
+/// target id; semantic analysis adds resolved edges. [inferred] Keeping the
+/// unresolved candidates means call sites are still visible when no helper
+/// runs.
+/// Serves FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Relationship {
+    /// Edge kind: `call`, `reference` or `implementation`.
     pub kind: String,
+    /// Symbol the edge starts from, or `None` when it is outside any symbol.
     pub source_id: Option<String>,
+    /// Symbol the edge points to, or `None` when it is unresolved or outside
+    /// the index.
     pub target_id: Option<String>,
+    /// Name of the target. Its form depends on who produced the edge, so do
+    /// not compare it across the two forms: a syntax candidate or a site the
+    /// compiler could not bind carries the source text at the site (`new`
+    /// for a target-typed `new()`), and a resolved semantic edge carries the
+    /// compiler's display name of the target, which is usually qualified and
+    /// need not appear in the source.
     pub target_name: String,
+    /// Repository-relative path of the site.
     pub path: String,
+    /// Range of the site.
     pub range: SourceRange,
+    /// True when semantic analysis confirmed the target.
     pub resolved: bool,
+    /// Why the edge is unresolved or limited, when it is.
     pub reason: Option<String>,
+    /// Project that resolved the edge, when semantic analysis did.
     pub project: Option<String>,
 }
+/// Everything syntax extraction produced for one source file.
+///
+/// Stored as one row keyed by path and reused on the next index run when
+/// `content_hash` still matches the file's bytes. See
+/// docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
+/// Serves FR-2 and FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ParsedFile {
+    /// Repository-relative path.
     pub path: String,
+    /// SHA-256 hash of the raw file bytes.
     pub content_hash: String,
+    /// The full source, unchanged, so ranges can be sliced from the snapshot.
     pub source: String,
+    /// Declarations in the file.
     pub symbols: Vec<Symbol>,
+    /// Context chunks for the declarations.
     pub chunks: Vec<Chunk>,
+    /// Import or `using` directives, kept as chunks.
     pub imports: Vec<Chunk>,
+    /// Syntax call candidates found in the file.
     pub relationships: Vec<Relationship>,
+    /// Parse problems in the file.
     pub diagnostics: Vec<Diagnostic>,
 }
+/// Options that change what the index contains.
+///
+/// Stored in [`IndexState`]; any change between runs forces a full rebuild,
+/// because reused file rows would otherwise reflect the old options.
+/// Serves FR-2 and FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct IndexSettings {
+    /// Largest chunk in bytes before a declaration is split.
     pub max_chunk_bytes: usize,
+    /// Whether generated files are indexed.
     pub include_generated: bool,
+    /// Whether to run the semantic helper.
     pub semantic: bool,
+    /// Path of the semantic helper, when one is configured.
     pub helper: Option<String>,
+    /// Project or solution the helper loads, when one is chosen.
     pub project: Option<String>,
+    /// Build configuration the helper analyzes, for example `Debug`.
     pub configuration: String,
+    /// Target framework the helper analyzes, when one is chosen.
     pub target_framework: Option<String>,
+    /// Seconds before the helper is stopped and its analysis reported
+    /// `unavailable`.
     pub semantic_timeout_seconds: u64,
 }
 impl Default for IndexSettings {
+    /// Syntax only, 8 KiB chunks, generated files excluded, `Debug`
+    /// configuration and a 120-second helper timeout.
     fn default() -> Self {
         Self {
             max_chunk_bytes: 8192,
@@ -127,86 +288,181 @@ impl Default for IndexSettings {
         }
     }
 }
+/// The result of one semantic helper run.
+///
+/// The helper is an out-of-process program speaking the Helper Protocol over
+/// stdin and stdout, so a missing, crashing, slow or invalid helper only
+/// changes `status` and adds diagnostics; syntax lookup is unaffected. See
+/// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
+/// Serves FR-9.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SemanticAnalysis {
+    /// Helper Protocol version of the response.
     pub protocol_version: u32,
     /// disabled, unavailable, incomplete, or complete (for loaded configuration).
     pub status: String,
+    /// Version the helper reported, when it ran.
     pub helper_version: Option<String>,
+    /// Projects the helper loaded.
     pub projects: Vec<ProjectAnalysis>,
+    /// Compiler identities for syntax symbols.
     pub declarations: Vec<SemanticDeclaration>,
+    /// Resolved calls, references and implementations.
     pub relationships: Vec<Relationship>,
     /// Call-shaped syntax that Roslyn identified as a compile-time expression.
     #[serde(default)]
     pub non_call_ranges: Vec<NonCallRange>,
+    /// Problems the helper or its adapter reported.
     pub diagnostics: Vec<Diagnostic>,
 }
+/// A call-shaped site that is not a call, such as `nameof(x)`.
+///
+/// Lets queries drop syntax call candidates the compiler knows are not calls.
+/// Serves FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NonCallRange {
+    /// Repository-relative path of the site.
     pub path: String,
+    /// Range of the site.
     pub range: SourceRange,
 }
+/// One project the helper loaded.
+///
+/// [inferred] Recorded so callers can see which configuration and conditional symbols
+/// the semantic results hold for. Serves FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProjectAnalysis {
+    /// Repository-relative project path.
     pub path: String,
+    /// Project name.
     pub name: String,
+    /// Target framework analyzed, when known.
     pub target_framework: Option<String>,
+    /// Build configuration analyzed.
     pub configuration: String,
+    /// Preprocessor symbols defined for this analysis.
     pub conditional_symbols: Vec<String>,
+    /// True when the helper reports the project as fully analyzed.
     pub complete: bool,
 }
+/// Links a syntax symbol to its compiler identity in one project.
+///
+/// [inferred] Kept separate from [`Symbol`] so syntax ids stay stable whether or not a
+/// helper ran. Serves FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SemanticDeclaration {
+    /// [`Symbol::id`] of the syntax declaration.
     pub symbol_id: String,
+    /// Compiler identity of the declaration.
     pub semantic_id: String,
+    /// Project the identity belongs to.
     pub project: String,
+    /// Signature as the compiler displays it.
     pub signature: String,
 }
+/// The metadata row of the Code Index.
+///
+/// Describes exactly the file rows committed with it. The version stamps,
+/// settings and root decide whether the next run can reuse rows; the input
+/// hashes and helper fingerprint decide whether the snapshot is fresh. See
+/// docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
+/// Serves FR-2 and FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexState {
+    /// [`SCHEMA_VERSION`] that wrote this index.
     pub schema_version: u32,
+    /// [`PARSER_VERSION`] that wrote this index.
     pub parser_version: String,
+    /// Canonical repository root at index time.
     pub root: String,
+    /// Git `HEAD` at index time, or `None` outside a Git repository.
     pub indexed_commit: Option<String>,
+    /// Index time in seconds since the Unix epoch.
     pub indexed_at: u64,
+    /// Hash over all `input_hashes`, one value for the whole snapshot.
     pub content_hash: String,
+    /// SHA-256 hash of each source file and project input, by path.
     pub input_hashes: BTreeMap<String, String>,
+    /// Settings the index was built with.
     pub settings: IndexSettings,
+    /// Fingerprint of the helper used, when one was configured.
     pub helper_hash: Option<String>,
+    /// Semantic analysis stored with the snapshot.
     pub semantics: SemanticAnalysis,
 }
+/// Counts from one index run, reported to the caller.
+///
+/// [inferred] Shows how much work incremental reuse saved. Serves FR-2.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct UpdateStats {
+    /// Files parsed in this run.
     pub parsed: usize,
+    /// Files reused because their content hash matched.
     pub reused: usize,
+    /// Stored files removed because they no longer exist.
     pub deleted: usize,
+    /// True when the stored index was discarded and rebuilt.
     pub invalidated: bool,
+    /// True when the helper was run again in this run.
     pub semantic_refreshed: bool,
 }
+/// Whether a stored snapshot still matches the repository.
+///
+/// Every query computes it from current bytes, so a response never claims
+/// freshness it has not checked. See
+/// docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
+/// Serves FR-9 and FR-10.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Freshness {
+    /// True when any reason applies.
     pub stale: bool,
+    /// Paths whose hash was added, removed or changed since indexing.
     pub changed_inputs: Vec<String>,
+    /// Human-readable reasons the snapshot is stale.
     pub reasons: Vec<String>,
 }
+/// What the current snapshot can answer, reported with every query.
+///
+/// [inferred] Callers read this instead of guessing from empty results, so no
+/// relationships because no helper ran is distinguishable from no
+/// relationships at all. Serves FR-9 and FR-10.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Capabilities {
+    /// Syntax extraction is available. Always true.
     pub syntax: bool,
+    /// Lookup by exact name or id is available. Always true.
     pub exact_lookup: bool,
+    /// Text search over symbols and chunks is available. Always true.
     pub lexical_search: bool,
+    /// [`SemanticAnalysis::status`] of the snapshot.
     pub semantic_status: String,
+    /// Resolved references are available.
     pub resolved_references: bool,
+    /// A resolved call graph is available.
     pub call_graph: bool,
+    /// Implementation edges are available.
     pub implementations: bool,
+    /// Limits of the current answers, in plain text.
     pub coverage_notes: Vec<String>,
 }
+/// Where a query answer came from.
+///
+/// [inferred] Lets a caller check the answer against its own copy of the repository.
+/// Serves FR-9 and FR-10.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Provenance {
+    /// Canonical repository root.
     pub repository: String,
+    /// Git commit the snapshot was built from, if any.
     pub indexed_commit: Option<String>,
+    /// Index time in seconds since the Unix epoch.
     pub indexed_at: u64,
+    /// [`IndexState::content_hash`] of the snapshot.
     pub indexed_content_hash: String,
+    /// Parser version that built the snapshot.
     pub parser_version: String,
+    /// Schema version of the snapshot.
     pub schema_version: u32,
+    /// Content hash of each file used in the answer, by path.
     pub file_hashes: BTreeMap<String, String>,
 }
