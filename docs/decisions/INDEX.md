@@ -1,0 +1,11 @@
+# Decision index
+
+File globs mapped to the decision records that govern them. Schema:
+`.claude/skills/_internal/decision-record/SKILL.md`. Machine-readable copy:
+`docs/decisions/index.json`.
+
+| Files | Decision | Subject |
+|-------|----------|---------|
+| `src/code/store.rs`, `src/code/**`, `src/bin/ingest-code.rs` | [20261129-0001](ingest-code-typescript-m1/0001-separate-code-index.md) | Separate Code Index at `.ingest-code/index.sqlite`, so source bytes never pass through Markdown cleanup |
+| `src/code/scan.rs`, `src/code/index.rs`, `src/code/query.rs` | [20261129-0002](ingest-code-typescript-m1/0002-content-hash-freshness.md) | Content-hash freshness: SHA-256 of raw bytes, not modification times |
+| `src/code/semantic.rs`, `helpers/IngestCode.Roslyn/**`, `helpers/ingest-code-ts/**` | [20261129-0003](ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md) | Out-of-process Helper Protocol: versioned JSON over stdin and stdout |
