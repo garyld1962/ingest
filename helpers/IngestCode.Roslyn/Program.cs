@@ -44,13 +44,19 @@ public static class Program
     /// <see cref="Analysis"/> to stdout.
     /// </summary>
     /// <remarks>
-    /// Any exception, including an unreadable request or an unsupported protocol version, becomes an
-    /// <c>unavailable</c> response carrying the exception message as an error diagnostic. The process
-    /// still exits 0, so the Rust caller always gets a well-formed response to validate and can keep
-    /// syntax lookup working. See
+    /// An exception from reading the request or from analysis, including an unreadable request or an
+    /// unsupported protocol version, becomes an <c>unavailable</c> response carrying the exception
+    /// message as an error diagnostic, and the process exits 0. MSBuild registration and response
+    /// writing run outside that handler: if no .NET SDK or MSBuild instance can be registered, or
+    /// stdout cannot be written, the exception is unhandled and the process ends with a non-zero
+    /// exit. The Rust caller reports a non-zero exit as <c>unavailable</c>, so syntax lookup keeps
+    /// working either way. See
     /// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md. Serves FR-9.
     /// </remarks>
-    /// <returns>Always 0; failure is reported in the response status, not the exit code.</returns>
+    /// <returns>
+    /// 0 whenever a response was written, including an <c>unavailable</c> one; the method does not
+    /// return when MSBuild registration or response writing throws.
+    /// </returns>
     public static async Task<int> Main()
     {
         // Register before touching MSBuildWorkspace; loading it earlier loads incompatible MSBuild assemblies.
