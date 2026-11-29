@@ -11,20 +11,22 @@ use std::path::PathBuf;
 
 use ingest::{config, llm, merkle, output, provenance, store, strategy, tokens, walk};
 
-// Top-level command line: one subcommand per workflow.
-//
-// [inferred] Plain comments, not `///`, sit on the clap-derived items in
-// this file that had no doc comment before, because clap turns `///` into
-// `--help` text and that would change the CLI's output. Serves FR-1 and
-// FR-2.
+/// Top-level command line: one subcommand per workflow.
+///
+/// clap copies a `///` comment into `--help` output unless the item sets its
+/// help text itself. `Cli`, [`Strategy`] and [`OutputFormat`] had no help
+/// text before they were documented, so each pins its text with an explicit
+/// `about`/`long_about` or `help` attribute. The comments can then explain
+/// the design without changing what the CLI prints. Serves FR-1 and FR-2.
 #[derive(Parser)]
 #[command(
     name = "ingest",
     version,
-    about = "Aggregate file corpus for LLM consumption with provenance tracking"
+    about = "Aggregate file corpus for LLM consumption with provenance tracking",
+    long_about = None
 )]
 struct Cli {
-    // The chosen subcommand and its arguments.
+    /// The chosen subcommand and its arguments.
     #[command(subcommand)]
     command: Commands,
 }
@@ -154,28 +156,40 @@ enum Commands {
     },
 }
 
-// The `--strategy` values for `ingest run`.
-//
-// [inferred] Kept separate from `strategy::StrategyKind` because `auto` is
-// a CLI choice that resolves to a real strategy before execution.
+/// The `--strategy` values for `ingest run`.
+///
+/// [inferred] Kept separate from `strategy::StrategyKind` because `auto` is
+/// a CLI choice that resolves to a real strategy before execution. Each
+/// variant sets `help = None` so its comment stays out of `--help`. Serves
+/// FR-1 and FR-2.
 #[derive(Clone, ValueEnum)]
 enum Strategy {
-    // Pick by corpus size with `strategy::auto_select`.
+    /// Pick by corpus size with `strategy::auto_select`.
+    #[value(help = None)]
     Auto,
-    // Send the whole corpus in one prompt.
+    /// Send the whole corpus in one prompt.
+    #[value(help = None)]
     Pack,
-    // Extract per chunk, then merge and verify.
+    /// Extract per chunk, then merge and verify.
+    #[value(help = None)]
     MapReduce,
-    // Embed chunks and answer from retrieved ones.
+    /// Embed chunks and answer from retrieved ones.
+    #[value(help = None)]
     Rag,
 }
 
-// The `--format` values for reports.
+/// The `--format` values for reports.
+///
+/// [inferred] An enum rather than a free string so clap rejects an unknown
+/// format before any file is read. Each variant sets `help = None` so its
+/// comment stays out of `--help`. Serves FR-1 and FR-2.
 #[derive(Clone, ValueEnum)]
 enum OutputFormat {
-    // Human-readable report from `output::to_markdown`.
+    /// Human-readable report from `output::to_markdown`.
+    #[value(help = None)]
     Markdown,
-    // Machine-readable report from `output::to_json`.
+    /// Machine-readable report from `output::to_json`.
+    #[value(help = None)]
     Json,
 }
 
