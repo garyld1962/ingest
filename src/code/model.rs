@@ -204,7 +204,12 @@ pub struct Relationship {
     /// Symbol the edge points to, or `None` when it is unresolved or outside
     /// the index.
     pub target_id: Option<String>,
-    /// Target name as written at the site.
+    /// Name of the target. Its form depends on who produced the edge, so do
+    /// not compare it across the two forms: a syntax candidate or a site the
+    /// compiler could not bind carries the source text at the site (`new`
+    /// for a target-typed `new()`), and a resolved semantic edge carries the
+    /// compiler's display name of the target, which is usually qualified and
+    /// need not appear in the source.
     pub target_name: String,
     /// Repository-relative path of the site.
     pub path: String,
