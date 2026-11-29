@@ -104,6 +104,10 @@ fn parse_document_xml(
     let mut _in_table = false;
     let mut table_row_cells: Vec<String> = Vec::new();
     let mut in_table_cell = false;
+    // A table cell may hold several paragraphs; collect them all and join at
+    // </w:tc>. Reading `current_paragraph` there instead would keep only the
+    // last one, because it is cleared at every <w:p>.
+    let mut current_cell_paragraphs: Vec<String> = Vec::new();
 
     loop {
         match reader.read_event() {
@@ -131,6 +135,7 @@ fn parse_document_xml(
                     }
                     b"tc" => {
                         in_table_cell = true;
+                        current_cell_paragraphs.clear();
                     }
                     b"pStyle" if in_paragraph => {
                         // Check if this paragraph has a heading style
@@ -187,7 +192,8 @@ fn parse_document_xml(
                         let trimmed = current_paragraph.trim();
                         if !trimmed.is_empty() {
                             if in_table_cell {
-                                // Collect cell content, don't emit yet
+                                // Collect cell content, don't emit yet.
+                                current_cell_paragraphs.push(trimmed.to_string());
                             } else if let Some(level) = current_heading_level {
                                 let hashes = "#".repeat(level as usize);
                                 output.push_str(&format!("\n{} {}\n\n", hashes, trimmed));
@@ -199,7 +205,10 @@ fn parse_document_xml(
                     }
                     b"tc" => {
                         in_table_cell = false;
-                        table_row_cells.push(current_paragraph.trim().to_string());
+                        // Space-joined: the cell becomes one markdown table
+                        // field, and a newline would break the row.
+                        table_row_cells.push(current_cell_paragraphs.join(" "));
+                        current_cell_paragraphs.clear();
                     }
                     b"tr" => {
                         if !table_row_cells.is_empty()
