@@ -31,12 +31,19 @@ struct Cli {
     command: Commands,
 }
 
-// The `ingest` subcommands. The existing `///` comments on variants and
-// fields are the CLI help text and stay unchanged.
-//
-// [inferred] `init` and `embed` share [`run_embed`]; `init` only fixes the
-// database location by convention so `query` can find it.
+/// The `ingest` subcommands.
+///
+/// [inferred] `init` and `embed` share [`run_embed`]; `init` only fixes the
+/// database location by convention so `query` can find it. The `///` comments
+/// on variants and fields are the CLI help text and stay unchanged. clap
+/// applies this enum's doc comment to the parent command, so the explicit
+/// `about`/`long_about` below repeats the text pinned on [`Cli`] and keeps
+/// `ingest --help` as it was. Serves FR-1 and FR-2.
 #[derive(Subcommand)]
+#[command(
+    about = "Aggregate file corpus for LLM consumption with provenance tracking",
+    long_about = None
+)]
 enum Commands {
     /// Ingest files from a location and answer structured questions
     Run {
