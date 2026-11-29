@@ -1,1 +1,4 @@
 /target
+/helpers/**/bin/
+/helpers/**/obj/
+.ingest-code/
