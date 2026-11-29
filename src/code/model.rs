@@ -134,9 +134,14 @@ pub struct Symbol {
     pub language: String,
     /// True when the declaration is one part of a partial type or member.
     pub partial: bool,
-    /// Range of the whole declaration, including its body.
+    /// Range of the declaration together with its leading documentation
+    /// comment: it starts where `documentation` starts and ends at the end of
+    /// the body. Equal to `declaration_range` when there is no documentation
+    /// comment.
     pub source_range: SourceRange,
-    /// Range of the declaration header.
+    /// Range of the whole declaration node, from its first attribute or
+    /// modifier through the end of its body, without the leading
+    /// documentation comment.
     pub declaration_range: SourceRange,
     /// Enclosing declarations, outermost first.
     pub enclosing: Vec<EnclosingContext>,
