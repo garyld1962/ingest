@@ -45,7 +45,10 @@ use std::path::Path;
 /// totals so a caller can tell the lists were cut. Serves FR-9 and FR-10.
 #[derive(Debug, Serialize)]
 pub struct Response<T: Serialize> {
-    /// Version of this envelope shape, separate from the Helper Protocol.
+    /// Currently the Helper Protocol version ([`PROTOCOL_VERSION`]), because
+    /// the envelope has no version of its own yet. FR-10 will give the
+    /// Response Envelope a separate version; until then a caller cannot tell
+    /// an envelope shape change from a Helper Protocol change by this field.
     pub protocol_version: u32,
     /// Index identity: repository, commit, content hash, parser and schema
     /// versions, and the content hashes of the selected files only.
