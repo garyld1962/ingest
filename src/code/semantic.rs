@@ -35,9 +35,10 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 /// snapshot stale. The hash detects version changes; it is not a dependency
 /// integrity check.
 ///
-/// Returns `None` when the helper or one of those files cannot be read, which
-/// [`super::index::freshness`] reports as a changed or unavailable helper.
-/// Serves FR-10.
+/// Returns `None` when the helper or one of those files cannot be read.
+/// [`super::index::freshness`] reports a helper problem only when the
+/// fingerprint differs from the stored one, so a helper that was unreadable
+/// both at index time and now is not reported. Serves FR-10.
 pub fn helper_fingerprint(helper: &str) -> Option<String> {
     use crate::extract::cache::hash_bytes;
     let path = Path::new(helper);
