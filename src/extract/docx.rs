@@ -19,9 +19,9 @@ use std::path::Path;
 /// that we convert to markdown heading markers for downstream chunking.
 ///
 /// [inferred] Fails only when the file is not a zip or has no
-/// `word/document.xml`; a missing or unreadable `styles.xml` falls back to
-/// the built-in `Heading1`..`Heading9` names, so headings still survive in
-/// most documents.
+/// `word/document.xml`. A missing or unreadable `styles.xml` yields no
+/// heading styles, so every paragraph is emitted as body text; the built-in
+/// `Heading1`..`Heading9` names apply only when `styles.xml` is read.
 pub fn extract(path: &Path) -> Result<String> {
     let file = std::fs::File::open(path)
         .with_context(|| format!("Cannot open DOCX: {}", path.display()))?;
@@ -50,6 +50,8 @@ pub fn extract(path: &Path) -> Result<String> {
 /// heading styles are recognised, then adds the standard `HeadingN` ids
 /// without overriding what the document defines. A parse error stops
 /// reading and keeps what was found so far rather than failing extraction.
+/// A missing or unreadable `styles.xml` returns an empty map before the
+/// standard ids are added, so no paragraph is treated as a heading.
 fn read_style_map(
     archive: &mut zip::ZipArchive<std::fs::File>,
 ) -> std::collections::HashMap<String, u8> {
