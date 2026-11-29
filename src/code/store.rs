@@ -10,7 +10,11 @@
 //! content hash and the serialized [`ParsedFile`]. [inferred] Records are stored as JSON
 //! rather than normalized columns, so the stored form is the same serde form
 //! the query layer returns. A change to that form is handled by bumping
-//! [`SCHEMA_VERSION`], which makes the next index run rebuild from scratch.
+//! [`SCHEMA_VERSION`], which makes the next index run rebuild every file row
+//! from scratch, provided the stored [`IndexState`] still parses. The stored
+//! state is deserialized before its version is compared, so an incompatible
+//! change to the [`IndexState`] shape makes the next run fail with a rebuild
+//! hint instead, and the caller must run `ingest-code index --rebuild`.
 //!
 //! Invariant: a reader always sees one complete snapshot. Writers take the
 //! SQLite write lock with `BEGIN IMMEDIATE` before they read the previous
