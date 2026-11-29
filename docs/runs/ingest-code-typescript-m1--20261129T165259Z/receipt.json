@@ -1,0 +1,799 @@
+{
+  "schema_version": 2,
+  "run_id": "ingest-code-typescript-m1--20261129T165259Z",
+  "plan_slug": "ingest-code-typescript-m1",
+  "plan_sha": "1a67ead02a4d31406348e24db2b19f52d95fbe6370f0a20ac5922654812fa642",
+  "base_sha": "cfde27b81923b6e04e68b7d912670cb1a92a5286",
+  "repo": {
+    "root_commit": "e4488ba0fc683c1f84f7c38f4f73070422d184cf",
+    "origin": "git@github.com:garyld1962/ingest.git"
+  },
+  "launch": {
+    "branch": "execute-plan/ingest-code-typescript-m1-20261129T165259Z",
+    "commands": {
+      "build": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+      "defaultBranch": "master",
+      "lint": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+      "test": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore"
+    },
+    "flags": {
+      "modelRouting": "auto"
+    }
+  },
+  "started_at": "2026-11-29T16:53:14Z",
+  "settings": {
+    "accepted_risks": [
+      {
+        "file": "tests/real_documents.rs",
+        "reason": "pdf-extract 0.7 omits form-feed (\\x0C) page separators; tracked via #[ignore] acceptance test until PDF backend replacement.",
+        "target": "test_pdf_extraction_marks_page_boundaries"
+      }
+    ],
+    "adversarial_review": "on",
+    "fix_cycle_limit": {
+      "per_finding": 3,
+      "per_run": 20
+    },
+    "minimum_grade": "senior"
+  },
+  "stages": [
+    {
+      "name": "PRD validation",
+      "notes": "Ready (structural 0, ontology Ready, composite 0; recorded in the plan for PRD 3abd16dfc951, which is unchanged)",
+      "result": "Passed",
+      "recorded_at": "2026-11-29T16:53:55Z"
+    },
+    {
+      "name": "Planning",
+      "result": "Passed",
+      "recorded_at": "2026-11-29T16:53:55Z"
+    },
+    {
+      "name": "Implementation",
+      "notes": "Task 10 BLOCKED: AMBIGUITY: Should this task's write scope be widened to cover src/llm/mod.rs, so a `[inferred]` doc comment (with `Serves FR-<n>`) can be added to `pub mod github;` at line 8? Otherwise, should another task fix it before Task 10 ticks Milestone 1 criterion 7? After that one-line fix I can tick all seven Milestone 1 checkboxes and commit.",
+      "result": "Failed",
+      "recorded_at": "2026-11-29T17:32:21Z"
+    },
+    {
+      "name": "Milestone review",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T17:32:21Z"
+    },
+    {
+      "name": "Checkpoint",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T17:32:21Z"
+    },
+    {
+      "name": "Domain review",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T17:32:21Z"
+    },
+    {
+      "name": "Adversarial review",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T17:32:21Z"
+    },
+    {
+      "name": "Documentation pass",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T17:32:21Z"
+    },
+    {
+      "name": "Professional review",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T17:32:21Z"
+    },
+    {
+      "name": "Plan alignment",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T17:32:21Z"
+    },
+    {
+      "name": "PRD acceptance",
+      "result": "Not reached",
+      "recorded_at": "2026-11-29T17:32:21Z"
+    }
+  ],
+  "domains": [],
+  "findings": [],
+  "errors": [],
+  "change_kinds": {},
+  "applied": {
+    "1": 3874650842,
+    "2": 2589043622,
+    "3": 1785858138,
+    "4": 2355730178,
+    "5": 3447529348,
+    "6": 1353060754,
+    "7": 1505270593,
+    "8": 1554585804,
+    "9": 429119895,
+    "10": 2423250651,
+    "11": 2325560067,
+    "12": 4241952946,
+    "13": 2631360791,
+    "14": 959478622,
+    "15": 1389119285,
+    "16": 1765262660,
+    "17": 2165107294,
+    "18": 4173932491,
+    "19": 199468408,
+    "20": 247307601,
+    "21": 1403233416,
+    "22": 3532167306,
+    "23": 2903623891,
+    "24": 2630034632,
+    "25": 1653118090
+  },
+  "components": [
+    {
+      "files": [
+        "CLAUDE.md"
+      ],
+      "name": "Repository delivery contract"
+    },
+    {
+      "files": [
+        "docs/decisions/**",
+        "docs/prds/ingest-code-typescript/PRD.md"
+      ],
+      "name": "Decision records and PRD docs"
+    },
+    {
+      "files": [
+        "src/code/mod.rs",
+        "src/code/model.rs",
+        "src/code/store.rs",
+        "src/code/syntax.rs",
+        "src/code/query.rs",
+        "src/code/index.rs",
+        "src/code/scan.rs",
+        "src/code/semantic.rs",
+        "src/bin/ingest-code.rs"
+      ],
+      "name": "ingest-code source navigation (Rust)"
+    },
+    {
+      "files": [
+        "src/**",
+        "src/markdown.rs",
+        "src/merkle.rs",
+        "src/output.rs",
+        "src/walk.rs",
+        "src/config.rs",
+        "src/main.rs",
+        "src/tokens.rs",
+        "src/extract/**",
+        "src/llm/**",
+        "src/store/**",
+        "src/strategy/**"
+      ],
+      "name": "ingest corpus aggregation core (Rust)"
+    },
+    {
+      "files": [
+        "tests/**"
+      ],
+      "name": "Rust integration test suite"
+    },
+    {
+      "files": [
+        "helpers/IngestCode.Roslyn/Program.cs"
+      ],
+      "name": "Roslyn C# semantic helper"
+    }
+  ],
+  "evidence": [
+    {
+      "at": "Task 1 attempt 1",
+      "checks": [
+        {
+          "command": "git ls-files --error-unmatch CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "grep -qx 'default_branch: master' CLAUDE.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'for f in docs/decisions/ingest-code-typescript-m1/*.md; do for s in Context Decision Reasoning \"Rejected alternatives\" Consequences \"Revisit if\"; do grep -q \"$s\" \"$f\" || exit 1; done; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'grep -qi \"code index\" docs/decisions/INDEX.md && grep -qi \"content-hash\" docs/decisions/INDEX.md && grep -qi \"helper protocol\" docs/decisions/INDEX.md'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "python3 -c 'import json; d = json.load(open(\"docs/decisions/index.json\")); assert len(d) == 3'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "5321e60f29f6e806712caa4c8e249ad8b34626f1",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 2 attempt 1",
+      "checks": [
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "sh -c 'c=$(git log --format=%H -F --grep=\"Task 2 from docs/plans/ingest-code-typescript-m1.md\" | tail -1); test -n \"$c\" || exit 1; d=$(mktemp -d); git worktree add -q --detach \"$d\" \"$c^\" || exit 1; (cd \"$d\" && cargo fmt --all && git add -A && test \"$(git write-tree)\" = \"$(git rev-parse \"$c^{tree}\")\"); r=$?; git worktree remove --force \"$d\"; exit $r'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "fe47c7229655f0ab4e242c36ff730cbb84a13436",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 3 attempt 1",
+      "checks": [
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "f683f62a8e89b9203b03ced9748bb9a69a0ae279",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 4 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'for f in src/code/mod.rs src/code/model.rs src/code/store.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/' src/code/store.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "48f63486268886dd83c29e7794eb14f1d0bc8d29",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 5 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'head -1 src/code/syntax.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/syntax.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo test --locked --test code_syntax --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "4b12ea4d7d96f7b36657a558a553814a804e80eb",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 6 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'head -1 src/code/query.rs | grep -q \"^//!\" && grep -Eq \"Serves FR-[0-9]+\" src/code/query.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo test --locked --test code_cli --test code_index",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "551a97ff814558bbe43336f30fd8bd5442e9c418",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 7 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'for f in src/code/index.rs src/code/scan.rs src/code/semantic.rs src/bin/ingest-code.rs; do head -1 \"$f\" | grep -q \"^//!\" || exit 1; grep -Eq \"Serves FR-[0-9]+\" \"$f\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md' src/code/scan.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' src/code/semantic.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo test --locked --test code_semantic --test code_index --test code_cli",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "d8e1ec3c495feb276e8cf01679e780dc1df59453",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 8 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'for f in $(git diff --name-only 34caf0c -- src \":(exclude)src/code\" \":(exclude)src/bin/ingest-code.rs\"); do grep -q \"\\[inferred\\]\" \"$f\" || exit 1; head -1 \"$f\" | grep -q \"^//!\" || exit 1; done'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "git diff --quiet 34caf0c -- tests/real_documents.rs tests/fixtures",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo test --locked --test unit_tests --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "60aa890894bf4949d4328a6a3710a40247b6df16",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 9 attempt 1",
+      "checks": [
+        {
+          "command": "grep -Eq 'Serves FR-[0-9]+' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -q 'roslyn-helper-v2/5.0.0' helpers/IngestCode.Roslyn/Program.cs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "c789240d50f3480615c4f25c8a0c7d3ce89961c1",
+      "dirty": true,
+      "passed": true
+    }
+  ],
+  "tasks": [
+    {
+      "attempts": 1,
+      "commit": "5321e60f29f6e806712caa4c8e249ad8b34626f1",
+      "id": 1,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "fe47c72",
+      "id": 2,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "f683f62a8e89b9203b03ced9748bb9a69a0ae279",
+      "id": 3,
+      "lane": "fast_lane",
+      "model": "sonnet",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "48f6348",
+      "id": 4,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "4b12ea4d7d96f7b36657a558a553814a804e80eb",
+      "id": 5,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "551a97ff814558bbe43336f30fd8bd5442e9c418",
+      "id": 6,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "d8e1ec3c495feb276e8cf01679e780dc1df59453",
+      "id": 7,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "60aa890",
+      "id": 8,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "c789240d50f3480615c4f25c8a0c7d3ce89961c1",
+      "id": 9,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "failure": "AMBIGUITY: Should this task's write scope be widened to cover src/llm/mod.rs, so a `[inferred]` doc comment (with `Serves FR-<n>`) can be added to `pub mod github;` at line 8? Otherwise, should another task fix it before Task 10 ticks Milestone 1 criterion 7? After that one-line fix I can tick all seven Milestone 1 checkboxes and commit.",
+      "id": 10,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "blocked"
+    }
+  ],
+  "terminal_state": "Approval required",
+  "frozen_at": "2026-11-29T17:32:21Z"
+}

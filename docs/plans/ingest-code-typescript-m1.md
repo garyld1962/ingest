@@ -32,6 +32,7 @@ readiness:
 - Decision record sources: the records take their reasoning from `docs/plans/ingest-code-csharp.md`, `docs/ingest-code.md` and the code at `34caf0c`, and mark any reasoning not stated there as `[inferred]`.
 - Execution order: tasks run one at a time, because a fresh worktree lacks the restored .NET assets that the build command needs.
 - Accepted risk: `AR-PDF-PAGE-MARKERS` stays as it is and the ignored PDF page-marker test is not touched.
+- Module declarations: a `pub mod` line in a touched file whose module file was left untouched gets an `[inferred]` Documentation Comment on the declaration itself, which resolves the Task 10 question about `pub mod github;` in `src/llm/mod.rs` raised by run ingest-code-typescript-m1--20261129T165259Z.
 - Out of scope: CI changes, golden C# id capture, TypeScript code and the `helpers/ingest-code-ts/` scaffold belong to later plans.
 
 ## Open Decisions
@@ -230,14 +231,18 @@ Add `/// <summary>` Documentation Comments to every type and member in `helpers/
 depends_on: [9]
 write_scope:
   - src/code/mod.rs
+  - src/llm/mod.rs
   - docs/prds/ingest-code-typescript/PRD.md
 milestone_end: true
 ```
+
+Add a `///` Documentation Comment that starts with `[inferred]` directly above `pub mod github;` in `src/llm/mod.rs`, saying what the module provides and citing `Serves FR-<n>`; change nothing else in that file.
 
 Add `#![warn(missing_docs)]` to `src/code/mod.rs` so the strict lint command rejects an undocumented public item in the code-navigation module from now on. Then run every check below, and tick the seven Milestone 1 checkboxes in `docs/prds/ingest-code-typescript/PRD.md` § Acceptance Criteria, changing `- [ ]` to `- [x]` only for a criterion whose check passed. Leave the Milestone 2 and Milestone 3 checkboxes unticked.
 
 **Acceptance:**
 - `grep -q 'warn(missing_docs)' src/code/mod.rs` exits 0
+- `sh -c 'grep -B1 "^pub mod github;" src/llm/mod.rs | head -1 | grep -q "^///"'` exits 0
 - `cargo fmt --all -- --check` exits 0
 - `cargo clippy --locked --all-targets -- -D warnings` exits 0
 - `dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror` exits 0
