@@ -85,7 +85,8 @@ pub fn chunk_text(text: &str, max_tokens: usize) -> Vec<String> {
 ///
 /// [inferred] Each line gets a trailing `\n`, so line endings are
 /// normalised. A whitespace-only preamble joins the next section instead of
-/// forming its own, and trailing whitespace-only lines are dropped.
+/// forming its own, and trailing whitespace-only lines stay at the end of
+/// the last section. Only a text that is whitespace throughout yields none.
 fn split_on_headings(text: &str) -> Vec<String> {
     let mut sections: Vec<String> = Vec::new();
     let mut current = String::new();

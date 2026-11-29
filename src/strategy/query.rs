@@ -108,7 +108,8 @@ pub async fn answer_questions(
 /// [`MAX_RETRIEVAL_CONTEXT_TOKENS`] and parse the model's answer.
 ///
 /// [inferred] Chunks are added in similarity order until the next one
-/// would exceed the budget, so the best evidence is always included. The
+/// would exceed the budget, so the best evidence comes first. If the top
+/// chunk alone exceeds the budget, the prompt carries no context. The
 /// quoted evidence, or the answer when there is none, is what citations
 /// hash. If no `ANSWER:` line parses, the raw response is kept as the
 /// answer so nothing the model said is lost.
