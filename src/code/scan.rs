@@ -16,9 +16,15 @@
 //! navigates to. [`IndexSettings::include_generated`] turns the exclusion off,
 //! and Git and ignore-file rules still apply either way.
 //!
-//! Invariant: the scan never reads outside the selected root. Symbolic links
-//! are not followed, and hidden directories, including `.git`, `.ingest` and
-//! `.ingest-code`, are never entered.
+//! Invariant: the walk never reads outside the selected root. It does not
+//! follow symbolic links, and it never enters hidden directories, including
+//! `.git`, `.ingest` and `.ingest-code`.
+//!
+//! The invariant covers the walk only. The restore-asset step that follows it
+//! opens `obj/project.assets.json` and `obj/project.nuget.cache` by path with
+//! calls that follow symbolic links, so a link at `obj` or at either file makes
+//! the scan read and hash its target, which may lie outside the root. Only the
+//! hash of those bytes is kept; restore assets are never indexed as sources.
 //!
 //! Serves FR-3 and FR-9.
 use super::model::IndexSettings;
