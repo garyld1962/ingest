@@ -253,7 +253,7 @@ Milestone 1
 - [x] `CLAUDE.md` is tracked and reads `default_branch: master`.
 - [x] `docs/decisions/INDEX.md` lists a record each for the separate Code
       Index, content-hash freshness, and the out-of-process Helper Protocol.
-- [x] Every public item in the FR-2 file list has a documentation comment
+- [ ] Every public item in the FR-2 file list has a documentation comment
       citing `Serves FR-<n>`; retrofitted document-pipeline rationale carries
       `[inferred]`.
 
