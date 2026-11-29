@@ -1,17 +1,67 @@
+//! Tree-sitter syntax extraction for C# source files.
+//!
+//! [`parse_csharp`] turns one file into a [`ParsedFile`]: Symbols for types
+//! and members, exact-range Chunks, import Chunks for `using` directives,
+//! syntax-candidate call Relationships, and Diagnostics for parse errors. It
+//! needs no compiler, project file, network or model, so syntax lookup works
+//! even when the Roslyn helper is missing or fails. Serves FR-9.
+//!
+//! Source is never normalized. Every Chunk's `text` is the slice
+//! `source[start..end]` over its own [`SourceRange`], so a caller can map any
+//! result straight back to the file's bytes, including Unicode, CRLF line
+//! endings and Markdown-like characters. That is why this module works on the
+//! raw string and never on the document pipeline's cleaned text. See
+//! docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md. FR-4
+//! holds the TypeScript extractor to this same byte-exact Chunk contract.
+//!
+//! Each declaration has two identities. The `logical_id` groups declarations
+//! by kind, qualified scope, generic arity and parameter types and modifiers,
+//! so overloads stay distinct while partial declarations share one identity,
+//! and editing documentation, bodies or parameter names leaves it unchanged.
+//! The `id` adds the path and an occurrence count, so every declaration
+//! location keeps its own record. Syntax identities are provisional: aliases,
+//! qualified type spellings, tuple names and conditional code can need Roslyn
+//! to tell whether two declarations are the same symbol.
+//!
+//! Types contribute a header Chunk and context Chunks for fields, enum values
+//! and surrounding syntax, while members get their own Chunks, so retrieving a
+//! large class does not pull in every method body. Oversized Chunks split at
+//! statement and block ends where possible, and at a UTF-8 character boundary
+//! otherwise. A file with syntax errors is still fully covered by labelled
+//! fallback Chunks. Serves FR-2.
+
 use super::model::*;
 use crate::extract::cache::hash_bytes;
 use anyhow::{ensure, Context, Result};
 use std::collections::BTreeMap;
 use tree_sitter::{Node, Parser};
 
+/// Returns the exact source bytes a node spans, borrowed from `source`.
+///
+/// [inferred] Borrowing keeps names and signatures byte-identical to the
+/// file and avoids a copy for every lookup.
 fn text<'a>(node: Node<'_>, source: &'a str) -> &'a str {
     &source[node.byte_range()]
 }
+/// Returns the first named child of `node` with the given Tree-sitter kind.
+///
+/// [inferred] Some grammar nodes, such as `type_parameter_list` and
+/// `explicit_interface_specifier`, are reached by kind rather than by field
+/// name. The result is bound before returning so the cursor's borrow ends
+/// first.
 fn child<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
     let mut cursor = node.walk();
     let found = node.named_children(&mut cursor).find(|n| n.kind() == kind);
     found
 }
+/// Maps a Tree-sitter declaration kind to the Symbol kind stored in the
+/// index, or `None` when the node is not a declaration that becomes a Symbol.
+///
+/// [inferred] Both operator grammar kinds map to `operator` because callers
+/// look operators up as one kind; the conversion keyword still reaches the
+/// logical identity through the operator signature in
+/// [`Extractor::visit`]. Fields and enum values are not Symbols; they are
+/// kept in their type's context Chunks instead.
 fn kind(node: Node<'_>) -> Option<&'static str> {
     Some(match node.kind() {
         "class_declaration" => "class",
@@ -28,16 +78,47 @@ fn kind(node: Node<'_>) -> Option<&'static str> {
         _ => return None,
     })
 }
+/// Returns true for Symbol kinds that are types and can enclose members.
+///
+/// Type Symbols get a header Chunk plus context Chunks instead of one Chunk
+/// over their whole body, and they extend the scope of nested declarations.
 fn is_type(k: &str) -> bool {
     matches!(
         k,
         "class" | "struct" | "interface" | "record" | "enum" | "delegate"
     )
 }
+/// Removes all whitespace from `s`.
+///
+/// Used only for names and keys, never for Chunk text, so `Foo< T >` and
+/// `Foo<T>` give the same qualified name and identity while stored source
+/// stays unchanged.
 fn compact(s: &str) -> String {
     s.chars().filter(|c| !c.is_whitespace()).collect()
 }
 
+/// Parses one C# file into Symbols, Chunks, imports, call Relationships and
+/// Diagnostics.
+///
+/// `path` is the repository-relative path stored on every record and mixed
+/// into Symbol and Chunk ids. `max_bytes` caps each Chunk's length in bytes;
+/// it must be at least 4 so a Chunk can always hold one whole UTF-8
+/// character, which keeps the split loop in [`Extractor::add_chunks`] moving
+/// forward.
+///
+/// A file-scoped namespace is not a parent of the declarations after it in
+/// the syntax tree, so its name and context are computed here and passed in as
+/// the starting scope. When the tree has errors, declarations are kept as
+/// best effort, a warning Diagnostic is added, and the whole file is also
+/// emitted as `syntax_error_fallback` Chunks so no source is lost. A file
+/// with no declarations still gets one `file` Chunk.
+///
+/// # Errors
+///
+/// Fails when `max_bytes` is below 4, when the grammar cannot be loaded, or
+/// when the parser returns no tree.
+///
+/// Serves FR-9.
 pub fn parse_csharp(path: &str, source: &str, max_bytes: usize) -> Result<ParsedFile> {
     ensure!(max_bytes >= 4, "max_chunk_bytes must be at least 4");
     let mut parser = Parser::new();
@@ -93,14 +174,56 @@ pub fn parse_csharp(path: &str, source: &str, max_bytes: usize) -> Result<Parsed
     Ok(extractor.file)
 }
 
+/// The state of one walk over one file's syntax tree.
+///
+/// [inferred] Grouping the source, path, budget and output lets the
+/// recursive walk add records without threading them through every call.
+/// Serves FR-9.
 struct Extractor<'a> {
+    /// The file's full text; every range and Chunk slices into it.
     source: &'a str,
+    /// The repository-relative path, stored on records and hashed into ids.
     path: &'a str,
+    /// The most bytes one Chunk may hold, at least 4.
     max_bytes: usize,
+    /// The records gathered so far, returned by [`parse_csharp`].
     file: ParsedFile,
+    /// How many declarations with each `logical_id` this file has seen so
+    /// far. The count goes into the Symbol `id`, so partial declarations and
+    /// other repeats in one file each keep their own id.
     occurrences: BTreeMap<String, usize>,
 }
 impl Extractor<'_> {
+    /// Visits `node` and its descendants, adding Symbols, Chunks, imports and
+    /// call Relationships.
+    ///
+    /// `scope` is the dotted qualified name of the nearest enclosing namespace
+    /// or type, `enclosing` lists those containers from outermost to
+    /// innermost, and `owner` is the id of the nearest enclosing Symbol, used
+    /// as the source of call Relationships. Each call takes copies so a
+    /// sibling never sees scope pushed by an earlier sibling.
+    ///
+    /// The logical identity hashes, separated by NUL bytes: the kind; the
+    /// identity name (scope with generic arguments replaced by their count,
+    /// explicit interface prefix, name and the declaration's own arity); the
+    /// parameter key (each parameter's `ref`, `out` or `in` modifier and type);
+    /// whether the constructor is static; and, for operators, the compacted
+    /// text before the parameter list. Parameter names, defaults,
+    /// documentation and bodies are left out so editing them keeps the
+    /// identity. Overloads differ in their parameter key, so they stay
+    /// distinct.
+    ///
+    /// [inferred] Generic parameter names in parameter types are replaced by
+    /// position, `!!<i>` for the declaration's own and `!<depth>:<i>` for an
+    /// enclosing type's, so renaming `T` to `TItem` does not change identity.
+    /// The `id` hashes the path, the logical id and the occurrence count, so
+    /// it is stable while declarations keep their order and differs for each
+    /// location of a partial declaration. NUL separators keep one field from
+    /// running into the next.
+    ///
+    /// Call, `new` and target-typed `new` expressions become unresolved call
+    /// Relationships with the raw target text, because syntax alone cannot
+    /// bind a name to a declaration; Roslyn resolves them when available.
     fn visit(
         &mut self,
         node: Node<'_>,
@@ -321,6 +444,19 @@ impl Extractor<'_> {
             self.visit(n, &scope, &enclosing, owner.as_deref());
         }
     }
+    /// Finds the XML documentation comment directly above a declaration that
+    /// starts at byte `start`.
+    ///
+    /// Returns the byte offset where the Symbol's source range should begin
+    /// and the comment's exact text. Only a run of contiguous `///` lines
+    /// directly above the declaration counts, or failing that one `/** */`
+    /// block ending directly above it. When code shares the declaration's line
+    /// before `start`, or no comment is found, it returns `(start, "")`.
+    ///
+    /// [inferred] Requiring the comment to touch the declaration keeps an
+    /// unrelated comment from being attached after a blank line. The text is
+    /// returned unchanged, `///` markers included, so the documentation is a
+    /// verbatim slice of the file like every other stored string.
     fn documentation(&self, start: usize) -> (usize, String) {
         // Attach only contiguous XML doc lines immediately above the first attribute/modifier.
         let line_start = self.source[..start].rfind('\n').map_or(0, |p| p + 1);
@@ -351,6 +487,17 @@ impl Extractor<'_> {
         }
         (start, String::new())
     }
+    /// Builds one Chunk over `source[start..end]` for an owning Symbol.
+    ///
+    /// The text is the exact source slice and is never trimmed or normalized,
+    /// so it always equals the file's bytes over the Chunk's range. The id
+    /// hashes the path, the owning Symbol id, the byte range and the strategy,
+    /// separated by NUL bytes.
+    ///
+    /// [inferred] Hashing those fields makes the id stable when the same bytes
+    /// are indexed again, distinct for every split of one Symbol, and new
+    /// whenever the range moves, so a stale Chunk id never points at
+    /// different text.
     fn chunk(&self, start: usize, end: usize, symbol_id: Option<&str>, strategy: &str) -> Chunk {
         Chunk {
             id: hash_bytes(
@@ -368,6 +515,19 @@ impl Extractor<'_> {
             strategy: strategy.into(),
         }
     }
+    /// Covers `source[start..end]` with Chunks of at most `max_bytes` bytes
+    /// each, leaving no gaps and no overlaps.
+    ///
+    /// When the remaining range fits, the last Chunk takes `strategy`.
+    /// Otherwise it splits at the furthest syntax boundary that fits, labelled
+    /// `syntax_split`, or at the byte limit, labelled `text_split`, moved back
+    /// to a UTF-8 character boundary so no character is cut in half.
+    /// `syntax_error_fallback` keeps its label on every piece so callers can
+    /// always tell fallback text apart.
+    ///
+    /// [inferred] A `max_bytes` of at least 4, checked in [`parse_csharp`],
+    /// means moving back to a character boundary never reaches `start`, so
+    /// each pass makes progress.
     fn add_chunks(
         &mut self,
         mut start: usize,
@@ -405,6 +565,8 @@ impl Extractor<'_> {
         }
     }
 }
+/// Appends `name` to a dotted `scope`, or returns `name` alone at the top
+/// level.
 fn join(scope: &str, name: &str) -> String {
     if scope.is_empty() {
         name.into()
@@ -412,6 +574,12 @@ fn join(scope: &str, name: &str) -> String {
         format!("{scope}.{name}")
     }
 }
+/// Collects the end offsets of every statement, block and accessor under
+/// `node`.
+///
+/// [`Extractor::add_chunks`] prefers these offsets as split points, so an
+/// oversized member splits between statements before it falls back to a
+/// byte split.
 fn collect_boundaries(node: Node<'_>, out: &mut Vec<usize>) {
     if node.kind().ends_with("statement") || matches!(node.kind(), "block" | "accessor_declaration")
     {
@@ -423,6 +591,12 @@ fn collect_boundaries(node: Node<'_>, out: &mut Vec<usize>) {
     }
 }
 
+/// Collects the member declarations of a type body that get their own
+/// Chunks.
+///
+/// It looks inside preprocessor blocks too, because members under `#if` are
+/// still separately chunked and must not be repeated in the type's context
+/// Chunks.
 fn collect_members<'tree>(node: Node<'tree>, out: &mut Vec<Node<'tree>>) {
     let mut cursor = node.walk();
     for child in node.named_children(&mut cursor) {
@@ -434,6 +608,12 @@ fn collect_members<'tree>(node: Node<'tree>, out: &mut Vec<Node<'tree>>) {
     }
 }
 
+/// Replaces each generic argument list in a dotted scope with a backtick and
+/// its argument count, so `Outer<TKey, TValue>.Inner` becomes
+/// ``Outer`2.Inner``.
+///
+/// The logical identity depends on generic arity, not on the names chosen for
+/// type parameters. [inferred] The backtick form matches .NET metadata names.
 fn normalize_scope(scope: &str) -> String {
     let mut result = String::new();
     let mut depth = 0usize;
@@ -459,9 +639,19 @@ fn normalize_scope(scope: &str) -> String {
     }
     result
 }
+/// Builds the identity key for a parameter type: whitespace is dropped and
+/// each identifier found in `generics` is replaced by its positional
+/// placeholder.
+///
+/// [inferred] A type is split into words (letters, digits, `_` and the `@`
+/// verbatim prefix) and punctuation, so `List<T>` and `List< T >` give the same
+/// key and only whole identifiers are replaced. Type aliases and qualified
+/// spellings are not resolved; that is why syntax identities are provisional.
 fn normalize_type(ty: &str, generics: &BTreeMap<String, String>) -> String {
     let mut result = String::new();
     let mut word = String::new();
+    /// Appends the pending identifier, or its generic placeholder, to the key
+    /// and clears it.
     fn flush(result: &mut String, word: &mut String, generics: &BTreeMap<String, String>) {
         if !word.is_empty() {
             result.push_str(generics.get(word).unwrap_or(word));
