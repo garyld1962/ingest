@@ -30,6 +30,9 @@ pub enum FileChange {
 impl MerkleTree {
     /// Build a Merkle tree from a directory.
     /// If `previous` is provided, reuse content hashes for files with unchanged mtime.
+    ///
+    /// [inferred] Directory entries are detected with `is_some_and`, which
+    /// treats a missing file type as "not a directory". Serves FR-1.
     pub fn build(root: &Path, previous: Option<&MerkleTree>) -> Result<Self> {
         let root = root
             .canonicalize()
@@ -42,7 +45,7 @@ impl MerkleTree {
             .git_ignore(true)
             .git_global(true)
             .filter_entry(|entry| {
-                if entry.file_type().map_or(false, |ft| ft.is_dir()) {
+                if entry.file_type().is_some_and(|ft| ft.is_dir()) {
                     if let Some(name) = entry.path().file_name() {
                         if name == ".ingest" {
                             return false;

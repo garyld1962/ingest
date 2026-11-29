@@ -1,5 +1,8 @@
 /// Strip markdown formatting for cleaner LLM/embedding input.
 /// Removes syntax tokens while preserving semantic content.
+///
+/// [inferred] The block-level pass runs first and the inline pass result is
+/// returned directly, with no intermediate binding. Serves FR-1.
 pub fn strip_markdown(text: &str) -> String {
     let mut result = String::with_capacity(text.len());
 
@@ -31,9 +34,7 @@ pub fn strip_markdown(text: &str) -> String {
     }
 
     // Inline formatting passes
-    let result = strip_inline_markers(&result);
-
-    result
+    strip_inline_markers(&result)
 }
 
 /// Strip inline markdown: bold, italic, code, links, images

@@ -2,7 +2,10 @@ use anyhow::Result;
 
 use crate::provenance::IngestResult;
 
-/// Render the result as a markdown report
+/// Render the result as a markdown report.
+///
+/// [inferred] Fixed table header rows are pushed as string literals, since
+/// they take no arguments and `format!` would only allocate. Serves FR-1.
 pub fn to_markdown(result: &IngestResult) -> String {
     let mut out = String::new();
 
@@ -14,8 +17,8 @@ pub fn to_markdown(result: &IngestResult) -> String {
     // Coverage summary
     let cs = &result.coverage_summary;
     out.push_str("## Coverage Summary\n\n");
-    out.push_str(&format!("| Metric | Count |\n"));
-    out.push_str(&format!("|--------|-------|\n"));
+    out.push_str("| Metric | Count |\n");
+    out.push_str("|--------|-------|\n");
     out.push_str(&format!("| Total questions | {} |\n", cs.total_questions));
     out.push_str(&format!("| HIGH confidence | {} |\n", cs.high));
     out.push_str(&format!("| SUPPORTED | {} |\n", cs.supported));

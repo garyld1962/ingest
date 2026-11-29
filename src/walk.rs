@@ -18,6 +18,9 @@ pub fn walk_directory(location: &Path) -> Result<Vec<Document>> {
 /// Same as `walk_directory` but routes DOCX/PDF extraction through an
 /// on-disk cache under `cache_root` so repeated walks avoid re-parsing
 /// unchanged files. Pass `None` to disable caching.
+///
+/// [inferred] Directory entries are detected with `is_some_and`, which
+/// treats a missing file type as "not a directory". Serves FR-1.
 pub fn walk_directory_cached(location: &Path, cache_root: Option<&Path>) -> Result<Vec<Document>> {
     let location = location
         .canonicalize()
@@ -55,7 +58,7 @@ pub fn walk_directory_cached(location: &Path, cache_root: Option<&Path>) -> Resu
         .git_ignore(true) // respect .gitignore
         .git_global(true)
         .filter_entry(|entry| {
-            if entry.file_type().map_or(false, |ft| ft.is_dir()) {
+            if entry.file_type().is_some_and(|ft| ft.is_dir()) {
                 if let Some(name) = entry.path().file_name() {
                     if name == ".ingest" {
                         return false;
