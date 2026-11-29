@@ -26,20 +26,19 @@ pub async fn execute(
     db.init()?;
 
     // Embed the corpus with chunking
-    eprintln!("Embedding {} documents (chunk size: {} tokens)...", corpus.len(), RAG_CHUNK_TOKENS);
+    eprintln!(
+        "Embedding {} documents (chunk size: {} tokens)...",
+        corpus.len(),
+        RAG_CHUNK_TOKENS
+    );
     crate::store::embed_corpus(&db, embedder.as_ref(), corpus, RAG_CHUNK_TOKENS).await?;
 
     // retrieve more candidates, then trim to budget
     let top_k = 20;
 
-    let answers = super::query::answer_questions(
-        &db,
-        embedder.as_ref(),
-        llm.as_ref(),
-        questions,
-        top_k,
-    )
-    .await?;
+    let answers =
+        super::query::answer_questions(&db, embedder.as_ref(), llm.as_ref(), questions, top_k)
+            .await?;
 
     let coverage_summary = CoverageSummary::from_answers(&answers);
 

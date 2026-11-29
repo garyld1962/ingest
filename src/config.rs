@@ -26,10 +26,8 @@ impl Config {
     where
         F: Fn(&str) -> std::result::Result<String, std::env::VarError>,
     {
-        let embedding_provider = get("EMBEDDING_PROVIDER")
-            .unwrap_or_else(|_| "ollama".to_string());
-        let llm_provider = get("LLM_PROVIDER")
-            .unwrap_or_else(|_| "ollama".to_string());
+        let embedding_provider = get("EMBEDDING_PROVIDER").unwrap_or_else(|_| "ollama".to_string());
+        let llm_provider = get("LLM_PROVIDER").unwrap_or_else(|_| "ollama".to_string());
 
         let github_token = get("GITHUB_TOKEN").ok();
 
@@ -44,10 +42,9 @@ impl Config {
             );
         }
 
-        let llm_url = get("LLM_URL")
-            .unwrap_or_else(|_| "http://localhost:11434".to_string());
-        let embedding_url = get("EMBEDDING_URL")
-            .unwrap_or_else(|_| "http://localhost:11434".to_string());
+        let llm_url = get("LLM_URL").unwrap_or_else(|_| "http://localhost:11434".to_string());
+        let embedding_url =
+            get("EMBEDDING_URL").unwrap_or_else(|_| "http://localhost:11434".to_string());
 
         // Provider-specific defaults for models
         let default_llm_model = if llm_provider == "github" {
@@ -97,10 +94,6 @@ impl Config {
 
     /// Build a Config from a HashMap (convenience for tests)
     pub fn from_map(map: &HashMap<String, String>) -> Result<Self> {
-        Self::load_from(|key| {
-            map.get(key)
-                .cloned()
-                .ok_or(std::env::VarError::NotPresent)
-        })
+        Self::load_from(|key| map.get(key).cloned().ok_or(std::env::VarError::NotPresent))
     }
 }

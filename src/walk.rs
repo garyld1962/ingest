@@ -18,10 +18,7 @@ pub fn walk_directory(location: &Path) -> Result<Vec<Document>> {
 /// Same as `walk_directory` but routes DOCX/PDF extraction through an
 /// on-disk cache under `cache_root` so repeated walks avoid re-parsing
 /// unchanged files. Pass `None` to disable caching.
-pub fn walk_directory_cached(
-    location: &Path,
-    cache_root: Option<&Path>,
-) -> Result<Vec<Document>> {
+pub fn walk_directory_cached(location: &Path, cache_root: Option<&Path>) -> Result<Vec<Document>> {
     let location = location
         .canonicalize()
         .with_context(|| format!("Cannot resolve path: {}", location.display()))?;
@@ -32,14 +29,13 @@ pub fn walk_directory_cached(
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_default();
 
-        let content = if let Some(result) =
-            crate::extract::extract_if_supported(&location, cache_root)
-        {
-            result.with_context(|| format!("Cannot extract: {}", location.display()))?
-        } else {
-            std::fs::read_to_string(&location)
-                .with_context(|| format!("Cannot read file: {}", location.display()))?
-        };
+        let content =
+            if let Some(result) = crate::extract::extract_if_supported(&location, cache_root) {
+                result.with_context(|| format!("Cannot extract: {}", location.display()))?
+            } else {
+                std::fs::read_to_string(&location)
+                    .with_context(|| format!("Cannot read file: {}", location.display()))?
+            };
 
         if content.trim().is_empty() {
             return Ok(vec![]);
@@ -98,11 +94,7 @@ pub fn walk_directory_cached(
                     });
                 }
                 Err(e) => {
-                    eprintln!(
-                        "WARNING: Failed to extract {}: {}",
-                        path.display(),
-                        e
-                    );
+                    eprintln!("WARNING: Failed to extract {}: {}", path.display(), e);
                 }
             }
             continue;

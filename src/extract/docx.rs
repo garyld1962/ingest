@@ -32,7 +32,9 @@ pub fn extract(path: &Path) -> Result<String> {
 }
 
 /// Map style IDs to heading levels (e.g., "Heading1" → 1, "Heading2" → 2)
-fn read_style_map(archive: &mut zip::ZipArchive<std::fs::File>) -> std::collections::HashMap<String, u8> {
+fn read_style_map(
+    archive: &mut zip::ZipArchive<std::fs::File>,
+) -> std::collections::HashMap<String, u8> {
     let mut map = std::collections::HashMap::new();
 
     let Ok(mut entry) = archive.by_name("word/styles.xml") else {
@@ -51,7 +53,9 @@ fn read_style_map(archive: &mut zip::ZipArchive<std::fs::File>) -> std::collecti
 
     loop {
         match reader.read_event() {
-            Ok(Event::Start(ref e) | Event::Empty(ref e)) if e.local_name().as_ref() == b"style" => {
+            Ok(Event::Start(ref e) | Event::Empty(ref e))
+                if e.local_name().as_ref() == b"style" =>
+            {
                 current_style_id.clear();
                 in_style = false;
                 for attr in e.attributes().flatten() {

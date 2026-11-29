@@ -12,8 +12,15 @@ pub fn strip_markdown(text: &str) -> String {
             .trim_start();
 
         // Skip horizontal rules
-        if stripped.chars().all(|c| c == '-' || c == '*' || c == '_' || c == ' ') && stripped.len() >= 3 {
-            let count = stripped.chars().filter(|c| *c == '-' || *c == '*' || *c == '_').count();
+        if stripped
+            .chars()
+            .all(|c| c == '-' || c == '*' || c == '_' || c == ' ')
+            && stripped.len() >= 3
+        {
+            let count = stripped
+                .chars()
+                .filter(|c| *c == '-' || *c == '*' || *c == '_')
+                .count();
             if count >= 3 {
                 continue;
             }
@@ -38,7 +45,10 @@ fn strip_inline_markers(text: &str) -> String {
 
     while i < len {
         // Bold/italic: ** or __ or * or _
-        if i + 1 < len && ((chars[i] == '*' && chars[i + 1] == '*') || (chars[i] == '_' && chars[i + 1] == '_')) {
+        if i + 1 < len
+            && ((chars[i] == '*' && chars[i + 1] == '*')
+                || (chars[i] == '_' && chars[i + 1] == '_'))
+        {
             i += 2; // skip opening **
             continue;
         }
@@ -57,17 +67,23 @@ fn strip_inline_markers(text: &str) -> String {
         // Images: ![alt](url) -> alt
         if chars[i] == '!' && i + 1 < len && chars[i + 1] == '[' {
             i += 2; // skip ![
-            // emit alt text
+                    // emit alt text
             while i < len && chars[i] != ']' {
                 out.push(chars[i]);
                 i += 1;
             }
             // skip ](url)
-            if i < len { i += 1; } // ]
+            if i < len {
+                i += 1;
+            } // ]
             if i < len && chars[i] == '(' {
                 i += 1;
-                while i < len && chars[i] != ')' { i += 1; }
-                if i < len { i += 1; } // )
+                while i < len && chars[i] != ')' {
+                    i += 1;
+                }
+                if i < len {
+                    i += 1;
+                } // )
             }
             continue;
         }
@@ -81,11 +97,17 @@ fn strip_inline_markers(text: &str) -> String {
                 i += 1;
             }
             // skip ](url)
-            if i < len { i += 1; } // ]
+            if i < len {
+                i += 1;
+            } // ]
             if i < len && chars[i] == '(' {
                 i += 1;
-                while i < len && chars[i] != ')' { i += 1; }
-                if i < len { i += 1; } // )
+                while i < len && chars[i] != ')' {
+                    i += 1;
+                }
+                if i < len {
+                    i += 1;
+                } // )
             }
             continue;
         }
@@ -120,8 +142,14 @@ mod tests {
 
     #[test]
     fn test_strip_bold_italic() {
-        assert_eq!(strip_markdown("This is **bold** text").trim(), "This is bold text");
-        assert_eq!(strip_markdown("This is __bold__ text").trim(), "This is bold text");
+        assert_eq!(
+            strip_markdown("This is **bold** text").trim(),
+            "This is bold text"
+        );
+        assert_eq!(
+            strip_markdown("This is __bold__ text").trim(),
+            "This is bold text"
+        );
     }
 
     #[test]
@@ -134,7 +162,10 @@ mod tests {
 
     #[test]
     fn test_strip_inline_code() {
-        assert_eq!(strip_markdown("Use `cargo build` here").trim(), "Use cargo build here");
+        assert_eq!(
+            strip_markdown("Use `cargo build` here").trim(),
+            "Use cargo build here"
+        );
     }
 
     #[test]

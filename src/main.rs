@@ -5,7 +5,11 @@ use std::path::PathBuf;
 use ingest::{config, llm, merkle, output, provenance, store, strategy, tokens, walk};
 
 #[derive(Parser)]
-#[command(name = "ingest", version, about = "Aggregate file corpus for LLM consumption with provenance tracking")]
+#[command(
+    name = "ingest",
+    version,
+    about = "Aggregate file corpus for LLM consumption with provenance tracking"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -247,8 +251,13 @@ async fn run_embed(
         .collect();
 
     if !corpus_to_embed.is_empty() {
-        store::embed_corpus(&db_handle, embedder.as_ref(), &corpus_to_embed, max_chunk_tokens)
-            .await?;
+        store::embed_corpus(
+            &db_handle,
+            embedder.as_ref(),
+            &corpus_to_embed,
+            max_chunk_tokens,
+        )
+        .await?;
     }
 
     let now = std::time::SystemTime::now()
@@ -292,11 +301,7 @@ async fn main() -> Result<()> {
             let corpus = walk::walk_directory_cached(&location, Some(&cache_root))?;
             let total_tokens = tokens::approx_corpus_tokens(&corpus);
 
-            eprintln!(
-                "Ingested {} files, ~{} tokens",
-                corpus.len(),
-                total_tokens
-            );
+            eprintln!("Ingested {} files, ~{} tokens", corpus.len(), total_tokens);
 
             let strategy = match strategy {
                 Strategy::Auto => strategy::auto_select(total_tokens, &cfg),
@@ -346,11 +351,7 @@ async fn main() -> Result<()> {
             let corpus = walk::walk_directory_cached(&location, Some(&cache_root))?;
             let total_tokens = tokens::approx_corpus_tokens(&corpus);
 
-            eprintln!(
-                "Packing {} files, ~{} tokens",
-                corpus.len(),
-                total_tokens
-            );
+            eprintln!("Packing {} files, ~{} tokens", corpus.len(), total_tokens);
 
             if total_tokens > max_tokens {
                 eprintln!(

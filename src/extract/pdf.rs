@@ -6,8 +6,8 @@ use std::path::Path;
 /// Uses pdf-extract for text extraction. Inserts page markers
 /// as markdown headings so the downstream chunker can split on them.
 pub fn extract(path: &Path) -> Result<String> {
-    let bytes = std::fs::read(path)
-        .with_context(|| format!("Cannot read PDF: {}", path.display()))?;
+    let bytes =
+        std::fs::read(path).with_context(|| format!("Cannot read PDF: {}", path.display()))?;
 
     let text = pdf_extract::extract_text_from_mem(&bytes)
         .with_context(|| format!("Cannot extract text from PDF: {}", path.display()))?;

@@ -6,7 +6,11 @@ use crate::tokens;
 use crate::walk::Document;
 
 /// Pack all files into a single context and send to LLM with questions
-pub async fn execute(corpus: &[Document], questions: &[String], cfg: &Config) -> Result<IngestResult> {
+pub async fn execute(
+    corpus: &[Document],
+    questions: &[String],
+    cfg: &Config,
+) -> Result<IngestResult> {
     let packed = pack_corpus(corpus);
     let total_tokens = tokens::approx_tokens(&packed);
 
@@ -53,7 +57,10 @@ Proceed with all {count} questions:"#,
         count = questions.len(),
     );
 
-    eprintln!("Sending pack query to LLM (~{} tokens)...", tokens::approx_tokens(&prompt));
+    eprintln!(
+        "Sending pack query to LLM (~{} tokens)...",
+        tokens::approx_tokens(&prompt)
+    );
     let response = llm.generate(&prompt).await?;
 
     let answers = parse_llm_answers(&response, questions);
@@ -74,10 +81,7 @@ pub fn pack_corpus(corpus: &[Document]) -> String {
     let mut output = String::new();
 
     for doc in corpus {
-        output.push_str(&format!(
-            "\n│── file: {} ──│\n",
-            doc.relative_path
-        ));
+        output.push_str(&format!("\n│── file: {} ──│\n", doc.relative_path));
         output.push_str(&doc.content);
         output.push_str("\n│── end ──│\n");
     }

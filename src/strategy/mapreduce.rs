@@ -2,9 +2,7 @@ use anyhow::Result;
 
 use crate::config::Config;
 use crate::llm::LlmProvider;
-use crate::provenance::{
-    Answer, Confidence, CoverageSummary, IngestResult, PartialAnswer,
-};
+use crate::provenance::{Answer, Confidence, CoverageSummary, IngestResult, PartialAnswer};
 use crate::tokens;
 use crate::walk::Document;
 
@@ -112,8 +110,7 @@ pub async fn execute_with(
                 Ok(note) => answer.verification_note = Some(note),
                 Err(e) => {
                     eprintln!("  WARNING: verification failed for question {}: {e}", i + 1);
-                    answer.verification_note =
-                        Some(format!("verification error: {e}"));
+                    answer.verification_note = Some(format!("verification error: {e}"));
                 }
             }
         }

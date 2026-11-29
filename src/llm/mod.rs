@@ -27,7 +27,9 @@ pub trait LlmProvider: Send + Sync {
 
 // ---- Factory ----
 
-pub fn create_providers(cfg: &Config) -> Result<(Box<dyn EmbeddingProvider>, Box<dyn LlmProvider>)> {
+pub fn create_providers(
+    cfg: &Config,
+) -> Result<(Box<dyn EmbeddingProvider>, Box<dyn LlmProvider>)> {
     let embedder: Box<dyn EmbeddingProvider> = match cfg.embedding_provider.as_str() {
         "github" => Box::new(github::GitHubClient::new(cfg)?),
         _ => Box::new(OllamaClient::new(cfg)),

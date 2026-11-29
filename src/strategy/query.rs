@@ -1,8 +1,8 @@
-use anyhow::Result;
 use crate::llm::{EmbeddingProvider, LlmProvider};
 use crate::provenance::{Answer, Citation, Confidence};
 use crate::store::{Database, SimilarDoc};
 use crate::tokens;
+use anyhow::Result;
 
 const MAX_RETRIEVAL_CONTEXT_TOKENS: usize = 6000;
 
@@ -65,9 +65,7 @@ pub async fn answer_questions(
         }
     };
 
-    for (i, (question, q_embedding)) in
-        questions.iter().zip(q_embeddings.iter()).enumerate()
-    {
+    for (i, (question, q_embedding)) in questions.iter().zip(q_embeddings.iter()).enumerate() {
         eprintln!("Answering question {}/{}...", i + 1, questions.len());
         match answer_one_question(db, llm, question, q_embedding, top_k).await {
             Ok(a) => answers.push(a),

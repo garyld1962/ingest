@@ -83,8 +83,14 @@ fn test_walk_directory_relative_paths() {
     let docs = ingest_walk_directory(dir.path());
 
     let paths: Vec<&str> = docs.iter().map(|d| d.relative_path.as_str()).collect();
-    assert!(paths.contains(&"src/main.rs"), "Should have relative path src/main.rs");
-    assert!(paths.contains(&"readme.md"), "Should have relative path readme.md");
+    assert!(
+        paths.contains(&"src/main.rs"),
+        "Should have relative path src/main.rs"
+    );
+    assert!(
+        paths.contains(&"readme.md"),
+        "Should have relative path readme.md"
+    );
 }
 
 #[test]
@@ -208,13 +214,17 @@ fn test_approx_tokens_empty() {
 fn test_approx_tokens_short() {
     // "hello" = 5 chars, (5+3)/4 = 2 tokens
     let tokens = ingest_approx_tokens("hello");
-    assert!(tokens > 0 && tokens < 5, "Short string should be 1-4 tokens");
+    assert!(
+        tokens > 0 && tokens < 5,
+        "Short string should be 1-4 tokens"
+    );
 }
 
 #[test]
 fn test_approx_tokens_proportional() {
     let short = ingest_approx_tokens("hello world");
-    let long = ingest_approx_tokens("hello world this is a much longer string with many more words");
+    let long =
+        ingest_approx_tokens("hello world this is a much longer string with many more words");
     assert!(long > short, "Longer text should have more tokens");
 }
 
@@ -222,7 +232,10 @@ fn test_approx_tokens_proportional() {
 fn test_approx_corpus_tokens() {
     let dir = create_test_corpus();
     let docs = ingest_walk_directory(dir.path());
-    let total = docs.iter().map(|d| ingest_approx_tokens(&d.content)).sum::<usize>();
+    let total = docs
+        .iter()
+        .map(|d| ingest_approx_tokens(&d.content))
+        .sum::<usize>();
     assert!(total > 0, "Corpus should have non-zero tokens");
 }
 
@@ -317,12 +330,16 @@ fn test_chunk_splits_on_heading_boundaries() {
         chunks
     );
     assert!(
-        chunks.iter().any(|c| c.contains("## Section A") && c.contains("content-a")),
+        chunks
+            .iter()
+            .any(|c| c.contains("## Section A") && c.contains("content-a")),
         "Section A chunk should carry its heading and body; chunks were: {:?}",
         chunks
     );
     assert!(
-        chunks.iter().any(|c| c.contains("## Section B") && c.contains("content-b")),
+        chunks
+            .iter()
+            .any(|c| c.contains("## Section B") && c.contains("content-b")),
         "Section B chunk should carry its heading and body; chunks were: {:?}",
         chunks
     );
@@ -354,8 +371,14 @@ fn test_chunk_splits_oversized_section_internally() {
 
 #[test]
 fn test_strip_markdown_headers() {
-    assert_eq!(ingest_strip_markdown("## Hello World").trim(), "Hello World");
-    assert_eq!(ingest_strip_markdown("### Sub heading").trim(), "Sub heading");
+    assert_eq!(
+        ingest_strip_markdown("## Hello World").trim(),
+        "Hello World"
+    );
+    assert_eq!(
+        ingest_strip_markdown("### Sub heading").trim(),
+        "Sub heading"
+    );
     assert_eq!(ingest_strip_markdown("# Top level").trim(), "Top level");
 }
 
@@ -407,7 +430,10 @@ fn test_strip_markdown_preserves_plain_text() {
 
 #[test]
 fn test_strip_field_markers() {
-    assert_eq!(ingest_strip_field_markers("** some answer **"), "some answer");
+    assert_eq!(
+        ingest_strip_field_markers("** some answer **"),
+        "some answer"
+    );
     assert_eq!(ingest_strip_field_markers("**HIGH**"), "HIGH");
     assert_eq!(ingest_strip_field_markers("plain text"), "plain text");
     assert_eq!(ingest_strip_field_markers("  **wrapped**  "), "wrapped");
@@ -419,20 +445,30 @@ fn test_strip_field_markers() {
 fn test_citation_hash_deterministic() {
     let c1 = ingest_citation_new("file.md", "some excerpt");
     let c2 = ingest_citation_new("file.md", "some excerpt");
-    assert_eq!(c1.content_hash, c2.content_hash, "Same content should produce same hash");
+    assert_eq!(
+        c1.content_hash, c2.content_hash,
+        "Same content should produce same hash"
+    );
 }
 
 #[test]
 fn test_citation_hash_different_for_different_content() {
     let c1 = ingest_citation_new("file.md", "excerpt one");
     let c2 = ingest_citation_new("file.md", "excerpt two");
-    assert_ne!(c1.content_hash, c2.content_hash, "Different content should produce different hash");
+    assert_ne!(
+        c1.content_hash, c2.content_hash,
+        "Different content should produce different hash"
+    );
 }
 
 #[test]
 fn test_citation_hash_length() {
     let c = ingest_citation_new("file.md", "test");
-    assert_eq!(c.content_hash.len(), 12, "Hash should be 12 characters (truncated SHA256)");
+    assert_eq!(
+        c.content_hash.len(),
+        12,
+        "Hash should be 12 characters (truncated SHA256)"
+    );
 }
 
 #[test]
@@ -568,9 +604,12 @@ fn test_cosine_similarity_search() {
     let emb_b = vec![0.0f32, 1.0, 0.0, 0.0];
     let emb_c = vec![0.9f32, 0.1, 0.0, 0.0]; // similar to A
 
-    db.insert_document("a.md", 0, "content a", 10, Some(&emb_a)).unwrap();
-    db.insert_document("b.md", 0, "content b", 10, Some(&emb_b)).unwrap();
-    db.insert_document("c.md", 0, "content c", 10, Some(&emb_c)).unwrap();
+    db.insert_document("a.md", 0, "content a", 10, Some(&emb_a))
+        .unwrap();
+    db.insert_document("b.md", 0, "content b", 10, Some(&emb_b))
+        .unwrap();
+    db.insert_document("c.md", 0, "content c", 10, Some(&emb_c))
+        .unwrap();
 
     // Query similar to A
     let query = vec![1.0f32, 0.0, 0.0, 0.0];
@@ -579,10 +618,16 @@ fn test_cosine_similarity_search() {
     assert_eq!(results.len(), 2);
     // a.md should be most similar (exact match)
     assert_eq!(results[0].source_file, "a.md");
-    assert!((results[0].similarity - 1.0).abs() < 0.01, "Exact match should be ~1.0");
+    assert!(
+        (results[0].similarity - 1.0).abs() < 0.01,
+        "Exact match should be ~1.0"
+    );
     // c.md should be second (close to A)
     assert_eq!(results[1].source_file, "c.md");
-    assert!(results[1].similarity > 0.9, "Similar vector should score high");
+    assert!(
+        results[1].similarity > 0.9,
+        "Similar vector should score high"
+    );
 }
 
 #[test]
@@ -593,15 +638,20 @@ fn test_cosine_similarity_orthogonal() {
     let emb_x = vec![1.0f32, 0.0];
     let emb_y = vec![0.0f32, 1.0];
 
-    db.insert_document("x.md", 0, "x content", 5, Some(&emb_x)).unwrap();
-    db.insert_document("y.md", 0, "y content", 5, Some(&emb_y)).unwrap();
+    db.insert_document("x.md", 0, "x content", 5, Some(&emb_x))
+        .unwrap();
+    db.insert_document("y.md", 0, "y content", 5, Some(&emb_y))
+        .unwrap();
 
     let query = vec![1.0f32, 0.0];
     let results = db.find_similar(&query, 2).unwrap();
 
     assert_eq!(results[0].source_file, "x.md");
     assert!((results[0].similarity - 1.0).abs() < 0.01);
-    assert!(results[1].similarity.abs() < 0.01, "Orthogonal vectors should have ~0 similarity");
+    assert!(
+        results[1].similarity.abs() < 0.01,
+        "Orthogonal vectors should have ~0 similarity"
+    );
 }
 
 #[test]
@@ -687,7 +737,8 @@ fn test_find_similar_top_k_limit() {
 fn test_metadata_set_and_get() {
     let db = ingest::store::Database::open(Path::new(":memory:")).unwrap();
     db.init().unwrap();
-    db.set_metadata("embedding_model", "mxbai-embed-large").unwrap();
+    db.set_metadata("embedding_model", "mxbai-embed-large")
+        .unwrap();
     let val = db.get_metadata("embedding_model").unwrap();
     assert_eq!(val, Some("mxbai-embed-large".to_string()));
 }
@@ -714,7 +765,8 @@ fn test_metadata_upsert() {
 fn test_check_model_match_passes() {
     let db = ingest::store::Database::open(Path::new(":memory:")).unwrap();
     db.init().unwrap();
-    db.set_metadata("embedding_model", "mxbai-embed-large").unwrap();
+    db.set_metadata("embedding_model", "mxbai-embed-large")
+        .unwrap();
     db.set_metadata("embedding_provider", "ollama").unwrap();
     let result = db.check_model_match("mxbai-embed-large", "ollama");
     assert!(result.is_ok());
@@ -724,13 +776,22 @@ fn test_check_model_match_passes() {
 fn test_check_model_match_fails_on_mismatch() {
     let db = ingest::store::Database::open(Path::new(":memory:")).unwrap();
     db.init().unwrap();
-    db.set_metadata("embedding_model", "mxbai-embed-large").unwrap();
+    db.set_metadata("embedding_model", "mxbai-embed-large")
+        .unwrap();
     db.set_metadata("embedding_provider", "ollama").unwrap();
     let result = db.check_model_match("text-embedding-3-small", "github");
     assert!(result.is_err());
     let err = result.unwrap_err().to_string();
-    assert!(err.contains("mxbai-embed-large"), "Should mention stored model: {}", err);
-    assert!(err.contains("text-embedding-3-small"), "Should mention current model: {}", err);
+    assert!(
+        err.contains("mxbai-embed-large"),
+        "Should mention stored model: {}",
+        err
+    );
+    assert!(
+        err.contains("text-embedding-3-small"),
+        "Should mention current model: {}",
+        err
+    );
 }
 
 #[test]
@@ -746,9 +807,12 @@ fn test_delete_by_source_file() {
     let db = ingest::store::Database::open(Path::new(":memory:")).unwrap();
     db.init().unwrap();
     let emb = vec![1.0f32, 0.0, 0.0];
-    db.insert_document("file_a.md", 0, "chunk 0", 10, Some(&emb)).unwrap();
-    db.insert_document("file_a.md", 1, "chunk 1", 10, Some(&emb)).unwrap();
-    db.insert_document("file_b.md", 0, "other", 10, Some(&emb)).unwrap();
+    db.insert_document("file_a.md", 0, "chunk 0", 10, Some(&emb))
+        .unwrap();
+    db.insert_document("file_a.md", 1, "chunk 1", 10, Some(&emb))
+        .unwrap();
+    db.insert_document("file_b.md", 0, "other", 10, Some(&emb))
+        .unwrap();
     let deleted = db.delete_by_source_file("file_a.md").unwrap();
     assert_eq!(deleted, 2);
     let results = db.find_similar(&[1.0, 0.0, 0.0], 10).unwrap();
@@ -781,7 +845,8 @@ fn test_rebuild_migrates_legacy_v1_schema() {
     db.drop_legacy_schema().unwrap();
     db.init().unwrap();
     let emb = vec![1.0f32, 0.0, 0.0];
-    db.insert_document("new.md", 0, "fresh", 5, Some(&emb)).unwrap();
+    db.insert_document("new.md", 0, "fresh", 5, Some(&emb))
+        .unwrap();
     let results = db.find_similar(&[1.0, 0.0, 0.0], 10).unwrap();
     assert_eq!(results.len(), 1);
     assert_eq!(results[0].source_file, "new.md");
@@ -806,7 +871,10 @@ fn test_pack_corpus_format() {
 
     let packed = ingest::strategy::pack::pack_corpus(&docs);
 
-    assert!(packed.contains("│── file: a.md ──│"), "Should contain file header");
+    assert!(
+        packed.contains("│── file: a.md ──│"),
+        "Should contain file header"
+    );
     assert!(packed.contains("Content A"), "Should contain file content");
     assert!(packed.contains("│── file: b.md ──│"));
     assert!(packed.contains("Content B"));
@@ -843,7 +911,10 @@ fn test_config_github_provider_defaults() {
     assert_eq!(cfg.embedding_model, "text-embedding-3-small");
     assert_eq!(cfg.llm_model, "gpt-4o");
     assert_eq!(cfg.github_token.as_deref(), Some("ghp_test123"));
-    assert_eq!(cfg.github_models_url, "https://models.inference.ai.azure.com");
+    assert_eq!(
+        cfg.github_models_url,
+        "https://models.inference.ai.azure.com"
+    );
 }
 
 #[test]
@@ -853,7 +924,11 @@ fn test_config_github_provider_missing_token_errors() {
     let result = ingest::config::Config::from_map(&map);
     assert!(result.is_err());
     let err = result.unwrap_err().to_string();
-    assert!(err.contains("GITHUB_TOKEN"), "Error should mention GITHUB_TOKEN: {}", err);
+    assert!(
+        err.contains("GITHUB_TOKEN"),
+        "Error should mention GITHUB_TOKEN: {}",
+        err
+    );
 }
 
 #[test]
@@ -861,7 +936,10 @@ fn test_config_explicit_model_overrides_provider_default() {
     let mut map = std::collections::HashMap::new();
     map.insert("EMBEDDING_PROVIDER".to_string(), "github".to_string());
     map.insert("GITHUB_TOKEN".to_string(), "ghp_test123".to_string());
-    map.insert("EMBEDDING_MODEL".to_string(), "text-embedding-3-large".to_string());
+    map.insert(
+        "EMBEDDING_MODEL".to_string(),
+        "text-embedding-3-large".to_string(),
+    );
     let cfg = ingest::config::Config::from_map(&map).unwrap();
     assert_eq!(cfg.embedding_model, "text-embedding-3-large");
 }
@@ -906,7 +984,10 @@ fn test_config_invalid_max_tokens_falls_back_with_warning() {
     map.insert("MAX_CONTEXT_TOKENS".to_string(), "not_a_number".to_string());
 
     let cfg = ingest::config::Config::from_map(&map).unwrap();
-    assert_eq!(cfg.max_context_tokens, 80_000, "Should fall back to default on invalid value");
+    assert_eq!(
+        cfg.max_context_tokens, 80_000,
+        "Should fall back to default on invalid value"
+    );
 }
 
 // ---- Merkle tree tests ----
@@ -929,8 +1010,14 @@ fn test_merkle_tree_includes_binary_extractable_formats() {
     std::fs::write(dir.path().join("report.docx"), b"PK\x03\x04\x00\x00binary").unwrap();
     std::fs::write(dir.path().join("paper.pdf"), b"%PDF-1.4\n\x00\x00stream").unwrap();
     let tree = MerkleTree::build(dir.path(), None).unwrap();
-    assert!(tree.files.contains_key("report.docx"), "docx missing from merkle tree");
-    assert!(tree.files.contains_key("paper.pdf"), "pdf missing from merkle tree");
+    assert!(
+        tree.files.contains_key("report.docx"),
+        "docx missing from merkle tree"
+    );
+    assert!(
+        tree.files.contains_key("paper.pdf"),
+        "pdf missing from merkle tree"
+    );
 }
 
 #[test]
@@ -979,7 +1066,10 @@ fn test_merkle_tree_detects_new_file() {
     let tree2 = MerkleTree::build(dir.path(), Some(&tree1)).unwrap();
     assert_ne!(tree1.root_hash, tree2.root_hash);
     let changes = tree1.diff(&tree2);
-    let new_files: Vec<_> = changes.iter().filter(|c| matches!(c, FileChange::New { .. })).collect();
+    let new_files: Vec<_> = changes
+        .iter()
+        .filter(|c| matches!(c, FileChange::New { .. }))
+        .collect();
     assert_eq!(new_files.len(), 1);
 }
 
@@ -993,7 +1083,10 @@ fn test_merkle_tree_detects_modified_file() {
     let tree2 = MerkleTree::build(dir.path(), Some(&tree1)).unwrap();
     assert_ne!(tree1.root_hash, tree2.root_hash);
     let changes = tree1.diff(&tree2);
-    let modified: Vec<_> = changes.iter().filter(|c| matches!(c, FileChange::Modified { .. })).collect();
+    let modified: Vec<_> = changes
+        .iter()
+        .filter(|c| matches!(c, FileChange::Modified { .. }))
+        .collect();
     assert_eq!(modified.len(), 1);
 }
 
@@ -1006,7 +1099,10 @@ fn test_merkle_tree_detects_deleted_file() {
     let tree2 = MerkleTree::build(dir.path(), Some(&tree1)).unwrap();
     assert_ne!(tree1.root_hash, tree2.root_hash);
     let changes = tree1.diff(&tree2);
-    let deleted: Vec<_> = changes.iter().filter(|c| matches!(c, FileChange::Deleted { .. })).collect();
+    let deleted: Vec<_> = changes
+        .iter()
+        .filter(|c| matches!(c, FileChange::Deleted { .. }))
+        .collect();
     assert_eq!(deleted.len(), 1);
 }
 
@@ -1018,7 +1114,11 @@ fn test_merkle_tree_mtime_fast_path() {
     let tree2 = MerkleTree::build(dir.path(), Some(&tree1)).unwrap();
     for (path, entry) in &tree2.files {
         let prev = tree1.files.get(path).unwrap();
-        assert_eq!(entry.content_hash, prev.content_hash, "Hash should be reused for {}", path);
+        assert_eq!(
+            entry.content_hash, prev.content_hash,
+            "Hash should be reused for {}",
+            path
+        );
     }
 }
 
@@ -1042,7 +1142,10 @@ fn test_merkle_tree_ignores_ingest_dir() {
     std::fs::write(ingest_dir.join("merkle.json"), "{}").unwrap();
     let tree = MerkleTree::build(dir.path(), None).unwrap();
     let has_ingest = tree.files.keys().any(|k| k.contains(".ingest"));
-    assert!(!has_ingest, ".ingest files should be excluded from the tree");
+    assert!(
+        !has_ingest,
+        ".ingest files should be excluded from the tree"
+    );
 }
 
 // ---- Helpers ----
@@ -1076,7 +1179,10 @@ fn ingest_citation_new(source: &str, excerpt: &str) -> ingest::provenance::Citat
     ingest::provenance::Citation::new(source, excerpt)
 }
 
-fn make_answer(question: &str, confidence: ingest::provenance::Confidence) -> ingest::provenance::Answer {
+fn make_answer(
+    question: &str,
+    confidence: ingest::provenance::Confidence,
+) -> ingest::provenance::Answer {
     ingest::provenance::Answer {
         question: question.to_string(),
         answer: "test answer".to_string(),
@@ -1164,7 +1270,10 @@ fn test_resolve_db_path_missing_explicit_db_errors_helpfully() {
     let err = ingest::store::resolve_db_path(Some(&missing), dir.path())
         .expect_err("expected error when explicit db missing");
     let msg = format!("{}", err);
-    assert!(msg.contains("nope.db"), "error should name the path; got: {msg}");
+    assert!(
+        msg.contains("nope.db"),
+        "error should name the path; got: {msg}"
+    );
 }
 
 // ---- retrieve-only mode ----
@@ -1196,21 +1305,20 @@ async fn test_retrieve_only_returns_chunks() {
         .unwrap();
 
     let questions = vec!["authentication".to_string()];
-    let results =
-        ingest::strategy::query::retrieve_only(&db, &embedder, &questions, 10)
-            .await
-            .unwrap();
+    let results = ingest::strategy::query::retrieve_only(&db, &embedder, &questions, 10)
+        .await
+        .unwrap();
 
     assert_eq!(results.len(), 1, "one result list per question");
     assert!(!results[0].is_empty(), "should return at least one chunk");
 
     // Each chunk carries the source_file we embedded with.
-    let files: std::collections::HashSet<_> = results[0]
-        .iter()
-        .map(|c| c.source_file.as_str())
-        .collect();
+    let files: std::collections::HashSet<_> =
+        results[0].iter().map(|c| c.source_file.as_str()).collect();
     assert!(
-        files.iter().any(|f| *f == "alpha.md" || *f == "beta.md" || *f == "gamma.md"),
+        files
+            .iter()
+            .any(|f| *f == "alpha.md" || *f == "beta.md" || *f == "gamma.md"),
         "chunks should be sourced from the embedded corpus; got: {files:?}"
     );
 }
@@ -1240,7 +1348,13 @@ fn test_query_json_schema_locked() {
 
     // Answer shape
     let a = &parsed["answers"][0];
-    for key in ["question", "answer", "confidence", "citations", "verification_note"] {
+    for key in [
+        "question",
+        "answer",
+        "confidence",
+        "citations",
+        "verification_note",
+    ] {
         assert!(a.get(key).is_some(), "answer key `{key}` missing");
     }
 
@@ -1260,7 +1374,10 @@ fn test_query_json_schema_locked() {
         "inferred",
         "gaps",
     ] {
-        assert!(cs.get(key).is_some(), "coverage_summary key `{key}` missing");
+        assert!(
+            cs.get(key).is_some(),
+            "coverage_summary key `{key}` missing"
+        );
     }
 }
 
@@ -1280,10 +1397,9 @@ async fn test_retrieve_only_returns_json_serializable_chunks() {
         .unwrap();
 
     let questions = vec!["hello".to_string()];
-    let results =
-        ingest::strategy::query::retrieve_only(&db, &embedder, &questions, 5)
-            .await
-            .unwrap();
+    let results = ingest::strategy::query::retrieve_only(&db, &embedder, &questions, 5)
+        .await
+        .unwrap();
 
     let json = serde_json::to_value(&results).expect("must serialize");
     assert!(json.is_array());
@@ -1349,20 +1465,10 @@ async fn test_answer_questions_isolates_per_question_llm_failure() {
         .await
         .unwrap();
 
-    let questions = vec![
-        "q0?".to_string(),
-        "q1?".to_string(),
-        "q2?".to_string(),
-    ];
-    let answers = ingest::strategy::query::answer_questions(
-        &db,
-        &embedder,
-        &llm,
-        &questions,
-        5,
-    )
-    .await
-    .unwrap();
+    let questions = vec!["q0?".to_string(), "q1?".to_string(), "q2?".to_string()];
+    let answers = ingest::strategy::query::answer_questions(&db, &embedder, &llm, &questions, 5)
+        .await
+        .unwrap();
 
     assert_eq!(answers.len(), 3);
     assert!(
@@ -1440,10 +1546,9 @@ async fn test_mapreduce_isolates_per_chunk_extract_failure() {
     let questions = vec!["q1?".to_string(), "q2?".to_string()];
 
     // Small chunk budget so each document lands in its own chunk.
-    let result =
-        ingest::strategy::mapreduce::execute_with(&corpus, &questions, &llm, 50)
-            .await
-            .unwrap();
+    let result = ingest::strategy::mapreduce::execute_with(&corpus, &questions, &llm, 50)
+        .await
+        .unwrap();
 
     assert_eq!(result.answers.len(), 2);
     // Both answers should have citations sourced from chunk 1's extraction

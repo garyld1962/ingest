@@ -24,7 +24,9 @@ fn ensure_vec_extension_registered() {
                     *mut *mut std::os::raw::c_char,
                     *const ffi::sqlite3_api_routines,
                 ) -> std::os::raw::c_int,
-            >(sqlite_vec::sqlite3_vec_init as *const ())));
+            >(
+                sqlite_vec::sqlite3_vec_init as *const ()
+            )));
         }
     });
 }
@@ -193,10 +195,8 @@ impl Database {
 
         if self.vec_table_exists()? {
             for id in &ids {
-                self.conn.execute(
-                    "DELETE FROM vec_documents WHERE rowid = ?1",
-                    params![id],
-                )?;
+                self.conn
+                    .execute("DELETE FROM vec_documents WHERE rowid = ?1", params![id])?;
             }
         }
 
@@ -388,7 +388,13 @@ pub async fn embed_corpus(
         for ((source_file, chunk_index, content), embedding) in batch.iter().zip(embeddings.iter())
         {
             let token_count = crate::tokens::approx_tokens(content);
-            db.insert_document(source_file, *chunk_index, content, token_count, Some(embedding))?;
+            db.insert_document(
+                source_file,
+                *chunk_index,
+                content,
+                token_count,
+                Some(embedding),
+            )?;
         }
     }
 
@@ -397,8 +403,5 @@ pub async fn embed_corpus(
 }
 
 fn f32_slice_to_bytes(floats: &[f32]) -> Vec<u8> {
-    floats
-        .iter()
-        .flat_map(|f| f.to_le_bytes())
-        .collect()
+    floats.iter().flat_map(|f| f.to_le_bytes()).collect()
 }

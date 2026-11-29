@@ -22,10 +22,7 @@ pub fn is_extractable(path: &Path) -> bool {
 /// extraction is returned on hit. On miss, the extractor runs and the
 /// result is written back to the cache (best-effort — cache write failures
 /// are swallowed).
-pub fn extract_if_supported(
-    path: &Path,
-    cache_root: Option<&Path>,
-) -> Option<Result<String>> {
+pub fn extract_if_supported(path: &Path, cache_root: Option<&Path>) -> Option<Result<String>> {
     let ext = path.extension()?.to_str()?.to_lowercase();
 
     let is_supported = matches!(ext.as_str(), "docx" | "pdf");

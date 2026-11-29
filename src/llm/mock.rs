@@ -162,9 +162,7 @@ fn deterministic_vector(text: &str, dim: usize) -> Vec<f32> {
     hasher.update(text.as_bytes());
     let hash = hasher.finalize();
 
-    let mut v: Vec<f32> = (0..dim)
-        .map(|i| (hash[i % 32] as f32) / 255.0)
-        .collect();
+    let mut v: Vec<f32> = (0..dim).map(|i| (hash[i % 32] as f32) / 255.0).collect();
 
     let norm: f32 = v.iter().map(|x| x * x).sum::<f32>().sqrt();
     if norm > 0.0 {

@@ -132,9 +132,7 @@ fn chunk_by_paragraphs(text: &str, max_tokens: usize) -> Vec<String> {
                                 .map(|(idx, c)| idx + c.len_utf8())
                                 .unwrap_or(remaining.len());
                             let (piece, rest) = remaining.split_at(split_at);
-                            if current.len() + piece.len() + 1 > max_chars
-                                && !current.is_empty()
-                            {
+                            if current.len() + piece.len() + 1 > max_chars && !current.is_empty() {
                                 chunks.push(current.clone());
                                 current.clear();
                             }

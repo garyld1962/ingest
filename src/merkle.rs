@@ -90,7 +90,13 @@ impl MerkleTree {
                 hash_file(path)?
             };
 
-            files.insert(relative, FileEntry { content_hash, mtime });
+            files.insert(
+                relative,
+                FileEntry {
+                    content_hash,
+                    mtime,
+                },
+            );
         }
 
         // Build directory hashes from sorted child hashes
