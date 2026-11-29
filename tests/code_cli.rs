@@ -1,0 +1,210 @@
+use serde_json::Value;
+use std::{fs, path::Path, process::Command};
+use tempfile::tempdir;
+fn run(root: &Path, args: &[&str]) -> Value {
+    let out = Command::new(env!("CARGO_BIN_EXE_ingest-code"))
+        .arg("--root")
+        .arg(root)
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
+    serde_json::from_slice(&out.stdout).unwrap()
+}
+#[test]
+fn lookup_outline_search_context_and_staleness_are_json() {
+    let root = tempdir().unwrap();
+    let source = "using System;\nnamespace N;\npartial class C { public void M(int x) { Console.WriteLine(\"a_b *literal*\"); } public void M(string x) {} }\n";
+    fs::write(root.path().join("A.cs"), source).unwrap();
+    fs::write(
+        root.path().join("B.cs"),
+        "namespace N; partial class C { void Other() {} }",
+    )
+    .unwrap();
+    let index = run(root.path(), &["index"]);
+    assert_eq!(index["data"]["parsed"], 2);
+    assert_eq!(index["capabilities"]["semantic_status"], "disabled");
+    let find = run(root.path(), &["find-method", "N.C.M", "--limit", "1"]);
+    assert_eq!(find["data"]["total"], 2);
+    assert_eq!(find["data"]["next_offset"], 1);
+    let overload = run(
+        root.path(),
+        &["find-method", "M", "--signature", "public void M(int x)"],
+    );
+    assert_eq!(overload["data"]["total"], 1);
+    let partial = run(root.path(), &["find-symbol", "N.C"]);
+    assert_eq!(partial["data"]["total"], 2);
+    assert_eq!(
+        partial["data"]["items"][0]["logical_id"],
+        partial["data"]["items"][1]["logical_id"]
+    );
+    let outline = run(root.path(), &["outline", "--path", "B.cs"]);
+    assert_eq!(outline["data"]["total"], 2);
+    let search = run(root.path(), &["search", "a_b *literal*"]);
+    assert_eq!(search["data"]["total"], 1);
+    assert!(search["data"]["items"][0]["text"]
+        .as_str()
+        .unwrap()
+        .contains("a_b *literal*"));
+    let context = run(
+        root.path(),
+        &[
+            "context",
+            "N.C.M",
+            "--signature",
+            "public void M(int x)",
+            "--budget",
+            "1000",
+        ],
+    );
+    assert!(!context["data"]["items"].as_array().unwrap().is_empty());
+    assert!(context["data"]["tokens_used"].as_u64().unwrap() <= 1000);
+    let small = run(root.path(), &["context", "N.C.M", "--budget", "1"]);
+    assert!(small["data"]["items"].as_array().unwrap().is_empty());
+    assert!(!small["data"]["omitted"].as_array().unwrap().is_empty());
+    let changed = "class Changed {}";
+    fs::write(root.path().join("A.cs"), changed).unwrap();
+    let stale = run(root.path(), &["find-method", "M"]);
+    assert_eq!(stale["freshness"]["stale"], true);
+    assert!(stale["provenance"]["file_hashes"]["A.cs"].is_string());
+    assert_eq!(stale["data"]["total"], 2);
+    run(root.path(), &["index"]);
+    assert_eq!(run(root.path(), &["find-method", "M"])["data"]["total"], 0);
+}
+#[test]
+fn errors_are_structured_and_lookup_needs_no_provider() {
+    let root = tempdir().unwrap();
+    for args in [vec!["status"], vec!["unknown-command"]] {
+        let out = Command::new(env!("CARGO_BIN_EXE_ingest-code"))
+            .arg("--root")
+            .arg(root.path())
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(!out.status.success());
+        let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert!(value["error"]["code"].is_string());
+    }
+    fs::write(
+        root.path().join("A.cs"),
+        "class C { void M() { Unknown(); } }",
+    )
+    .unwrap();
+    run(root.path(), &["index"]);
+    let calls = run(root.path(), &["callees", "M"]);
+    assert_eq!(calls["data"]["items"][0]["resolved"], false);
+    assert_eq!(calls["capabilities"]["call_graph"], false);
+    assert_eq!(run(root.path(), &["find-method", "M"])["data"]["total"], 1);
+}
+#[test]
+fn context_budget_splits_preserve_ranges_with_unicode_and_metadata() {
+    let root = tempdir().unwrap();
+    let body = "Console.WriteLine(\"中 café\");\n".repeat(500);
+    let source = format!("class C {{ void M() {{ {body} }} }}");
+    fs::write(root.path().join("A.cs"), &source).unwrap();
+    run(root.path(), &["index"]);
+    let context = run(root.path(), &["context", "M", "--budget", "1000"]);
+    let items = &context["data"]["items"];
+    let bytes = serde_json::to_vec(items).unwrap().len();
+    assert!(bytes.div_ceil(4) <= 1000);
+    for item in items.as_array().unwrap() {
+        let range = &item["chunk"]["range"];
+        assert_eq!(
+            item["chunk"]["text"].as_str().unwrap(),
+            &source[range["start_byte"].as_u64().unwrap() as usize
+                ..range["end_byte"].as_u64().unwrap() as usize]
+        );
+    }
+    assert!(!context["data"]["omitted"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn targeted_responses_exclude_unrelated_relationships_but_keep_repository_counts() {
+    let root = tempdir().unwrap();
+    fs::write(
+        root.path().join("A.cs"),
+        "class A { void Focus() { Wanted(); } void Other() { Noise(); } }",
+    )
+    .unwrap();
+    fs::write(
+        root.path().join("B.cs"),
+        "class B { void Elsewhere() { MoreNoise(); } }",
+    )
+    .unwrap();
+    fs::write(root.path().join("Broken.cs"), "class Broken {").unwrap();
+    let index = run(root.path(), &["index"]);
+    assert_eq!(index["unresolved_relationships_total"], 3);
+    assert_eq!(
+        index["unresolved_relationships"].as_array().unwrap().len(),
+        3
+    );
+    for args in [
+        vec!["find-method", "Focus"],
+        vec!["context", "Focus", "--budget", "1000"],
+        vec!["context", "Focus", "--budget", "1"],
+        vec!["callees", "Focus"],
+        vec!["search", "Wanted"],
+    ] {
+        let response = run(root.path(), &args);
+        assert_eq!(response["unresolved_relationships_total"], 3);
+        assert_eq!(response["unresolved_relationships_selected_total"], 1);
+        let entries = response["unresolved_relationships"].as_array().unwrap();
+        assert_eq!(entries.len(), 1, "{args:?}");
+        assert_eq!(entries[0]["target_name"], "Wanted");
+        assert!(response["diagnostics_total"].as_u64().unwrap() > 0);
+        assert!(
+            response["diagnostics_by_severity"]["warning"]
+                .as_u64()
+                .unwrap()
+                > 0
+        );
+        assert!(response["diagnostics"].as_array().unwrap().is_empty());
+    }
+    let outline = run(root.path(), &["outline", "--path", "B.cs"]);
+    assert_eq!(outline["unresolved_relationships_selected_total"], 1);
+    assert_eq!(
+        outline["unresolved_relationships"][0]["target_name"],
+        "MoreNoise"
+    );
+    let empty = run(root.path(), &["find-method", "Absent"]);
+    assert!(empty["unresolved_relationships"]
+        .as_array()
+        .unwrap()
+        .is_empty());
+    assert_eq!(empty["unresolved_relationships_total"], 3);
+    let status = run(root.path(), &["status"]);
+    assert_eq!(status["unresolved_relationships_selected_total"], 3);
+    assert_eq!(
+        status["unresolved_relationships"].as_array().unwrap().len(),
+        3
+    );
+    assert!(!status["diagnostics"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn metadata_selection_happens_before_the_repository_sample_limit() {
+    let root = tempdir().unwrap();
+    let noise = "Unknown();".repeat(125);
+    fs::write(
+        root.path().join("A.cs"),
+        format!("class A {{ void Noise() {{ {noise} }} }}"),
+    )
+    .unwrap();
+    fs::write(
+        root.path().join("Z.cs"),
+        "class Z { void Focus() { Wanted(); } }",
+    )
+    .unwrap();
+    run(root.path(), &["index"]);
+    let response = run(root.path(), &["find-method", "Focus"]);
+    assert_eq!(response["unresolved_relationships_total"], 126);
+    assert_eq!(response["unresolved_relationships_selected_total"], 1);
+    assert_eq!(
+        response["unresolved_relationships"][0]["target_name"],
+        "Wanted"
+    );
+}

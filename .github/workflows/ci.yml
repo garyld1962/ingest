@@ -12,5 +12,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --locked-mode
+      - run: dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore
+      - run: dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore
       - run: cargo build --locked
       - run: cargo test --locked
+        env:
+          INGEST_CODE_ROSLYN_HELPER: ${{ github.workspace }}/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll

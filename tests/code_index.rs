@@ -1,0 +1,220 @@
+use ingest::code::{
+    index::{freshness, update_index},
+    model::IndexSettings,
+    store::CodeStore,
+};
+use std::fs;
+use tempfile::tempdir;
+
+#[tokio::test]
+async fn incremental_updates_deletions_and_renames() {
+    let root = tempdir().unwrap();
+    let a = root.path().join("A.cs");
+    fs::write(&a, "partial class C { void A() {} }").unwrap();
+    fs::write(root.path().join("B.cs"), "partial class C { void B() {} }").unwrap();
+    let settings = IndexSettings::default();
+    let (state, first) = update_index(root.path(), settings.clone(), false)
+        .await
+        .unwrap();
+    assert_eq!(first.parsed, 2);
+    assert!(!freshness(root.path(), &state).stale);
+    let (_, second) = update_index(root.path(), settings.clone(), false)
+        .await
+        .unwrap();
+    assert_eq!((second.parsed, second.reused), (0, 2));
+    let mtime = fs::metadata(&a).unwrap().modified().unwrap();
+    fs::write(&a, "partial class C { void Changed() {} }").unwrap();
+    fs::File::options()
+        .write(true)
+        .open(&a)
+        .unwrap()
+        .set_times(fs::FileTimes::new().set_modified(mtime))
+        .unwrap();
+    fs::remove_file(root.path().join("B.cs")).unwrap();
+    assert!(freshness(root.path(), &state).stale);
+    let (_, third) = update_index(root.path(), settings.clone(), false)
+        .await
+        .unwrap();
+    assert_eq!((third.parsed, third.deleted), (1, 1));
+    fs::rename(&a, root.path().join("Renamed.cs")).unwrap();
+    let (_, fourth) = update_index(root.path(), settings, false).await.unwrap();
+    assert_eq!((fourth.parsed, fourth.deleted), (1, 1));
+    let files = CodeStore::read(root.path()).unwrap().files().unwrap();
+    assert_eq!(files.len(), 1);
+    assert!(files["Renamed.cs"]
+        .symbols
+        .iter()
+        .any(|s| s.name == "Changed"));
+    assert!(root.path().join(".ingest-code/index.sqlite").is_file());
+}
+
+#[tokio::test]
+async fn excludes_generated_respects_ignore_and_tracks_projects() {
+    let root = tempdir().unwrap();
+    fs::create_dir(root.path().join(".git")).unwrap();
+    fs::write(root.path().join(".gitignore"), "Ignored.cs\nobj/\n").unwrap();
+    fs::write(root.path().join("Ignored.cs"), "class Ignored {}").unwrap();
+    fs::write(root.path().join("Main.cs"), "class Main {}").unwrap();
+    fs::write(root.path().join("Main.g.cs"), "class Generated {}").unwrap();
+    fs::create_dir(root.path().join("obj")).unwrap();
+    fs::write(root.path().join("obj/project.assets.json"), "{}").unwrap();
+    fs::write(root.path().join("Main.csproj"), "<Project />").unwrap();
+    let (state, stats) = update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    assert_eq!(stats.parsed, 1);
+    assert!(state.input_hashes.contains_key("obj/project.assets.json"));
+    fs::write(
+        root.path().join("Main.csproj"),
+        "<Project><PropertyGroup /></Project>",
+    )
+    .unwrap();
+    assert!(freshness(root.path(), &state)
+        .changed_inputs
+        .contains(&"Main.csproj".into()));
+    let settings = IndexSettings {
+        include_generated: true,
+        ..Default::default()
+    };
+    let (_, stats) = update_index(root.path(), settings, false).await.unwrap();
+    assert_eq!(stats.parsed, 2);
+}
+
+#[tokio::test]
+async fn settings_and_parser_versions_invalidate_syntax_cache() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class C { void M() {} }").unwrap();
+    let (mut state, _) = update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    state.parser_version = "old-parser".into();
+    let mut store = CodeStore::open(root.path()).unwrap();
+    store.update(&state, &[], &[], false).unwrap();
+    assert!(freshness(root.path(), &state).stale);
+    let (_, stats) = update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    assert!(stats.invalidated);
+    assert_eq!(stats.parsed, 1);
+    let mut old_schema = store.state().unwrap().unwrap();
+    old_schema.schema_version = 99;
+    store.update(&old_schema, &[], &[], false).unwrap();
+    assert!(freshness(root.path(), &old_schema).stale);
+    let (_, stats) = update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    assert!(stats.invalidated);
+    assert_eq!(stats.parsed, 1);
+    let (_, stats) = update_index(
+        root.path(),
+        IndexSettings {
+            max_chunk_bytes: 16,
+            ..Default::default()
+        },
+        false,
+    )
+    .await
+    .unwrap();
+    assert!(stats.invalidated);
+    let file = &CodeStore::read(root.path()).unwrap().files().unwrap()["A.cs"];
+    assert!(file.chunks.iter().all(|c| c.text.len() <= 16));
+}
+
+#[tokio::test]
+async fn failed_update_preserves_previous_snapshot_and_source_bytes() {
+    let root = tempdir().unwrap();
+    let source = "class C { string Name => \"a_b *literal* #tag\"; }\r\n";
+    fs::write(root.path().join("A.cs"), source).unwrap();
+    let (state, _) = update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    let db = ingest::code::store::index_path(root.path());
+    let conn = rusqlite::Connection::open(db).unwrap();
+    conn.execute_batch("CREATE TRIGGER reject_file BEFORE INSERT ON files BEGIN SELECT RAISE(ABORT, 'test failure'); END;").unwrap();
+    fs::write(root.path().join("A.cs"), "class Changed {}").unwrap();
+    assert!(update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .is_err());
+    let store = CodeStore::read(root.path()).unwrap();
+    assert_eq!(
+        store.state().unwrap().unwrap().content_hash,
+        state.content_hash
+    );
+    assert_eq!(store.files().unwrap()["A.cs"].source, source);
+    assert_eq!(
+        fs::read_to_string(root.path().join("A.cs")).unwrap(),
+        "class Changed {}"
+    );
+}
+
+#[tokio::test]
+async fn hidden_build_configuration_changes_are_tracked() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class C {}").unwrap();
+    fs::write(root.path().join(".editorconfig"), "root = true\n").unwrap();
+    let (state, _) = update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    assert!(state.input_hashes.contains_key(".editorconfig"));
+    fs::write(root.path().join(".editorconfig"), "root = false\n").unwrap();
+    assert!(freshness(root.path(), &state).stale);
+}
+
+#[tokio::test]
+async fn rebuild_recovers_corrupted_metadata() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class C {}").unwrap();
+    update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    let conn = rusqlite::Connection::open(ingest::code::store::index_path(root.path())).unwrap();
+    conn.execute("UPDATE state SET json='broken'", []).unwrap();
+    let (_, stats) = update_index(root.path(), IndexSettings::default(), true)
+        .await
+        .unwrap();
+    assert_eq!(stats.parsed, 1);
+}
+
+#[test]
+fn concurrent_writers_leave_files_consistent_with_settings() {
+    let root = tempdir().unwrap();
+    fs::write(
+        root.path().join("A.cs"),
+        format!(
+            "class C {{ void M() {{ {} }} }}",
+            "System.Console.WriteLine(1);".repeat(300)
+        ),
+    )
+    .unwrap();
+    let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+    let writers: Vec<_> = [32, 128]
+        .into_iter()
+        .map(|max_chunk_bytes| {
+            let path = root.path().to_path_buf();
+            let barrier = barrier.clone();
+            std::thread::spawn(move || {
+                barrier.wait();
+                tokio::runtime::Runtime::new()
+                    .unwrap()
+                    .block_on(update_index(
+                        &path,
+                        IndexSettings {
+                            max_chunk_bytes,
+                            ..Default::default()
+                        },
+                        false,
+                    ))
+                    .unwrap();
+            })
+        })
+        .collect();
+    for writer in writers {
+        writer.join().unwrap();
+    }
+    let snapshot = ingest::code::query::Snapshot::load(root.path()).unwrap();
+    assert!(snapshot.files["A.cs"]
+        .chunks
+        .iter()
+        .all(|c| c.text.len() <= snapshot.state.settings.max_chunk_bytes));
+    assert!(!snapshot.freshness.stale);
+}

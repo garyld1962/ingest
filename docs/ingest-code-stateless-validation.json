@@ -1,0 +1,83 @@
+{
+  "repository": "dotnet-state-machine/stateless",
+  "commit": "588f1a1a08683b452eb7c05562d9f055693cba5d",
+  "framework": "net10.0",
+  "projects": [
+    {
+      "path": "example/OnOffExample/OnOffExample.csproj",
+      "name": "OnOffExample",
+      "target_framework": "net10.0",
+      "configuration": "Debug",
+      "conditional_symbols": [
+        "TRACE",
+        "DEBUG",
+        "NET",
+        "NET10_0",
+        "NETCOREAPP",
+        "NET5_0_OR_GREATER",
+        "NET6_0_OR_GREATER",
+        "NET7_0_OR_GREATER",
+        "NET8_0_OR_GREATER",
+        "NET9_0_OR_GREATER",
+        "NET10_0_OR_GREATER",
+        "NETCOREAPP1_0_OR_GREATER",
+        "NETCOREAPP1_1_OR_GREATER",
+        "NETCOREAPP2_0_OR_GREATER",
+        "NETCOREAPP2_1_OR_GREATER",
+        "NETCOREAPP2_2_OR_GREATER",
+        "NETCOREAPP3_0_OR_GREATER",
+        "NETCOREAPP3_1_OR_GREATER"
+      ],
+      "complete": true
+    },
+    {
+      "path": "src/Stateless/Stateless.csproj",
+      "name": "Stateless",
+      "target_framework": "net10.0",
+      "configuration": "Debug",
+      "conditional_symbols": [
+        "TRACE",
+        "TASKS",
+        "DEBUG",
+        "NET",
+        "NET10_0",
+        "NETCOREAPP",
+        "NET5_0_OR_GREATER",
+        "NET6_0_OR_GREATER",
+        "NET7_0_OR_GREATER",
+        "NET8_0_OR_GREATER",
+        "NET9_0_OR_GREATER",
+        "NET10_0_OR_GREATER",
+        "NETCOREAPP1_0_OR_GREATER",
+        "NETCOREAPP1_1_OR_GREATER",
+        "NETCOREAPP2_0_OR_GREATER",
+        "NETCOREAPP2_1_OR_GREATER",
+        "NETCOREAPP2_2_OR_GREATER",
+        "NETCOREAPP3_0_OR_GREATER",
+        "NETCOREAPP3_1_OR_GREATER"
+      ],
+      "complete": true
+    }
+  ],
+  "semantic_status": "incomplete",
+  "diagnostics_by_severity": {
+    "warning": 40
+  },
+  "files": 97,
+  "symbols": 1268,
+  "semantic_declarations": 689,
+  "semantic_relationships": 10456,
+  "semantic_unresolved_relationships": 0,
+  "compile_time_nameof_expressions": 213,
+  "fire_overloads_verified": 5,
+  "partial_locations_verified": 31,
+  "override_implementations_verified": 4,
+  "cross_project_callers_callees_references_verified": true,
+  "source_ranges_verified": true,
+  "unchanged_syntax_files_reused": 97,
+  "semantic_refreshed_on_incomplete_coverage": true,
+  "focused_context_response_bytes": 29056,
+  "focused_context_estimated_item_tokens": 2857,
+  "status_response_bytes": 68183,
+  "coverage_limit": "Only Stateless and OnOffExample were loaded; other examples and tests remain syntax-only."
+}

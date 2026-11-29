@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 description = "Aggregate file corpus for LLM consumption with provenance tracking"
 license = "MIT"
+default-run = "ingest"
 
 [dependencies]
 # CLI
@@ -44,6 +45,10 @@ sha2 = "0.10"
 # DOCX extraction (docx is a zip of XML)
 zip = "2"
 quick-xml = "0.37"
+
+# Source syntax; code never passes through Markdown cleanup.
+tree-sitter = "=0.25.10"
+tree-sitter-c-sharp = "=0.23.5"
 
 # PDF extraction
 pdf-extract = "0.7"

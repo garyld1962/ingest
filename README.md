@@ -1,5 +1,8 @@
 # ingest
 
+For C# source navigation, see [ingest-code](docs/ingest-code.md). The separate
+command shares this library and adds exact symbol lookup and optional Roslyn analysis.
+
 [![CI](https://github.com/garyld1962/ingest/actions/workflows/ci.yml/badge.svg)](https://github.com/garyld1962/ingest/actions/workflows/ci.yml)
 
 Rust CLI that aggregates a file corpus (Markdown, plain text, PDF, DOCX) for
