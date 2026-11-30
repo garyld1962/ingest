@@ -1,6 +1,6 @@
 use ingest::code::{
     index::{freshness, update_index},
-    model::IndexSettings,
+    model::{IndexSettings, IndexState, Language, PARSER_VERSION, SCHEMA_VERSION},
     store::CodeStore,
 };
 use std::fs;
@@ -217,4 +217,244 @@ fn concurrent_writers_leave_files_consistent_with_settings() {
         .iter()
         .all(|c| c.text.len() <= snapshot.state.settings.max_chunk_bytes));
     assert!(!snapshot.freshness.stale);
+}
+
+/// Indexes `root` with default or generated-inclusive settings and returns
+/// the stored file paths.
+async fn indexed_paths(root: &std::path::Path, include_generated: bool) -> Vec<String> {
+    let settings = IndexSettings {
+        include_generated,
+        ..Default::default()
+    };
+    update_index(root, settings, false).await.unwrap();
+    CodeStore::read(root)
+        .unwrap()
+        .files()
+        .unwrap()
+        .into_keys()
+        .collect()
+}
+
+#[tokio::test]
+async fn languages_are_assigned_by_extension() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class A {}").unwrap();
+    for name in ["b.ts", "c.tsx", "d.mts", "e.cts", "f.js"] {
+        fs::write(root.path().join(name), "export function f() {}\n").unwrap();
+    }
+    let (state, _) = update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    let files = CodeStore::read(root.path()).unwrap().files().unwrap();
+    assert!(!files.contains_key("f.js"));
+    assert!(!state.input_hashes.contains_key("f.js"));
+    let expected = [
+        ("A.cs", "csharp"),
+        ("b.ts", "typescript"),
+        ("c.tsx", "typescript"),
+        ("d.mts", "typescript"),
+        ("e.cts", "typescript"),
+    ];
+    assert_eq!(files.len(), expected.len());
+    for (path, language) in expected {
+        let symbols = &files[path].symbols;
+        assert!(!symbols.is_empty(), "{path} has no Symbols");
+        assert!(symbols.iter().all(|s| s.language == language), "{path}");
+    }
+    assert!(!serde_json::to_string(&state).unwrap().contains("\"tsx\""));
+    for file in files.values() {
+        assert!(!serde_json::to_string(file).unwrap().contains("\"tsx\""));
+    }
+}
+
+#[tokio::test]
+async fn mixed_repository_shares_one_code_index() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class A {}").unwrap();
+    fs::write(
+        root.path().join("view.tsx"),
+        "export const V = () => <div />;\n",
+    )
+    .unwrap();
+    update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    let entries: Vec<_> = fs::read_dir(root.path().join(".ingest-code"))
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .filter(|n| n.ends_with(".sqlite"))
+        .collect();
+    assert_eq!(entries, ["index.sqlite"]);
+    let conn = rusqlite::Connection::open(ingest::code::store::index_path(root.path())).unwrap();
+    let paths: Vec<String> = conn
+        .prepare("SELECT path FROM files ORDER BY path")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(paths, ["A.cs", "view.tsx"]);
+    let languages: Vec<_> = paths
+        .iter()
+        .map(|p| Language::from_path(p).unwrap())
+        .collect();
+    assert_eq!(languages, [Language::Csharp, Language::Typescript]);
+}
+
+#[tokio::test]
+async fn renaming_ts_to_tsx_reparses() {
+    let root = tempdir().unwrap();
+    let source = "export function a() { return 1; }\n";
+    fs::write(root.path().join("a.ts"), source).unwrap();
+    update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    fs::rename(root.path().join("a.ts"), root.path().join("a.tsx")).unwrap();
+    let (_, stats) = update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    assert_eq!((stats.deleted, stats.parsed, stats.reused), (1, 1, 0));
+}
+
+#[tokio::test]
+async fn generated_and_vendor_typescript_is_skipped_by_default() {
+    let root = tempdir().unwrap();
+    let skipped = [
+        "node_modules/m/index.ts",
+        "dist/out.ts",
+        "build/out.ts",
+        "coverage/report.ts",
+        "types.d.ts",
+    ];
+    let hidden = [".next/page.ts", ".turbo/cache.ts", "lib.min.js"];
+    for path in skipped.iter().chain(&hidden).chain(&["main.ts"]) {
+        let file = root.path().join(path);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, "export const x = 1;\n").unwrap();
+    }
+    let default = indexed_paths(root.path(), false).await;
+    assert_eq!(default, ["main.ts"]);
+    let included = indexed_paths(root.path(), true).await;
+    for path in skipped.iter().chain(&["main.ts"]) {
+        assert!(included.contains(&path.to_string()), "{path}");
+    }
+    for path in hidden {
+        assert!(!included.contains(&path.to_string()), "{path}");
+    }
+}
+
+#[tokio::test]
+async fn packages_directory_is_indexed_by_default() {
+    let root = tempdir().unwrap();
+    fs::create_dir_all(root.path().join("packages/app/src")).unwrap();
+    fs::write(
+        root.path().join("packages/app/src/a.ts"),
+        "export const a = 1;\n",
+    )
+    .unwrap();
+    assert_eq!(
+        indexed_paths(root.path(), false).await,
+        ["packages/app/src/a.ts"]
+    );
+}
+
+#[tokio::test]
+async fn typescript_inputs_mark_snapshot_stale() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("a.ts"), "export const a = 1;\n").unwrap();
+    let inputs = [
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "package.json",
+        "pnpm-lock.yaml",
+        "package-lock.json",
+    ];
+    for input in inputs {
+        fs::write(root.path().join(input), "{}").unwrap();
+    }
+    for input in inputs {
+        let (state, _) = update_index(root.path(), IndexSettings::default(), false)
+            .await
+            .unwrap();
+        assert!(state.input_hashes.contains_key(input), "{input}");
+        assert!(!freshness(root.path(), &state).stale);
+        fs::write(root.path().join(input), "{\"changed\": true}").unwrap();
+        let fresh = freshness(root.path(), &state);
+        assert!(fresh.stale, "{input}");
+        assert_eq!(fresh.changed_inputs, [input.to_string()]);
+    }
+}
+
+#[tokio::test]
+async fn changed_file_replaces_its_row() {
+    let root = tempdir().unwrap();
+    let path = root.path().join("a.ts");
+    fs::write(&path, "export const a = 1;\n").unwrap();
+    update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    fs::write(&path, "export const a = 2;\n").unwrap();
+    let (state, _) = update_index(root.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    let conn = rusqlite::Connection::open(ingest::code::store::index_path(root.path())).unwrap();
+    let rows: Vec<String> = conn
+        .prepare("SELECT content_hash FROM files WHERE path='a.ts'")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(rows, [state.input_hashes["a.ts"].clone()]);
+}
+
+#[tokio::test]
+async fn old_schema_or_parser_version_invalidates() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class C {}").unwrap();
+    fs::write(root.path().join("b.ts"), "export const b = 1;\n").unwrap();
+    let old_parser = "ingest-code-csharp-v1/tree-sitter-0.25.10/c-sharp-0.23.5";
+    assert_ne!(PARSER_VERSION, old_parser);
+    let make_stale: [fn(&mut IndexState); 2] = [
+        |s| s.schema_version = 1,
+        |s| s.parser_version = "ingest-code-csharp-v1/tree-sitter-0.25.10/c-sharp-0.23.5".into(),
+    ];
+    for stale in make_stale {
+        let (mut state, _) = update_index(root.path(), IndexSettings::default(), false)
+            .await
+            .unwrap();
+        stale(&mut state);
+        CodeStore::open(root.path())
+            .unwrap()
+            .update(&state, &[], &[], false)
+            .unwrap();
+        assert!(freshness(root.path(), &state).stale);
+        let (rebuilt, stats) = update_index(root.path(), IndexSettings::default(), false)
+            .await
+            .unwrap();
+        assert!(stats.invalidated);
+        assert_eq!((stats.parsed, stats.reused), (2, 0));
+        assert_eq!(rebuilt.schema_version, SCHEMA_VERSION);
+        assert_eq!(rebuilt.parser_version, PARSER_VERSION);
+    }
+}
+
+#[tokio::test]
+async fn empty_and_single_language_repositories_index() {
+    for files in [
+        &[][..],
+        &[("A.cs", "class A {}")][..],
+        &[("a.ts", "export const a = 1;\n")][..],
+    ] {
+        let root = tempdir().unwrap();
+        for (path, source) in files {
+            fs::write(root.path().join(path), source).unwrap();
+        }
+        update_index(root.path(), IndexSettings::default(), false)
+            .await
+            .unwrap();
+        let snapshot = ingest::code::query::Snapshot::load(root.path()).unwrap();
+        assert_eq!(snapshot.files.len(), files.len());
+        assert!(!snapshot.freshness.stale);
+    }
 }

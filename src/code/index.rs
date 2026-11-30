@@ -1,7 +1,8 @@
 //! Index updates and freshness checks for the Code Index.
 //!
 //! An update scans the repository, reuses the parsed records of every file
-//! whose content hash is unchanged, reparses the rest, optionally runs
+//! whose content hash is unchanged, reparses the rest with the extractor for
+//! its [`Language`](crate::code::model::Language), optionally runs
 //! semantic analysis, and commits the result to
 //! [`CodeStore`](crate::code::store::CodeStore) in one transaction. Freshness is decided by comparing the SHA-256 hash of each
 //! input's bytes with the stored hash, never by modification time. See
@@ -20,13 +21,16 @@
 //! repository is scanned again just before commit, and the update is refused
 //! if any input hash changed while it was parsing or analysing.
 //!
-//! Failure modes: unreadable or non-UTF-8 C# source, a chunk size below four
+//! C# and TypeScript Source Files share one Code Index and one transaction,
+//! so a mixed repository has a single snapshot with one freshness answer.
+//!
+//! Failure modes: unreadable or non-UTF-8 C# or TypeScript source, a chunk size below four
 //! bytes, or a repository edited during indexing aborts the update and leaves
 //! the previous index in place. A failing semantic helper does not abort it;
 //! see [`crate::code::semantic::analyze`].
 //!
 //! Serves FR-3, FR-9 and FR-10.
-use super::{model::*, scan, store::CodeStore, syntax::parse_csharp};
+use super::{model::*, scan, store::CodeStore, syntax::parse_csharp, syntax_ts::parse_typescript};
 use anyhow::{ensure, Context, Result};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -36,9 +40,13 @@ use std::time::{SystemTime, UNIX_EPOCH};
 ///
 /// The write lock is taken with [`CodeStore::begin_update`] before the
 /// previous state is read, so two concurrent updates cannot both build on the
-/// same old snapshot. A file is reused only when its stored `content_hash`
-/// equals the hash from this scan
+/// same old snapshot. A file is reused only when the stored row for the same
+/// path has a `content_hash` equal to the hash from this scan
 /// (docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md).
+/// The grammar is not part of that key: renaming `a.ts` to `a.tsx` changes the
+/// path, so the old row is deleted and the new path is parsed. Every other
+/// file is parsed by [`parse_csharp`] or [`parse_typescript`] according to its
+/// [`Language`].
 /// `rebuild` forces full invalidation, which also clears damaged metadata
 /// inside the same transaction.
 ///
@@ -46,7 +54,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// hash or the helper fingerprint changed, or when the previous run was
 /// `unavailable` or `incomplete`, so a transient helper failure is retried on
 /// the next update. Otherwise the previous [`SemanticAnalysis`] is kept.
-/// Without `settings.semantic` the analysis is recorded as `disabled`.
+/// Without `settings.semantic` the analysis is recorded as `disabled`. The C#
+/// helper is sent only `csharp` Source Files, because it can bind nothing
+/// else.
 ///
 /// Before commit the repository is scanned a second time. If any input hash
 /// differs from the first scan, the update fails with "Repository changed
@@ -104,7 +114,12 @@ pub async fn update_index(
             files.push(old.clone());
             stats.reused += 1;
         } else {
-            let file = parse_csharp(path, source, settings.max_chunk_bytes)?;
+            let file = match Language::from_path(path) {
+                Some(Language::Typescript) => {
+                    parse_typescript(path, source, settings.max_chunk_bytes)?
+                }
+                _ => parse_csharp(path, source, settings.max_chunk_bytes)?,
+            };
             changed.push(file.clone());
             files.push(file);
             stats.parsed += 1;
@@ -122,7 +137,12 @@ pub async fn update_index(
         });
     let semantics = if settings.semantic && semantic_changed {
         stats.semantic_refreshed = true;
-        super::semantic::analyze(&root, &settings, &files).await
+        let csharp: Vec<_> = files
+            .iter()
+            .filter(|f| Language::from_path(&f.path) == Some(Language::Csharp))
+            .cloned()
+            .collect();
+        super::semantic::analyze(&root, &settings, &csharp).await
     } else if settings.semantic {
         previous.as_ref().unwrap().semantics.clone()
     } else {

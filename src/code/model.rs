@@ -14,18 +14,27 @@
 //! of each file is tracked by content hash, never by modification time. See
 //! docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
 //!
-//! Serves FR-2, FR-9 and FR-10.
+//! Serves FR-2, FR-3, FR-9 and FR-10.
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// Version of the stored record layout. A stored index with a different
 /// value is rebuilt from scratch on the next index run and reported as stale
-/// until then.
-pub const SCHEMA_VERSION: u32 = 1;
-/// Names the extractor and the exact Tree-sitter and grammar versions.
-/// Any grammar change can move ranges or symbols, so a different value
-/// forces a full rebuild and marks the stored index stale.
-pub const PARSER_VERSION: &str = "ingest-code-csharp-v1/tree-sitter-0.25.10/c-sharp-0.23.5";
+/// until then. Version 2 marks the first index that can hold TypeScript
+/// Source Files beside C# ones, so an index written before Languages existed
+/// is rebuilt rather than read as complete. Serves FR-3.
+pub const SCHEMA_VERSION: u32 = 2;
+/// Names both extractors and the exact Tree-sitter and grammar versions in
+/// one composite string.
+///
+/// One value covers both Languages rather than one per Language, so a change
+/// to any extractor or grammar rebuilds the whole index; the plan keys reuse
+/// on path and content hash only, and the grammar picked for a path is not
+/// part of that key. Any grammar change can move ranges or symbols, so a
+/// different value forces a full rebuild and marks the stored index stale.
+/// Serves FR-3.
+pub const PARSER_VERSION: &str =
+    "ingest-code-csharp-v1+ingest-code-typescript-v1/tree-sitter-0.25.10/c-sharp-0.23.5/typescript-0.23.2";
 /// Version of the Helper Protocol between `ingest-code` and a semantic
 /// helper. A response with another version is treated as an invalid helper,
 /// so semantic analysis becomes `unavailable` while syntax lookup keeps
@@ -33,6 +42,38 @@ pub const PARSER_VERSION: &str = "ingest-code-csharp-v1/tree-sitter-0.25.10/c-sh
 /// gives the response its own version. See
 /// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
 pub const PROTOCOL_VERSION: u32 = 1;
+
+/// The programming language of a Source File.
+///
+/// It is decided by file extension alone, so the scanner, the index update and
+/// the query layer agree on it without reading the file. TSX is not a separate
+/// Language: `.tsx` files are `typescript`, and the extractor chooses the TSX
+/// grammar from the path without storing that choice anywhere. Serialized as
+/// the lowercase strings `csharp` and `typescript`, which is how a Language is
+/// stored and printed everywhere. Serves FR-3.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    /// C# Source Files: `.cs`.
+    Csharp,
+    /// TypeScript Source Files: `.ts`, `.tsx`, `.mts` and `.cts`.
+    Typescript,
+}
+impl Language {
+    /// Returns the Language of a Source File at `path`, or `None` when the
+    /// extension names no Source File.
+    ///
+    /// `.cs` matches in any letter case, as the scanner always matched it.
+    /// The TypeScript extensions match exactly, and `.js` and `.jsx` are not
+    /// Source Files, so JavaScript is never indexed. Serves FR-3.
+    pub fn from_path(path: &str) -> Option<Self> {
+        let ext = std::path::Path::new(path).extension()?.to_str()?;
+        if ext.eq_ignore_ascii_case("cs") {
+            return Some(Self::Csharp);
+        }
+        matches!(ext, "ts" | "tsx" | "mts" | "cts").then_some(Self::Typescript)
+    }
+}
 
 /// End offsets are exclusive. Lines are one-based; columns count UTF-8 bytes.
 ///
