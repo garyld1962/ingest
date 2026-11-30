@@ -22,7 +22,8 @@
 //! abstract class or interface that is itself a Symbol. A declaration inside
 //! a function, method or function-valued binding, or inside a type literal,
 //! object literal or class expression, is local and gets no Symbol, the same
-//! way the C# extractor passes over local functions. When a Symbol encloses
+//! way the C# extractor passes over local functions. FR-4 states this rule,
+//! so it narrows the list of kinds above. When a Symbol encloses
 //! it, its bytes stay in that Symbol's Chunks and its calls belong to that
 //! Symbol. Without this rule an inner `helper` would take the qualified name
 //! and `logical_id` of an unrelated top-level `helper`, and the two would

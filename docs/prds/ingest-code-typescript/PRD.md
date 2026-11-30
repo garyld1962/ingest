@@ -168,7 +168,14 @@ new and comes from the interview.
 - **FR-4** — The TypeScript syntax extractor **shall** produce **Symbols** for
   classes, abstract classes, interfaces, type aliases, enums, namespaces,
   functions, generator functions, methods, arrow-function class fields, and
-  top-level or exported `const` bindings whose value is a function. It
+  top-level or exported `const` bindings whose value is a function. A
+  declaration gets a **Symbol** only where its name is reachable through
+  named scopes: at the top level, or as a member of a namespace, class,
+  abstract class or interface that is itself a **Symbol**. A declaration
+  inside a function, method, function-valued binding, type literal, object
+  literal or class expression is local and **shall not** get a **Symbol**;
+  when a **Symbol** encloses it, its bytes stay in that **Symbol**'s
+  **Chunks** and its calls belong to that **Symbol**. It
   **shall** give overload signatures and their implementation one logical
   identity while keeping each signature's own **Source Range** (F6). It
   **shall** attach a leading `/** */` comment as documentation, record ESM
@@ -344,6 +351,7 @@ Product-level only; engineering decisions live in ./AERS.md.
 | Mode and phases | One feature-mode PRD covers both phases; Milestone 1 gates Milestone 2 | The seed describes one sequenced body of work, and the delivery contract's lint command must pass before feature work is reviewed |
 | JavaScript | .js and .jsx are outside the UoD | Typed source first, matching `savviety-instinct`; can be added later without revising anything |
 | C# identities | Unchanged. TypeScript logical identities carry a `typescript` salt and no parameter key | Existing C# ids stay valid, the two languages cannot collide, and TypeScript overloads group as FR-4 requires |
+| Local declarations | A TypeScript declaration inside a function, method, function-valued binding, type literal, object literal or class expression gets no Symbol | A local name has no named scope of its own. Filed under the surrounding scope, an inner `helper` shares a logical identity with an unrelated top-level `helper` and the two read as overloads. The C# extractor adds no Symbol for a local function either |
 | Cache identity | (path, content hash); grammar is not in the key | The extension selects the grammar and the extension is part of the path, so a parse cannot be reused across grammars. The composite parser version guards changes to grammars or to the extension mapping |
 | Semantic state | One Semantic Helper and at most one Semantic Analysis per Language | A mixed repository can have one language fully analysed and the other unavailable |
 | Status | A value recomputed per Language on every index update, with the four existing meanings; no restricted transitions | It is what the code does for C#, and it makes the lifecycle total |
