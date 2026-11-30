@@ -9,6 +9,14 @@ import subprocess
 
 
 def main():
+    """Index the Stateless checkout with the C# helper and verify navigation.
+
+    Reads Response Envelope version 2: C# semantic capabilities come from
+    ``capabilities.languages.csharp``, the ``status`` analysis block from
+    ``data.analysis.csharp``, and the stored C# Semantic Analysis from the
+    index state's ``semantic_analyses.csharp``. Writes the same results report
+    as before, to stdout and to ``--output`` when given. Serves FR-9 and FR-10.
+    """
     workspace = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, default=workspace / "stateless")
@@ -32,12 +40,13 @@ def main():
     assert len(indexed["projects"]) == 2, indexed["projects"]
     assert all(project["complete"] for project in indexed["projects"])
     assert indexed["diagnostics_by_severity"].get("error", 0) == 0
-    assert indexed["capabilities"]["call_graph"]
+    csharp = indexed["capabilities"]["languages"]["csharp"]
+    assert csharp["call_graph"]
 
     index_uri = (root / ".ingest-code/index.sqlite").as_uri() + "?mode=ro"
     with sqlite3.connect(index_uri, uri=True) as connection:
         state = json.loads(connection.execute("SELECT json FROM state").fetchone()[0])
-    semantic = state["semantics"]
+    semantic = state["semantic_analyses"]["csharp"]
     assert not [edge for edge in semantic["relationships"] if not edge["resolved"]]
     assert semantic["non_call_ranges"]
 
@@ -97,8 +106,9 @@ def main():
         assert source[chunk["range"]["start_byte"]:chunk["range"]["end_byte"]].decode() == chunk["text"]
 
     status, status_bytes = request("status")
-    assert "relationships" not in status["data"]["analysis"]
-    assert "declarations" not in status["data"]["analysis"]
+    status_analysis = status["data"]["analysis"]["csharp"]
+    assert "relationships" not in status_analysis
+    assert "declarations" not in status_analysis
     repeated, _ = request("index", "--semantic", "--helper", str(args.helper.resolve()),
                           "--project", "example/OnOffExample/OnOffExample.csproj",
                           "--target-framework", "net10.0")
@@ -107,7 +117,7 @@ def main():
     # The indexer deliberately retries incomplete coverage, including files
     # outside the selected projects. This does not imply a failed binding.
     assert repeated["data"]["semantic_refreshed"] == (
-        repeated["capabilities"]["semantic_status"] == "incomplete"
+        repeated["capabilities"]["languages"]["csharp"]["semantic_status"] == "incomplete"
     )
 
     report = {
@@ -115,7 +125,7 @@ def main():
         "commit": indexed["provenance"]["indexed_commit"],
         "framework": "net10.0",
         "projects": indexed["projects"],
-        "semantic_status": indexed["capabilities"]["semantic_status"],
+        "semantic_status": csharp["semantic_status"],
         "diagnostics_by_severity": indexed["diagnostics_by_severity"],
         "files": status["data"]["files"],
         "symbols": status["data"]["symbols"],

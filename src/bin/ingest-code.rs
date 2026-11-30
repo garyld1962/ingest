@@ -19,7 +19,11 @@
 //! Serves FR-9 and FR-10.
 use anyhow::Result;
 use clap::{Args, Parser, Subcommand};
-use ingest::code::{index::update_index, model::IndexSettings, query::Snapshot};
+use ingest::code::{
+    index::update_index,
+    model::{IndexSettings, Language, RESPONSE_ENVELOPE_VERSION},
+    query::Snapshot,
+};
 use serde::Serialize;
 use std::path::PathBuf;
 
@@ -51,9 +55,17 @@ struct Cli {
 /// its freshness. Serves FR-9 and FR-10.
 #[derive(Subcommand)]
 enum Commands {
-    /// Scans C# files and transactionally updates `.ingest-code/index.sqlite`.
+    /// Scans C# and TypeScript Source Files and transactionally updates
+    /// `.ingest-code/index.sqlite`.
+    ///
+    /// `--semantic` runs the helper of each Language that has one configured.
+    /// Each Language has its own helper flag. `--helper` is kept as the older
+    /// spelling of `--csharp-helper`; giving both is an argument error rather
+    /// than one silently winning. `--project`, `--configuration` and
+    /// `--target-framework` stay C# options, and `--ts-project` names the
+    /// TypeScript project. Serves FR-3 and FR-9.
     #[command(
-        about = "Scan C# files and transactionally update .ingest-code/index.sqlite",
+        about = "Scan C# and TypeScript Source Files and transactionally update .ingest-code/index.sqlite; --semantic runs each configured Language's helper",
         long_about = None
     )]
     Index {
@@ -69,20 +81,31 @@ enum Commands {
         /// Index generated, vendor and build-output files that are skipped by default.
         #[arg(long, help = None, long_help = None)]
         include_generated: bool,
-        /// Run semantic analysis by loading projects through the Roslyn helper.
-        /// Off by default so that plain indexing never starts a helper process.
+        /// Run semantic analysis by starting the helper of each Language that
+        /// has one configured: the Roslyn helper for C# and the TypeScript
+        /// helper for TypeScript. Off by default so that plain indexing never
+        /// starts a helper process.
         #[arg(
             long,
-            help = "Explicitly load projects through Roslyn/MSBuild design-time evaluation",
+            help = "Run each configured Language's semantic helper (Roslyn/MSBuild for C#, the TypeScript helper for TypeScript)",
             long_help = None
         )]
         semantic: bool,
-        /// Path to `IngestCode.Roslyn.dll`, required for semantic analysis.
-        #[arg(long, help = None, long_help = None)]
+        /// Path to `IngestCode.Roslyn.dll`; the same as `--csharp-helper`.
+        #[arg(long, conflicts_with = "csharp_helper", help = None, long_help = None)]
         helper: Option<PathBuf>,
-        /// Project or solution path relative to the repository.
+        /// Path to `IngestCode.Roslyn.dll`, required for C# semantic analysis.
+        #[arg(long, help = None, long_help = None)]
+        csharp_helper: Option<PathBuf>,
+        /// Path to the TypeScript helper entry file, run with `node`.
+        #[arg(long, help = None, long_help = None)]
+        ts_helper: Option<PathBuf>,
+        /// C# project or solution path relative to the repository.
         #[arg(long, help = None, long_help = None)]
         project: Option<String>,
+        /// TypeScript project (`tsconfig.json`) path relative to the repository.
+        #[arg(long, help = None, long_help = None)]
+        ts_project: Option<String>,
         /// MSBuild configuration passed to the helper.
         #[arg(long, default_value = "Debug", help = None, long_help = None)]
         configuration: String,
@@ -219,8 +242,9 @@ fn print<T: Serialize>(value: &T) -> Result<()> {
 /// clap's own error text would be plain text on stderr, so argument errors are
 /// caught and printed as an `INVALID_ARGUMENT` object with exit code 2.
 /// `--help` and `--version` are the exceptions and print normally. Any error
-/// from [`run`] prints a `CODE_INDEX_ERROR` object with exit code 1.
-/// Serves FR-10.
+/// from [`run`] prints a `CODE_INDEX_ERROR` object with exit code 1. Both
+/// error objects carry [`RESPONSE_ENVELOPE_VERSION`] as `protocol_version`,
+/// like every other response. Serves FR-10.
 #[tokio::main]
 async fn main() {
     let cli = match Cli::try_parse() {
@@ -236,14 +260,14 @@ async fn main() {
         }
         Err(e) => {
             let _ = print(
-                &serde_json::json!({"protocol_version":1,"error":{"code":"INVALID_ARGUMENT","message":e.to_string()}}),
+                &serde_json::json!({"protocol_version":RESPONSE_ENVELOPE_VERSION,"error":{"code":"INVALID_ARGUMENT","message":e.to_string()}}),
             );
             std::process::exit(2);
         }
     };
     if let Err(e) = run(cli).await {
         let _ = print(
-            &serde_json::json!({"protocol_version":1,"error":{"code":"CODE_INDEX_ERROR","message":format!("{e:#}")}}),
+            &serde_json::json!({"protocol_version":RESPONSE_ENVELOPE_VERSION,"error":{"code":"CODE_INDEX_ERROR","message":format!("{e:#}")}}),
         );
         std::process::exit(1);
     }
@@ -252,15 +276,18 @@ async fn main() {
 ///
 /// `index` is handled first because it is the only command that may run
 /// without an existing index. After indexing it reloads the snapshot read-only
-/// and prints that, so the response reflects exactly what was committed. The
+/// and prints that, so the response reflects exactly what was committed. Each
 /// helper path is canonicalized here so the stored settings, and therefore the
-/// cache key, do not depend on the working directory. Every other command
-/// loads one snapshot, whose freshness check runs before the query.
+/// cache key, do not depend on the working directory, and the helpers and
+/// projects are stored keyed by Language. Every other command loads one
+/// snapshot, whose freshness check runs before the query. `status` reports
+/// one `analysis` block per Language that has Source Files, keyed by that
+/// Language.
 ///
 /// # Errors
 ///
 /// Returns an error when indexing fails, no index exists, or a query fails.
-/// Serves FR-9 and FR-10.
+/// Serves FR-3, FR-9 and FR-10.
 async fn run(cli: Cli) -> Result<()> {
     if let Commands::Index {
         location,
@@ -269,20 +296,37 @@ async fn run(cli: Cli) -> Result<()> {
         include_generated,
         semantic,
         helper,
+        csharp_helper,
+        ts_helper,
         project,
+        ts_project,
         configuration,
         target_framework,
         semantic_timeout_seconds,
     } = cli.command
     {
         let root = location.unwrap_or(cli.root);
-        let helper = helper.map(|p| p.canonicalize().unwrap_or(p).to_string_lossy().to_string());
+        let canonical = |p: PathBuf| p.canonicalize().unwrap_or(p).to_string_lossy().to_string();
+        let helpers = [
+            (Language::Csharp, csharp_helper.or(helper)),
+            (Language::Typescript, ts_helper),
+        ]
+        .into_iter()
+        .filter_map(|(language, p)| Some((language, canonical(p?))))
+        .collect();
+        let projects = [
+            (Language::Csharp, project),
+            (Language::Typescript, ts_project),
+        ]
+        .into_iter()
+        .filter_map(|(language, p)| Some((language, p?)))
+        .collect();
         let settings = IndexSettings {
             max_chunk_bytes,
             include_generated,
             semantic,
-            helper,
-            project,
+            helpers,
+            projects,
             configuration,
             target_framework,
             semantic_timeout_seconds,
@@ -293,21 +337,75 @@ async fn run(cli: Cli) -> Result<()> {
     }
     let snapshot = Snapshot::load(&cli.root)?;
     match cli.command {
-        Commands::Status => print(&snapshot.repository_response(serde_json::json!({
-            "files":snapshot.files.len(), "symbols":snapshot.symbols().len(), "settings":snapshot.state.settings,
-            "analysis": { "status":snapshot.state.semantics.status, "helper_version":snapshot.state.semantics.helper_version,
-                "declarations_total":snapshot.state.semantics.declarations.len(),
-                "relationships_total":snapshot.state.semantics.relationships.len(),
-                "non_call_ranges_total":snapshot.state.semantics.non_call_ranges.len() }
-        }))),
-        Commands::FindSymbol(ref l) | Commands::FindMethod(ref l) => print(&snapshot.response(snapshot.find(&l.symbol, matches!(cli.command, Commands::FindMethod(_)), l.path.as_deref(), l.signature.as_deref(), l.page.limit, l.page.offset))),
-        Commands::Outline { path, page } => print(&snapshot.response(snapshot.outline(path.as_deref(), page.limit, page.offset))),
-        Commands::Search { query, path, page } => print(&snapshot.response(snapshot.search(&query, path.as_deref(), page.limit, page.offset)?)),
-        Commands::Context { symbol, path, signature, budget, related } => print(&snapshot.response(snapshot.context(&symbol, path.as_deref(), signature.as_deref(), budget, related)?)),
-        Commands::References(ref r) | Commands::Callers(ref r) | Commands::Callees(ref r) | Commands::Implementations(ref r) => {
-            let direction = match cli.command { Commands::References(_) => "references", Commands::Callers(_) => "callers", Commands::Callees(_) => "callees", _ => "implementations" };
-            print(&snapshot.response(snapshot.related(&r.symbol, direction, r.page.limit, r.page.offset)?))
-        },
+        Commands::Status => {
+            let analysis: serde_json::Map<_, _> = snapshot
+                .language_analyses()
+                .into_iter()
+                .map(|(language, analysis)| {
+                    (
+                        language.as_str().to_string(),
+                        serde_json::json!({
+                        "status":analysis.status, "helper_version":analysis.helper_version,
+                        "declarations_total":analysis.declarations.len(),
+                        "relationships_total":analysis.relationships.len(),
+                        "non_call_ranges_total":analysis.non_call_ranges.len() }),
+                    )
+                })
+                .collect();
+            print(&snapshot.repository_response(serde_json::json!({
+                "files":snapshot.files.len(), "symbols":snapshot.symbols().len(), "settings":snapshot.state.settings,
+                "analysis": analysis
+            })))
+        }
+        Commands::FindSymbol(ref l) | Commands::FindMethod(ref l) => {
+            print(&snapshot.response(snapshot.find(
+                &l.symbol,
+                matches!(cli.command, Commands::FindMethod(_)),
+                l.path.as_deref(),
+                l.signature.as_deref(),
+                l.page.limit,
+                l.page.offset,
+            )))
+        }
+        Commands::Outline { path, page } => {
+            print(&snapshot.response(snapshot.outline(path.as_deref(), page.limit, page.offset)))
+        }
+        Commands::Search { query, path, page } => print(&snapshot.response(snapshot.search(
+            &query,
+            path.as_deref(),
+            page.limit,
+            page.offset,
+        )?)),
+        Commands::Context {
+            symbol,
+            path,
+            signature,
+            budget,
+            related,
+        } => print(&snapshot.response(snapshot.context(
+            &symbol,
+            path.as_deref(),
+            signature.as_deref(),
+            budget,
+            related,
+        )?)),
+        Commands::References(ref r)
+        | Commands::Callers(ref r)
+        | Commands::Callees(ref r)
+        | Commands::Implementations(ref r) => {
+            let direction = match cli.command {
+                Commands::References(_) => "references",
+                Commands::Callers(_) => "callers",
+                Commands::Callees(_) => "callees",
+                _ => "implementations",
+            };
+            print(&snapshot.response(snapshot.related(
+                &r.symbol,
+                direction,
+                r.page.limit,
+                r.page.offset,
+            )?))
+        }
         Commands::Index { .. } => unreachable!(),
     }
 }

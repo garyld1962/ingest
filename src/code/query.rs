@@ -6,15 +6,20 @@
 //! come only from the stored index: no network, no API key, no embeddings and
 //! no LLM. Loading the snapshot does touch the working tree, though, to report
 //! freshness: [`Snapshot::load`] reads and hashes the current repository
-//! inputs, and runs `dotnet --list-sdks` when a semantic helper is configured.
+//! inputs and fingerprints each configured semantic helper. That runs
+//! `dotnet --list-sdks` only when a C# helper is configured; a TypeScript
+//! helper is fingerprinted by reading and hashing its entry file, which starts
+//! no process.
 //! When semantic analysis is `unavailable` or `incomplete`, syntax lookup still
 //! works and the envelope reports the degraded status. See
 //! docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md.
 //!
 //! Every command answer is wrapped in a [`Response`] envelope that carries the
-//! Helper Protocol version, provenance, freshness, capabilities and diagnostics
-//! next to the command's own `data`. The envelope carries the Helper Protocol
-//! version only for now; FR-10 gives it a version of its own. Metadata is scoped to the selection: only the
+//! Response Envelope version ([`RESPONSE_ENVELOPE_VERSION`]), provenance,
+//! freshness, per-Language capabilities and diagnostics next to the command's
+//! own `data`. Entries of the shared lists are tagged with their [`Language`]
+//! by [`LanguageEntry`], in the envelope only, so the stored and helper-facing
+//! records keep their shape. Metadata is scoped to the selection: only the
 //! paths and Symbol ids that appear in `data` pull in their file hashes,
 //! diagnostics, semantic declarations and unresolved relationships, because
 //! whole-repository maps would swamp a small context request. Repository-wide
@@ -46,38 +51,43 @@ use std::path::Path;
 /// result came from and how far it can be trusted, so an agent can judge a
 /// stale or partly analysed answer without a second call. Diagnostics and
 /// unresolved relationships are capped at 100 entries each, with separate
-/// totals so a caller can tell the lists were cut. Serves FR-9 and FR-10.
+/// totals so a caller can tell the lists were cut; the caps and totals count
+/// entries of every Language together. Serves FR-9 and FR-10.
 #[derive(Debug, Serialize)]
 pub struct Response<T: Serialize> {
-    /// Currently the Helper Protocol version ([`PROTOCOL_VERSION`]), because
-    /// the envelope has no version of its own yet. FR-10 will give the
-    /// Response Envelope a separate version; until then a caller cannot tell
-    /// an envelope shape change from a Helper Protocol change by this field.
+    /// The Response Envelope version, [`RESPONSE_ENVELOPE_VERSION`]. It is
+    /// separate from the Helper Protocol version, so a caller can tell an
+    /// envelope shape change by this field alone.
     pub protocol_version: u32,
     /// Index identity: repository, commit, content hash, parser and schema
     /// versions, and the content hashes of the selected files only.
     pub provenance: Provenance,
     /// Whether the indexed inputs still match the files on disk.
     pub freshness: Freshness,
-    /// What this index can answer: syntax lookup, the semantic status and which
-    /// semantic edge kinds are available, plus fixed coverage notes.
+    /// What this index can answer: syntax lookup, and per Language the
+    /// semantic status and which semantic edge kinds are available, plus
+    /// fixed coverage notes.
     pub capabilities: Capabilities,
-    /// Every project the semantic helper analysed, with its framework and
-    /// configuration.
-    pub projects: Vec<ProjectAnalysis>,
-    /// Semantic declarations for Symbol ids that appear in `data`.
-    pub semantic_declarations: Vec<SemanticDeclaration>,
+    /// Every project a semantic helper analysed, with its framework,
+    /// configuration and the Language of that helper run.
+    pub projects: Vec<LanguageEntry<ProjectAnalysis>>,
+    /// Semantic declarations for Symbol ids that appear in `data`, each with
+    /// the Language of the helper run that produced it.
+    pub semantic_declarations: Vec<LanguageEntry<SemanticDeclaration>>,
     /// Up to 100 diagnostics in scope (selected files, project files and
-    /// diagnostics with no path, or all of them for repository scope).
-    pub diagnostics: Vec<Diagnostic>,
+    /// diagnostics with no path, or all of them for repository scope). A
+    /// file diagnostic carries the Language of its path, a helper diagnostic
+    /// the Language of its run.
+    pub diagnostics: Vec<LanguageEntry<Diagnostic>>,
     /// Count of all syntax and semantic diagnostics in the index.
     pub diagnostics_total: usize,
     /// Count of diagnostics in scope before the 100-entry cap.
     pub diagnostics_selected_total: usize,
     /// Count of all indexed diagnostics, grouped by severity.
     pub diagnostics_by_severity: BTreeMap<String, usize>,
-    /// Up to 100 unresolved relationships that touch the selection.
-    pub unresolved_relationships: Vec<Relationship>,
+    /// Up to 100 unresolved relationships that touch the selection, each with
+    /// the Language of its path.
+    pub unresolved_relationships: Vec<LanguageEntry<Relationship>>,
     /// Count of all unresolved relationships in the index.
     pub unresolved_relationships_total: usize,
     /// Count of unresolved relationships in scope before the 100-entry cap.
@@ -87,6 +97,21 @@ pub struct Response<T: Serialize> {
     pub metadata_scope: &'static str,
     /// The command's own result.
     pub data: T,
+}
+/// One entry of a shared envelope list, tagged with its [`Language`].
+///
+/// The tag is added by this wrapper, whose fields serialize flat beside
+/// `language`, rather than as a field on [`Diagnostic`], [`Relationship`],
+/// [`ProjectAnalysis`] or [`SemanticDeclaration`], because those records are
+/// stored and exchanged with helpers and keep their shape (plan Task 9).
+/// Serves FR-10.
+#[derive(Debug, Serialize)]
+pub struct LanguageEntry<T: Serialize> {
+    /// Language of the entry's path, or of the helper run that produced it.
+    pub language: Language,
+    /// The entry itself.
+    #[serde(flatten)]
+    pub entry: T,
 }
 /// A coherent snapshot is loaded under a SQLite read transaction.
 ///
@@ -110,10 +135,12 @@ impl Snapshot {
     ///
     /// Loading is not a pure index read. To report freshness it calls
     /// [`freshness`], which rescans the repository under `root`, reads and
-    /// hashes the current inputs, and, when the index was built with a
-    /// semantic helper, fingerprints that helper, which runs
-    /// `dotnet --list-sdks`. The scan result only fills [`Snapshot::freshness`];
-    /// query results still come from the stored index alone.
+    /// hashes the current inputs, and fingerprints each semantic helper the
+    /// index was built with. That runs `dotnet --list-sdks` only for a C#
+    /// helper; a TypeScript helper is fingerprinted by reading and hashing its
+    /// entry file, which starts no process. The scan result only fills
+    /// [`Snapshot::freshness`]; query results still come from the stored index
+    /// alone. Serves FR-3 and FR-9.
     pub fn load(root: &Path) -> Result<Self> {
         let store = CodeStore::read(root)?;
         let (state, files) = store.snapshot()?;
@@ -138,30 +165,65 @@ impl Snapshot {
     }
     /// Builds the envelope for both scopes.
     ///
+    /// Projects, semantic declarations and diagnostics come from every
+    /// Language's Semantic Analysis and are tagged with that Language; file
+    /// diagnostics and unresolved relationships are tagged with the Language
+    /// of their path. A helper's relationships are tagged by path too, which
+    /// equals the run's Language because [`super::semantic::validate_response`]
+    /// rejects an edge outside the files sent to that helper. Capabilities
+    /// are reported per Language from [`Snapshot::language_analyses`].
+    ///
     /// The selection is found by walking the serialized `data` for `path` and id
     /// keys (see [`collect_selected`]) rather than asking each command to report
     /// it, so every command gets consistent scoping for free. Declaration paths
     /// of selected ids are added as well, because a tight context budget can
     /// omit every chunk and leave no path in `data`. When the selection has ids,
     /// unresolved relationships are matched by source or target id; otherwise
-    /// they are matched by path. Semantic edges are reported as available only
-    /// when analysis is `complete` or `incomplete` and found at least one
-    /// project.
+    /// they are matched by path. A Language's semantic edges are reported as
+    /// available only when its analysis is `complete` or `incomplete` and
+    /// found at least one project.
     fn response_with_scope<T: Serialize>(&self, data: T, repository: bool) -> Response<T> {
-        let semantic = &self.state.semantics;
-        let available = matches!(semantic.status.as_str(), "complete" | "incomplete")
-            && !semantic.projects.is_empty();
+        let languages = self
+            .language_analyses()
+            .into_iter()
+            .map(|(language, semantic)| {
+                let available = matches!(semantic.status.as_str(), "complete" | "incomplete")
+                    && !semantic.projects.is_empty();
+                (
+                    language,
+                    LanguageCapabilities {
+                        semantic_status: semantic.status,
+                        helper_version: semantic.helper_version,
+                        resolved_references: available,
+                        call_graph: available,
+                        implementations: available,
+                    },
+                )
+            })
+            .collect();
+        let projects: Vec<_> = self
+            .tagged_analyses()
+            .flat_map(|(l, a)| a.projects.iter().cloned().map(tagged(l)))
+            .collect();
         let mut diagnostics: Vec<_> = self
             .files
             .values()
-            .flat_map(|f| f.diagnostics.clone())
+            .flat_map(|f| {
+                f.diagnostics
+                    .iter()
+                    .cloned()
+                    .map(tagged(path_language(&f.path)))
+            })
             .collect();
-        diagnostics.extend(semantic.diagnostics.clone());
+        diagnostics.extend(
+            self.tagged_analyses()
+                .flat_map(|(l, a)| a.diagnostics.iter().cloned().map(tagged(l))),
+        );
         let diagnostics_total = diagnostics.len();
         let mut diagnostics_by_severity = BTreeMap::new();
         for diagnostic in &diagnostics {
             *diagnostics_by_severity
-                .entry(diagnostic.severity.clone())
+                .entry(diagnostic.entry.severity.clone())
                 .or_insert(0) += 1;
         }
         // Return provenance and semantic identities for the selected data only.
@@ -182,9 +244,8 @@ impl Snapshot {
         }
         diagnostics.retain(|d| {
             repository
-                || d.path.as_ref().is_none_or(|path| {
-                    selected_paths.contains(path)
-                        || semantic.projects.iter().any(|p| p.path == *path)
+                || d.entry.path.as_ref().is_none_or(|path| {
+                    selected_paths.contains(path) || projects.iter().any(|p| p.entry.path == *path)
                 })
         });
         let diagnostics_selected_total = diagnostics.len();
@@ -209,27 +270,68 @@ impl Snapshot {
                                 .is_some_and(|id| selected_ids.contains(id))
                     }
             })
+            .map(|r| LanguageEntry {
+                language: path_language(&r.path),
+                entry: r,
+            })
             .collect();
         let unresolved_relationships_selected_total = unresolved.len();
-        Response { protocol_version: PROTOCOL_VERSION,
+        Response { protocol_version: RESPONSE_ENVELOPE_VERSION,
             provenance: Provenance { repository: self.state.root.clone(), indexed_commit: self.state.indexed_commit.clone(),
                 indexed_at: self.state.indexed_at, indexed_content_hash: self.state.content_hash.clone(),
                 parser_version: self.state.parser_version.clone(), schema_version: self.state.schema_version,
                 file_hashes: self.files.iter().filter(|(p, _)| selected_paths.contains(*p))
                     .map(|(p, f)| (p.clone(), f.content_hash.clone())).collect() },
             freshness: self.freshness.clone(), capabilities: Capabilities { syntax: true, exact_lookup: true, lexical_search: true,
-                semantic_status: semantic.status.clone(), resolved_references: available, call_graph: available, implementations: available,
+                languages,
                 coverage_notes: vec!["Syntax identities are provisional; partial locations share logical_id".into(),
                     "Semantic edges describe the loaded framework/configuration; reflection, dynamic dispatch and inactive branches may be unresolved".into(),
                     "Stale results describe the indexed source snapshot, not current files".into(),
                     "Freshness covers tracked repository inputs; external imports/dependencies and SDK contents may require a rebuild".into()] },
-            projects: semantic.projects.clone(), semantic_declarations: semantic.declarations.iter()
-                .filter(|d| selected_ids.contains(&d.symbol_id)).cloned().collect(),
+            semantic_declarations: self.tagged_analyses().flat_map(|(l, a)| a.declarations.iter()
+                .filter(|d| selected_ids.contains(&d.symbol_id)).cloned().map(tagged(l))).collect(), projects,
             diagnostics: diagnostics.into_iter().take(100).collect(), diagnostics_total,
             diagnostics_selected_total, diagnostics_by_severity,
             unresolved_relationships: unresolved.into_iter().take(100).collect(),
             unresolved_relationships_total: total, unresolved_relationships_selected_total,
             metadata_scope: if repository { "repository" } else { "selection" }, data }
+    }
+    /// Every stored Semantic Analysis, in [`Language`] order.
+    fn analyses(&self) -> impl Iterator<Item = &SemanticAnalysis> {
+        self.state.semantic_analyses.values()
+    }
+    /// Every stored Semantic Analysis with the Language its helper run
+    /// analysed, in [`Language`] order.
+    fn tagged_analyses(&self) -> impl Iterator<Item = (Language, &SemanticAnalysis)> {
+        self.state.semantic_analyses.iter().map(|(l, a)| (*l, a))
+    }
+    /// The Semantic Analysis of each Language that has Source Files in the
+    /// snapshot, in [`Language`] order.
+    ///
+    /// The Languages come from the snapshot's file paths, so a Language with
+    /// no Source Files never appears, as `capabilities.languages` and the
+    /// `status` command's `analysis` require. A Language with files but no
+    /// stored analysis reads as `disabled`. Serves FR-10.
+    pub fn language_analyses(&self) -> BTreeMap<Language, SemanticAnalysis> {
+        self.files
+            .keys()
+            .map(|path| path_language(path))
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .map(|language| {
+                let analysis = self
+                    .state
+                    .semantic_analyses
+                    .get(&language)
+                    .cloned()
+                    .unwrap_or_else(|| SemanticAnalysis {
+                        protocol_version: HELPER_PROTOCOL_VERSION,
+                        status: "disabled".into(),
+                        ..Default::default()
+                    });
+                (language, analysis)
+            })
+            .collect()
     }
     /// Every Symbol in the snapshot, in path order then file order.
     pub fn symbols(&self) -> Vec<&Symbol> {
@@ -242,7 +344,8 @@ impl Snapshot {
     /// avoids returning a near miss as if it were the requested declaration.
     /// `methods_only` keeps methods, constructors and operators. `path` and
     /// `signature` narrow overloads and partial declarations; `signature` matches
-    /// either the syntax or the semantic signature.
+    /// either the syntax or the semantic signature. Semantic ids and signatures
+    /// are looked up in every Language's analysis. Serves FR-3 and FR-9.
     pub fn matches(
         &self,
         selector: &str,
@@ -254,10 +357,8 @@ impl Snapshot {
             .into_iter()
             .filter(|s| {
                 let semantic = self
-                    .state
-                    .semantics
-                    .declarations
-                    .iter()
+                    .analyses()
+                    .flat_map(|a| &a.declarations)
                     .find(|d| d.symbol_id == s.id);
                 (selector == s.name
                     || selector == s.qualified_name
@@ -367,14 +468,16 @@ impl Snapshot {
     /// start, and is dropped where the helper marked that range as not a call,
     /// so a degraded index still answers call queries without duplicating or
     /// contradicting semantic results. The output is sorted by path, start byte,
-    /// kind and target id.
+    /// kind and target id. Semantic edges and non-call ranges come from every
+    /// Language's analysis. Serves FR-3 and FR-9.
     pub fn relationships(&self) -> Vec<Relationship> {
-        let mut edges = self.state.semantics.relationships.clone();
+        let mut edges: Vec<_> = self
+            .analyses()
+            .flat_map(|a| a.relationships.clone())
+            .collect();
         let non_calls: BTreeSet<_> = self
-            .state
-            .semantics
-            .non_call_ranges
-            .iter()
+            .analyses()
+            .flat_map(|a| &a.non_call_ranges)
             .map(|r| (r.path.as_str(), r.range.start_byte))
             .collect();
         let mut analyzed_calls: BTreeSet<_> = edges
@@ -407,10 +510,20 @@ impl Snapshot {
     /// The selection is widened to every Symbol sharing a logical id (partial
     /// declarations) and every declaration sharing a project and semantic id, so
     /// a query on one part of a type finds edges recorded against another part.
+    /// For a TypeScript Symbol the logical-id widening stays inside that
+    /// Symbol's own Source File. A TypeScript logical id has no path and each
+    /// module has its own top-level scope, so two modules that both declare
+    /// `helper` share a logical id without being one declaration; widening
+    /// across files would return one module's edges for the other. Overload
+    /// signatures and their implementation sit in one file, so they still
+    /// group. The C# widening is unchanged. FR-4 states this rule; see
+    /// docs/decisions/ingest-code-typescript-m2/0004-typescript-logical-id-widening.md.
     /// `direction` is one of `references`, `callers`, `callees` or
     /// `implementations`; anything else is an error. For `implementations`,
     /// resolved implementation edges are followed to a fixed point so overrides
     /// of overrides are included, and each edge keeps its direct target.
+    /// Semantic declarations come from every Language's analysis. Serves FR-3
+    /// and FR-9.
     pub fn related(
         &self,
         selector: &str,
@@ -420,25 +533,33 @@ impl Snapshot {
     ) -> Result<Page<Relationship>> {
         let matching = self.matches(selector, false, None, None);
         let logical_ids: BTreeSet<_> = matching.iter().map(|s| &s.logical_id).collect();
+        let typescript = Language::Typescript.as_str();
+        let typescript_locations: BTreeSet<_> = matching
+            .iter()
+            .filter(|s| s.language == typescript)
+            .map(|s| (&s.path, &s.logical_id))
+            .collect();
         let mut ids: BTreeSet<_> = self
             .symbols()
             .into_iter()
-            .filter(|s| logical_ids.contains(&s.logical_id))
+            .filter(|s| {
+                if s.language == typescript {
+                    typescript_locations.contains(&(&s.path, &s.logical_id))
+                } else {
+                    logical_ids.contains(&s.logical_id)
+                }
+            })
             .map(|s| s.id.as_str())
             .collect();
         let semantic_ids: BTreeSet<_> = self
-            .state
-            .semantics
-            .declarations
-            .iter()
+            .analyses()
+            .flat_map(|a| &a.declarations)
             .filter(|d| ids.contains(d.symbol_id.as_str()))
             .map(|d| (&d.project, &d.semantic_id))
             .collect();
         ids.extend(
-            self.state
-                .semantics
-                .declarations
-                .iter()
+            self.analyses()
+                .flat_map(|a| &a.declarations)
                 .filter(|d| semantic_ids.contains(&(&d.project, &d.semantic_id)))
                 .map(|d| d.symbol_id.as_str()),
         );
@@ -779,6 +900,20 @@ pub struct ContextResult {
     pub items: Vec<ContextItem>,
     /// Chunks that were cut or dropped for the budget.
     pub omitted: Vec<Omitted>,
+}
+
+/// Returns a function that wraps one entry in a [`LanguageEntry`] for
+/// `language`, for use in `map` over a list of one Language's entries.
+fn tagged<T: Serialize>(language: Language) -> impl Fn(T) -> LanguageEntry<T> {
+    move |entry| LanguageEntry { language, entry }
+}
+
+/// The Language of an indexed path.
+///
+/// A path with no Source File extension reads as C#, matching the index
+/// update, which parses such a path with the C# extractor.
+fn path_language(path: &str) -> Language {
+    Language::from_path(path).unwrap_or(Language::Csharp)
 }
 
 /// Collects every `path` value and every `id`, `symbol_id`, `source_id` and

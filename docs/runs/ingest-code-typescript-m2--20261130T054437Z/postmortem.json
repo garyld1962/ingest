@@ -1,0 +1,13 @@
+{
+  "run": "ingest-code-typescript-m2--20261130T054437Z",
+  "plan_file": "docs/plans/ingest-code-typescript-m2.md",
+  "verdict": null,
+  "gate_state": "no-progress-in-checkpoint",
+  "trigger": "terminal-state-not-success",
+  "mode": "lightweight",
+  "recommendations": [
+    {"id": "R-001", "target": "plan-template", "type": "add-rubric-rule", "summary": "Every acceptance check must stay true at the final commit; state an ordering rule over commit history, not over the working tree at task time", "evidence": "receipt.json#findings.F-1", "actionable": true, "confidence": "high"},
+    {"id": "R-002", "target": "execute-plan-skill", "type": "add-gate", "summary": "Before launch, flag an acceptance check that compares the whole tree to a base commit over a path a later task has in its write scope", "evidence": "receipt.json#findings.F-1", "actionable": false, "confidence": "medium"}
+  ],
+  "headline": "Every acceptance check must stay true at the final commit; state an ordering rule over commit history, not over the working tree at task time"
+}

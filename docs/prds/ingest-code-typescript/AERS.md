@@ -78,8 +78,10 @@ Engineering decisions:
 | Decision | State | Notes |
 |---|---|---|
 | Public TypeScript repository and commit for FR-7 | unknown | Choose during planning. Must be public, multi-package, and should use tsconfig project references. Record the commit in the script and results file |
-| How envelope lists that are not per-language (`projects`, `diagnostics`, `unresolved_relationships`, `semantic_declarations`) show which Language an entry came from | unknown | `Diagnostic.origin` already distinguishes the Roslyn adapter. The planner should decide whether `ProjectAnalysis` gains a language field or the lists move under `capabilities.languages`. Does not affect the ontology |
-| TypeScript extractor file location | unknown | `src/code/syntax_ts.rs` or `src/code/syntax/typescript.rs`; the seed allows either |
+| How envelope lists that are not per-language (`projects`, `diagnostics`, `unresolved_relationships`, `semantic_declarations`) show which Language an entry came from | closed 2026-11-30 | The lists stay flat at the top level and every entry carries a `language` field, added in the Response Envelope only. Stored records and the Helper Protocol structures do not change |
+| TypeScript extractor file location | closed 2026-11-30 | `src/code/syntax_ts.rs`; the C# extractor stays in `src/code/syntax.rs` |
+| Generated and hidden directories under `--include-generated` | closed 2026-11-30 | The scanner keeps skipping every hidden directory, so `.next/` and `.turbo/` are absent in both modes, and `*.min.js` is never indexed because `.js` is out of scope. The flag restores `node_modules/` and `*.d.ts`, and TypeScript files under `dist/`, `build/` and `coverage/`. C# files under those three directories are indexed in both modes |
+| The `packages` directory | closed 2026-11-30 | The scanner stops skipping directories named `packages` for both Languages, because TypeScript monorepos keep source there. `Generated` and `generated` stay skipped by default |
 | Deferred ontology items | deferred | Six items with re-entry conditions in ./ONTOLOGY.md § Deferred |
 
 ## Public API or Public Interface
@@ -128,6 +130,9 @@ Every command prints one JSON object. Changes from version 1:
   `implementations` (booleans).
 - `capabilities.syntax`, `exact_lookup`, `lexical_search` and
   `coverage_notes` are unchanged.
+- Every entry of `projects`, `diagnostics`, `unresolved_relationships` and
+  `semantic_declarations` carries a `language` field holding its Language.
+  The lists stay flat at the top level.
 - `status` reports one analysis block per Language instead of one.
 - Error objects keep their shape and codes (`INVALID_ARGUMENT`,
   `CODE_INDEX_ERROR`) and carry version 2.

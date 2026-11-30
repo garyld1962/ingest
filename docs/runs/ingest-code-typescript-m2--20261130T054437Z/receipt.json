@@ -1,0 +1,2036 @@
+{
+  "schema_version": 2,
+  "run_id": "ingest-code-typescript-m2--20261130T054437Z",
+  "plan_slug": "ingest-code-typescript-m2",
+  "plan_sha": "e46612a7022fb95bbc23664cd0d28fb095b231e40d06f15f194fa8cd900709c4",
+  "base_sha": "76622eac69ce79ff6748cd58b82bfb3d50396d32",
+  "repo": {
+    "root_commit": "e4488ba0fc683c1f84f7c38f4f73070422d184cf",
+    "origin": "git@github.com:garyld1962/ingest.git"
+  },
+  "launch": {
+    "branch": "execute-plan/ingest-code-typescript-m2-20261130T054437Z",
+    "commands": {
+      "build": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+      "defaultBranch": "master",
+      "lint": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+      "test": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore"
+    },
+    "flags": {
+      "modelRouting": "auto"
+    }
+  },
+  "started_at": "2026-11-30T05:45:03Z",
+  "settings": {
+    "accepted_risks": [
+      {
+        "file": "tests/real_documents.rs",
+        "reason": "pdf-extract 0.7 omits form-feed (\\x0C) page separators; tracked via #[ignore] acceptance test until PDF backend replacement.",
+        "target": "test_pdf_extraction_marks_page_boundaries"
+      }
+    ],
+    "adversarial_review": "on",
+    "fix_cycle_limit": {
+      "per_finding": 3,
+      "per_run": 20
+    },
+    "minimum_grade": "senior"
+  },
+  "stages": [
+    {
+      "name": "PRD validation",
+      "notes": "Ready (structural 0, ontology Ready, composite 0; recorded in the plan for PRD 767b08c3bc52, which is unchanged)",
+      "result": "Passed",
+      "recorded_at": "2026-11-30T05:46:24Z"
+    },
+    {
+      "name": "Planning",
+      "result": "Passed",
+      "recorded_at": "2026-11-30T05:46:24Z"
+    },
+    {
+      "name": "Implementation",
+      "result": "Passed",
+      "recorded_at": "2026-11-30T06:33:35Z"
+    },
+    {
+      "name": "Milestone review",
+      "notes": "the only milestone ends with the last task; the Domain review covers the same diff",
+      "result": "Skipped",
+      "skip_reason": "not applicable",
+      "recorded_at": "2026-11-30T06:33:35Z"
+    },
+    {
+      "name": "Checkpoint",
+      "notes": "no fix agent committed after round 1",
+      "reports": [
+        "ingest-code-typescript-m2--20261130T054437Z/checkpoint/r1"
+      ],
+      "result": "Failed",
+      "recorded_at": "2026-11-30T06:41:54Z"
+    },
+    {
+      "name": "Domain review",
+      "result": "Not reached",
+      "recorded_at": "2026-11-30T06:41:54Z"
+    },
+    {
+      "name": "Adversarial review",
+      "result": "Not reached",
+      "recorded_at": "2026-11-30T06:41:54Z"
+    },
+    {
+      "name": "Documentation pass",
+      "result": "Not reached",
+      "recorded_at": "2026-11-30T06:41:54Z"
+    },
+    {
+      "name": "Professional review",
+      "result": "Not reached",
+      "recorded_at": "2026-11-30T06:41:54Z"
+    },
+    {
+      "name": "Plan alignment",
+      "result": "Not reached",
+      "recorded_at": "2026-11-30T06:41:54Z"
+    },
+    {
+      "name": "PRD acceptance",
+      "result": "Not reached",
+      "recorded_at": "2026-11-30T06:41:54Z"
+    }
+  ],
+  "domains": [],
+  "findings": [
+    {
+      "evidence": "docs/plans/ingest-code-typescript-m2.md: exit code 1",
+      "fingerprint": {
+        "file": "docs/plans/ingest-code-typescript-m2.md",
+        "rule": "acceptance",
+        "source": "checkpoint",
+        "target": "sh -c '! git diff --name-only e914400 -- src | grep -q .'"
+      },
+      "id": "F-1",
+      "reports": [
+        "ingest-code-typescript-m2--20261130T054437Z/checkpoint/r1"
+      ],
+      "severity": "major",
+      "state": "Unresolved",
+      "summary": "acceptance check failed at 651060e: `sh -c '! git diff --name-only e914400 -- src | grep -q .'` exited 1, expected 0",
+      "history": [
+        {
+          "state": "Open",
+          "time": "2026-11-30T06:41:08Z",
+          "cause": "reported by ingest-code-typescript-m2--20261130T054437Z/checkpoint/r1"
+        },
+        {
+          "state": "Unresolved",
+          "time": "2026-11-30T06:41:54Z",
+          "cause": "No progress"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "change_kinds": {
+    "Cargo.lock": "other",
+    "Cargo.toml": "other",
+    "docs/decisions/INDEX.md": "other",
+    "docs/decisions/index.json": "other",
+    "docs/decisions/ingest-code-typescript-m2/0001-envelope-entry-language.md": "other",
+    "docs/decisions/ingest-code-typescript-m2/0002-typescript-extractor-location.md": "other",
+    "docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md": "other",
+    "docs/prds/ingest-code-typescript/PRD.md": "other",
+    "scripts/check-doc-citations.py": "code",
+    "scripts/verify-stateless-navigation.py": "code",
+    "src/bin/ingest-code.rs": "code",
+    "src/code/index.rs": "code",
+    "src/code/mod.rs": "code",
+    "src/code/model.rs": "code",
+    "src/code/query.rs": "code",
+    "src/code/scan.rs": "code",
+    "src/code/semantic.rs": "code",
+    "src/code/syntax.rs": "code",
+    "src/code/syntax_ts.rs": "code",
+    "tests/code_cli.rs": "code",
+    "tests/code_index.rs": "code",
+    "tests/code_semantic.rs": "code",
+    "tests/code_ts_syntax.rs": "code",
+    "tests/fixtures/code/csharp-golden-ids.json": "other",
+    "tests/fixtures/code/csharp/BlockNamespaces.cs": "code",
+    "tests/fixtures/code/csharp/Broken.cs": "code",
+    "tests/fixtures/code/csharp/FileScoped.cs": "code",
+    "tests/fixtures/code/csharp/Generics.cs": "code",
+    "tests/fixtures/code/csharp/Large.cs": "code",
+    "tests/golden_csharp_ids.rs": "code"
+  },
+  "applied": {
+    "1": 1137757953,
+    "2": 844830729,
+    "3": 3378504794,
+    "4": 1322227886,
+    "5": 2787164438,
+    "6": 2452463522,
+    "7": 3595036840,
+    "8": 2002933083,
+    "9": 2046119465,
+    "10": 4055914711,
+    "11": 3043688067,
+    "12": 1698751947,
+    "13": 472717015,
+    "14": 2256139097,
+    "15": 2939078463,
+    "16": 686033853,
+    "17": 104663888,
+    "18": 740638462,
+    "19": 1847476130,
+    "20": 3684882168,
+    "21": 39092119,
+    "22": 3465542917,
+    "23": 3276313598,
+    "24": 1753736360,
+    "25": 1533708791,
+    "26": 3628758763,
+    "27": 1244825463,
+    "28": 2970204698,
+    "29": 946060533,
+    "30": 3630946661,
+    "31": 1150779136,
+    "32": 996460393,
+    "33": 3178150007
+  },
+  "components": [
+    {
+      "files": [
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "name": "Cargo manifest and dependencies"
+    },
+    {
+      "files": [
+        "src/code/syntax_ts.rs",
+        "src/code/syntax.rs",
+        "src/code/mod.rs",
+        "src/code/**"
+      ],
+      "name": "Code indexing library (src/code)"
+    },
+    {
+      "files": [
+        "src/bin/ingest-code.rs"
+      ],
+      "name": "ingest-code CLI binary"
+    },
+    {
+      "files": [
+        "tests/code_ts_syntax.rs",
+        "tests/golden_csharp_ids.rs",
+        "tests/fixtures/code/**",
+        "tests/code_cli.rs",
+        "tests/code_index.rs",
+        "tests/code_semantic.rs",
+        "tests/code_syntax.rs"
+      ],
+      "name": "Code integration test suite and fixtures"
+    },
+    {
+      "files": [
+        "scripts/check-doc-citations.py",
+        "scripts/verify-stateless-navigation.py"
+      ],
+      "name": "Verification scripts"
+    },
+    {
+      "files": [
+        "docs/decisions/**",
+        "docs/prds/ingest-code-typescript/PRD.md"
+      ],
+      "name": "Project documentation (PRD and decisions)"
+    }
+  ],
+  "evidence": [
+    {
+      "at": "Task 1 attempt 1",
+      "checks": [
+        {
+          "command": "grep -q '^tree-sitter-typescript = \"=0.23.2\"$' Cargo.toml",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "grep -q '^tree-sitter = \"=0.25.10\"$' Cargo.toml",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'test \"$(grep -c \"^name = \\\"tree-sitter\\\"$\" Cargo.lock)\" -eq 1'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "cargo build --locked --bins",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_ts_syntax -- --exact typescript_grammar_loads tsx_grammar_loads 2>&1 | grep -q \"2 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c '! git diff --name-only e914400 -- src | grep -q .'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "4d84e95404caad53b74a9ca9165e4388782fb2b0",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 2 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'test \"$(ls tests/fixtures/code/csharp/*.cs | wc -l)\" -ge 4'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "jq -e '[.files[].symbols[]] | length >= 30' tests/fixtures/code/csharp-golden-ids.json",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "jq -e '[.files[].chunks[].strategy] | (index(\"syntax_split\") != null) and (index(\"syntax_error_fallback\") != null)' tests/fixtures/code/csharp-golden-ids.json",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "jq -e '[.files[].max_chunk_bytes] | unique == [256, 8192]' tests/fixtures/code/csharp-golden-ids.json",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "sh -c '! git diff --name-only e914400 -- src | grep -q .'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo test --locked --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "5e853503d24a0ff010aa4eaef1355e4a5b3706d4",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 3 attempt 1",
+      "checks": [
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m2/0001-envelope-entry-language.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m2/0002-typescript-extractor-location.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "sh -c 'test \"$(grep -c \"ingest-code-typescript-m2/000[123]-\" docs/decisions/INDEX.md)\" -ge 3'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "jq empty docs/decisions/index.json",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "sh -c 'test \"$(grep -c \"ingest-code-typescript-m1/000[123]-\" docs/decisions/INDEX.md)\" -ge 3'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "sh -c '! grep -rq \"\\[inferred\\]\" docs/decisions/ingest-code-typescript-m2'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "5f1856f04bd75e048bca691a3a01325e9ace44c1",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 4 attempt 1",
+      "checks": [
+        {
+          "command": "python3 -m py_compile scripts/check-doc-citations.py",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --self-test",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "sh -c '! grep -Eq \"^(import|from) (yaml|requests|toml)\" scripts/check-doc-citations.py'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "32104cf302590cd3f631a6327b5f63048f002f14",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 5 attempt 1",
+      "checks": [
+        {
+          "command": "test -f src/code/syntax_ts.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "grep -q 'pub fn parse_typescript' src/code/syntax_ts.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_ts_syntax -- --exact ts_extracts_every_symbol_kind ts_overloads_share_logical_identity csharp_overloads_keep_distinct_logical_identities same_named_class_differs_by_language ts_jsdoc_block_attaches_as_documentation tsx_file_parses_jsx_and_reports_typescript 2>&1 | grep -q \"6 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo test --locked --test code_syntax",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "8a73c9dda1b922c58c1cd9d8330254d46052c44e",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 6 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'cargo test --locked --test code_ts_syntax -- --exact ts_imports_are_import_chunks ts_calls_and_new_are_unresolved_candidates ts_oversized_function_splits_on_statements ts_chunk_text_equals_source_bytes ts_broken_syntax_uses_labelled_fallback ts_file_without_declarations_is_valid 2>&1 | grep -q \"6 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo test --locked --test code_ts_syntax",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo test --locked --test code_syntax",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "fbeeb7a744842290066c3ca2174bbd9e57397c62",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 7 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'cargo test --locked --test code_index -- --exact languages_are_assigned_by_extension mixed_repository_shares_one_code_index renaming_ts_to_tsx_reparses generated_and_vendor_typescript_is_skipped_by_default packages_directory_is_indexed_by_default typescript_inputs_mark_snapshot_stale changed_file_replaces_its_row old_schema_or_parser_version_invalidates empty_and_single_language_repositories_index 2>&1 | grep -q \"9 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -Eq 'pub const SCHEMA_VERSION: u32 = 2;' src/code/model.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "sh -c 'grep -A3 \"pub const PARSER_VERSION\" src/code/model.rs | grep -q \"tree-sitter-0.25.10\" && grep -A3 \"pub const PARSER_VERSION\" src/code/model.rs | grep -q \"c-sharp-0.23.5\" && grep -A3 \"pub const PARSER_VERSION\" src/code/model.rs | grep -q \"typescript-0.23.2\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo test --locked",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "361bdda05df43e1625522fff696b3d21bd31a25f",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 8 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'cargo test --locked --test code_semantic -- --exact typescript_helper_missing_reads_unavailable_and_syntax_lookup_works one_language_failing_leaves_the_other_unchanged language_without_source_files_has_no_analysis helper_request_carries_only_its_language_and_protocol_one out_of_bounds_and_split_character_ranges_are_rejected 2>&1 | grep -q \"5 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_cli -- --exact helper_and_csharp_helper_together_is_an_argument_error helper_flag_is_an_alias_for_csharp_helper ts_helper_and_ts_project_flags_are_stored 2>&1 | grep -q \"3 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c './target/debug/ingest-code index --help | grep -q -- \"--csharp-helper\" && ./target/debug/ingest-code index --help | grep -q -- \"--ts-helper\" && ./target/debug/ingest-code index --help | grep -q -- \"--ts-project\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c '! git diff --name-only e914400 -- helpers | grep -q .'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "8ec418e19fc6048f3ae62fedd4bc3612c1a1fc50",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 9 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'cargo test --locked --test code_cli -- --exact every_response_carries_envelope_version_2 capabilities_report_each_language_present shared_lists_carry_language_on_every_entry status_reports_one_analysis_block_per_language lookup_commands_return_both_languages 2>&1 | grep -q \"5 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c '! grep -rn \"PROTOCOL_VERSION\" src | grep -v \"HELPER_PROTOCOL_VERSION\" | grep -v \"RESPONSE_ENVELOPE_VERSION\" | grep -q .'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -Eq 'pub const HELPER_PROTOCOL_VERSION: u32 = 1;' src/code/model.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -Eq 'pub const RESPONSE_ENVELOPE_VERSION: u32 = 2;' src/code/model.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c '! grep -q \"\\\"protocol_version\\\":1\" src/bin/ingest-code.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "python3 -m py_compile scripts/verify-stateless-navigation.py",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c '! grep -Eq \"capabilities\\\"\\]\\[\\\"(semantic_status|call_graph|resolved_references|implementations)\\\"\" scripts/verify-stateless-navigation.py'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "315079a2c6942b90045f2397228cd34599179a5b",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "Task 10 attempt 1",
+      "checks": [
+        {
+          "command": "sh -c 'cargo test --locked --test code_cli -- --exact mixed_syntax_navigation_needs_no_provider_or_key 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c '! grep -rEn \"reqwest|crate::llm|std::net|tokio::net|hyper::\" src/code src/bin/ingest-code.rs | grep -q .'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(git log --format=%H e914400..HEAD -- tests/fixtures/code tests/golden_csharp_ids.rs | wc -l)\" -eq 1'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c '! git diff --name-only e914400 -- helpers tests/real_documents.rs tests/unit_tests.rs tests/fixtures/corpus src/extract src/strategy src/store src/llm | grep -q .'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c '! grep -rq \"\\[inferred\\]\" src helpers'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo build --locked --bins",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest-code --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'printf \"{\\\"protocol_version\\\":99,\\\"root\\\":\\\".\\\",\\\"project\\\":null,\\\"configuration\\\":\\\"Debug\\\",\\\"target_framework\\\":null,\\\"files\\\":[]}\" | dotnet helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll | grep -q \"\\\"unavailable\\\"\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 2$/,/^Milestone 3$/p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[ \\]\")\" -eq 0'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 2$/,/^Milestone 3$/p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" -eq 14'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 3$/,\\$p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" -eq 2'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "651060e6fe6b5ab70095173f89193491852b44fc",
+      "dirty": true,
+      "passed": true
+    },
+    {
+      "at": "checkpoint:r1",
+      "checks": [
+        {
+          "command": "grep -q '^tree-sitter-typescript = \"=0.23.2\"$' Cargo.toml",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "grep -q '^tree-sitter = \"=0.25.10\"$' Cargo.toml",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'test \"$(grep -c \"^name = \\\"tree-sitter\\\"$\" Cargo.lock)\" -eq 1'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "cargo build --locked --bins",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_ts_syntax -- --exact typescript_grammar_loads tsx_grammar_loads 2>&1 | grep -q \"2 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 1
+        },
+        {
+          "command": "sh -c '! git diff --name-only e914400 -- src | grep -q .'",
+          "exit_code": 1,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "output": "",
+          "status": "failed",
+          "task": 1
+        },
+        {
+          "command": "sh -c 'test \"$(ls tests/fixtures/code/csharp/*.cs | wc -l)\" -ge 4'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "jq -e '[.files[].symbols[]] | length >= 30' tests/fixtures/code/csharp-golden-ids.json",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "jq -e '[.files[].chunks[].strategy] | (index(\"syntax_split\") != null) and (index(\"syntax_error_fallback\") != null)' tests/fixtures/code/csharp-golden-ids.json",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "jq -e '[.files[].max_chunk_bytes] | unique == [256, 8192]' tests/fixtures/code/csharp-golden-ids.json",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "sh -c '! git diff --name-only e914400 -- src | grep -q .'",
+          "exit_code": 1,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "output": "",
+          "status": "failed",
+          "task": 2
+        },
+        {
+          "command": "cargo test --locked --test real_documents",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 2
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m2/0001-envelope-entry-language.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m2/0002-typescript-extractor-location.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "test -f docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "sh -c 'test \"$(grep -c \"ingest-code-typescript-m2/000[123]-\" docs/decisions/INDEX.md)\" -ge 3'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "jq empty docs/decisions/index.json",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "sh -c 'test \"$(grep -c \"ingest-code-typescript-m1/000[123]-\" docs/decisions/INDEX.md)\" -ge 3'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "sh -c '! grep -rq \"\\[inferred\\]\" docs/decisions/ingest-code-typescript-m2'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 3
+        },
+        {
+          "command": "python3 -m py_compile scripts/check-doc-citations.py",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --self-test",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "sh -c '! grep -Eq \"^(import|from) (yaml|requests|toml)\" scripts/check-doc-citations.py'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 4
+        },
+        {
+          "command": "test -f src/code/syntax_ts.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "grep -q 'pub fn parse_typescript' src/code/syntax_ts.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_ts_syntax -- --exact ts_extracts_every_symbol_kind ts_overloads_share_logical_identity csharp_overloads_keep_distinct_logical_identities same_named_class_differs_by_language ts_jsdoc_block_attaches_as_documentation tsx_file_parses_jsx_and_reports_typescript 2>&1 | grep -q \"6 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo test --locked --test code_syntax",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 5
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_ts_syntax -- --exact ts_imports_are_import_chunks ts_calls_and_new_are_unresolved_candidates ts_oversized_function_splits_on_statements ts_chunk_text_equals_source_bytes ts_broken_syntax_uses_labelled_fallback ts_file_without_declarations_is_valid 2>&1 | grep -q \"6 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo test --locked --test code_ts_syntax",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo test --locked --test code_syntax",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 6
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_index -- --exact languages_are_assigned_by_extension mixed_repository_shares_one_code_index renaming_ts_to_tsx_reparses generated_and_vendor_typescript_is_skipped_by_default packages_directory_is_indexed_by_default typescript_inputs_mark_snapshot_stale changed_file_replaces_its_row old_schema_or_parser_version_invalidates empty_and_single_language_repositories_index 2>&1 | grep -q \"9 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "grep -Eq 'pub const SCHEMA_VERSION: u32 = 2;' src/code/model.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "sh -c 'grep -A3 \"pub const PARSER_VERSION\" src/code/model.rs | grep -q \"tree-sitter-0.25.10\" && grep -A3 \"pub const PARSER_VERSION\" src/code/model.rs | grep -q \"c-sharp-0.23.5\" && grep -A3 \"pub const PARSER_VERSION\" src/code/model.rs | grep -q \"typescript-0.23.2\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo test --locked",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 7
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_semantic -- --exact typescript_helper_missing_reads_unavailable_and_syntax_lookup_works one_language_failing_leaves_the_other_unchanged language_without_source_files_has_no_analysis helper_request_carries_only_its_language_and_protocol_one out_of_bounds_and_split_character_ranges_are_rejected 2>&1 | grep -q \"5 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_cli -- --exact helper_and_csharp_helper_together_is_an_argument_error helper_flag_is_an_alias_for_csharp_helper ts_helper_and_ts_project_flags_are_stored 2>&1 | grep -q \"3 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c './target/debug/ingest-code index --help | grep -q -- \"--csharp-helper\" && ./target/debug/ingest-code index --help | grep -q -- \"--ts-helper\" && ./target/debug/ingest-code index --help | grep -q -- \"--ts-project\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c '! git diff --name-only e914400 -- helpers | grep -q .'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 8
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_cli -- --exact every_response_carries_envelope_version_2 capabilities_report_each_language_present shared_lists_carry_language_on_every_entry status_reports_one_analysis_block_per_language lookup_commands_return_both_languages 2>&1 | grep -q \"5 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c '! grep -rn \"PROTOCOL_VERSION\" src | grep -v \"HELPER_PROTOCOL_VERSION\" | grep -v \"RESPONSE_ENVELOPE_VERSION\" | grep -q .'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -Eq 'pub const HELPER_PROTOCOL_VERSION: u32 = 1;' src/code/model.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "grep -Eq 'pub const RESPONSE_ENVELOPE_VERSION: u32 = 2;' src/code/model.rs",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c '! grep -q \"\\\"protocol_version\\\":1\" src/bin/ingest-code.rs'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "python3 -m py_compile scripts/verify-stateless-navigation.py",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c '! grep -Eq \"capabilities\\\"\\]\\[\\\"(semantic_status|call_graph|resolved_references|implementations)\\\"\" scripts/verify-stateless-navigation.py'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 9
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test code_cli -- --exact mixed_syntax_navigation_needs_no_provider_or_key 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c '! grep -rEn \"reqwest|crate::llm|std::net|tokio::net|hyper::\" src/code src/bin/ingest-code.rs | grep -q .'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q \"1 passed\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(git log --format=%H e914400..HEAD -- tests/fixtures/code tests/golden_csharp_ids.rs | wc -l)\" -eq 1'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c '! git diff --name-only e914400 -- helpers tests/real_documents.rs tests/unit_tests.rs tests/fixtures/corpus src/extract src/strategy src/store src/llm | grep -q .'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c '! grep -rq \"\\[inferred\\]\" src helpers'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "python3 scripts/check-doc-citations.py --base e914400 src",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo clippy --locked --all-targets -- -D warnings",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo build --locked --bins",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "./target/debug/ingest-code --version",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'printf \"{\\\"protocol_version\\\":99,\\\"root\\\":\\\".\\\",\\\"project\\\":null,\\\"configuration\\\":\\\"Debug\\\",\\\"target_framework\\\":null,\\\"files\\\":[]}\" | dotnet helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll | grep -q \"\\\"unavailable\\\"\"'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 2$/,/^Milestone 3$/p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[ \\]\")\" -eq 0'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 2$/,/^Milestone 3$/p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" -eq 14'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "sh -c 'test \"$(sed -n \"/^Milestone 3$/,\\$p\" docs/prds/ingest-code-typescript/PRD.md | grep -c \"^- \\[x\\]\")\" -eq 2'",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "acceptance",
+          "status": "passed",
+          "task": 10
+        },
+        {
+          "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "lint",
+          "status": "passed"
+        },
+        {
+          "command": "cargo build --locked --bins && dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "build",
+          "status": "passed"
+        },
+        {
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" cargo test --locked && dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "exit_code": 0,
+          "expected_exit": 0,
+          "kind": "test",
+          "status": "passed"
+        }
+      ],
+      "commit": "651060e6fe6b5ab70095173f89193491852b44fc",
+      "dirty": true,
+      "passed": false
+    }
+  ],
+  "tasks": [
+    {
+      "attempts": 1,
+      "commit": "4d84e95404caad53b74a9ca9165e4388782fb2b0",
+      "id": 1,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "5e85350",
+      "id": 2,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "5f1856f04bd75e048bca691a3a01325e9ace44c1",
+      "id": 3,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "32104cf302590cd3f631a6327b5f63048f002f14",
+      "id": 4,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "8a73c9d",
+      "id": 5,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "fbeeb7a",
+      "id": 6,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "361bdda05df43e1625522fff696b3d21bd31a25f",
+      "id": 7,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "8ec418e",
+      "id": 8,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "315079a",
+      "id": 9,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    },
+    {
+      "attempts": 1,
+      "commit": "651060e",
+      "id": 10,
+      "lane": "deep_lane",
+      "model": "opus",
+      "status": "done"
+    }
+  ],
+  "doc_standards": {
+    "scripts/check-doc-citations.py": "python",
+    "scripts/verify-stateless-navigation.py": "python",
+    "src/bin/ingest-code.rs": "rust",
+    "src/code/index.rs": "rust",
+    "src/code/mod.rs": "rust",
+    "src/code/model.rs": "rust",
+    "src/code/query.rs": "rust",
+    "src/code/scan.rs": "rust",
+    "src/code/semantic.rs": "rust",
+    "src/code/syntax.rs": "rust",
+    "src/code/syntax_ts.rs": "rust",
+    "tests/code_cli.rs": "rust",
+    "tests/code_index.rs": "rust",
+    "tests/code_semantic.rs": "rust",
+    "tests/code_ts_syntax.rs": "rust",
+    "tests/fixtures/code/csharp/BlockNamespaces.cs": "csharp",
+    "tests/fixtures/code/csharp/Broken.cs": "csharp",
+    "tests/fixtures/code/csharp/FileScoped.cs": "csharp",
+    "tests/fixtures/code/csharp/Generics.cs": "csharp",
+    "tests/fixtures/code/csharp/Large.cs": "csharp",
+    "tests/golden_csharp_ids.rs": "rust"
+  },
+  "terminal_state": "No progress",
+  "frozen_at": "2026-11-30T06:41:54Z"
+}

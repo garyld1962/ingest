@@ -40,5 +40,91 @@
         "confidence": "medium"
       }
     ]
+  },
+  {
+    "run": "ingest-code-typescript-m2--20261130T054437Z",
+    "run_folder": "docs/runs/ingest-code-typescript-m2--20261130T054437Z/",
+    "plan_slug": "ingest-code-typescript-m2",
+    "verdict": null,
+    "gate_state": "no-progress-in-checkpoint",
+    "trigger": "terminal-state-not-success",
+    "recommendations": [
+      {
+        "id": "R-001",
+        "target": "plan-template",
+        "type": "add-rubric-rule",
+        "summary": "Every acceptance check must stay true at the final commit; state an ordering rule over commit history, not over the working tree at task time",
+        "actionable": true,
+        "confidence": "high"
+      },
+      {
+        "id": "R-002",
+        "target": "execute-plan-skill",
+        "type": "add-gate",
+        "summary": "Before launch, flag an acceptance check that compares the whole tree to a base commit over a path a later task has in its write scope",
+        "actionable": false,
+        "confidence": "medium"
+      }
+    ]
+  },
+  {
+    "run": "ingest-code-typescript-m2--20261130T064236Z",
+    "run_folder": "docs/runs/ingest-code-typescript-m2--20261130T064236Z/",
+    "plan_slug": "ingest-code-typescript-m2",
+    "verdict": null,
+    "gate_state": "exhausted-in-domain-review",
+    "trigger": "terminal-state-not-success",
+    "recommendations": [
+      {
+        "id": "R-001",
+        "target": "execute-plan-skill",
+        "type": "tighten-gate",
+        "summary": "Refuse a fix claim whose commit is older than the report that reopened the Finding, and give the fix agent the re-check's latest evidence",
+        "actionable": false,
+        "confidence": "high"
+      },
+      {
+        "id": "R-002",
+        "target": "plan-template",
+        "type": "add-rubric-rule",
+        "summary": "When a task adds a Language to a command, its acceptance greps the help text of every option the change affects",
+        "actionable": true,
+        "confidence": "medium"
+      }
+    ]
+  },
+  {
+    "run": "ingest-code-typescript-m2--20261130T075532Z",
+    "run_folder": "docs/runs/ingest-code-typescript-m2--20261130T075532Z/",
+    "plan_slug": "ingest-code-typescript-m2",
+    "verdict": null,
+    "gate_state": "exhausted-in-plan-alignment",
+    "trigger": "terminal-state-not-success",
+    "recommendations": [
+      {
+        "id": "R-001",
+        "target": "execute-plan-skill",
+        "type": "add-gate",
+        "summary": "When a review fix changes behaviour a task specifies, end the run Approval required with the change stated as a question, not as a later alignment Finding",
+        "actionable": false,
+        "confidence": "high"
+      },
+      {
+        "id": "R-002",
+        "target": "execute-plan-skill",
+        "type": "improve-prompt",
+        "summary": "Forbid fix agents from editing the requirements source to settle an alignment Finding",
+        "actionable": true,
+        "confidence": "high"
+      },
+      {
+        "id": "R-003",
+        "target": "execute-prd-skill",
+        "type": "improve-prompt",
+        "summary": "A plan that adds a default skip rule must say whether it applies to every Language, with the effect on existing Languages stated",
+        "actionable": true,
+        "confidence": "medium"
+      }
+    ]
   }
 ]

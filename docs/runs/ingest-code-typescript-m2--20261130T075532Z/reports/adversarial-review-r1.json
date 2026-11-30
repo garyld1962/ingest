@@ -1,0 +1,73 @@
+{
+  "id": "ingest-code-typescript-m2--20261130T075532Z/adversarial-review/r1",
+  "absence_claims": [
+    {
+      "claim": "No reviewer found a change to the C# identity formulas; the diff there changes visibility and documentation only.",
+      "surface": "src/code/syntax.rs"
+    },
+    {
+      "claim": "No reviewer found a path where one Language's helper request or response validation uses another Language's files.",
+      "surface": "src/code/semantic.rs"
+    },
+    {
+      "claim": "No reviewer found an index update outside the write transaction and pre-commit input-hash recheck.",
+      "surface": "src/code/index.rs"
+    }
+  ],
+  "components": [
+    "Cargo manifest and lockfile",
+    "Code syntax and indexing source (src/code)",
+    "ingest-code CLI binary",
+    "Code integration test suite and fixtures",
+    "Verification scripts",
+    "Documentation (decisions and PRD)"
+  ],
+  "considered_rejected": [
+    "Architect (medium, wrong-layer, src/code/scan.rs scan): tsconfig/package files under dist/, build/ and coverage/ are not tracked for freshness. Rejected: this is the documented decision in docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md and is asserted by tests/code_index.rs csharp_under_typescript_output_directories_stays_tracked; the 'tsconfig extends ./build/...' case is a decision tradeoff, not a defect in this diff."
+  ],
+  "findings": [
+    "F-1",
+    "F-19",
+    "F-20",
+    "F-21",
+    "F-22",
+    "F-10",
+    "F-9"
+  ],
+  "inspected": [
+    "Cargo.toml",
+    "src/bin/ingest-code.rs",
+    "src/code/index.rs",
+    "src/code/mod.rs",
+    "src/code/model.rs",
+    "src/code/query.rs",
+    "src/code/scan.rs",
+    "src/code/semantic.rs",
+    "src/code/store.rs",
+    "src/code/syntax.rs",
+    "src/code/syntax_ts.rs",
+    "scripts/check-doc-citations.py",
+    "scripts/verify-stateless-navigation.py",
+    "tests/code_cli.rs",
+    "tests/code_index.rs",
+    "tests/code_semantic.rs",
+    "tests/code_ts_syntax.rs",
+    "tests/golden_csharp_ids.rs",
+    "tests/fixtures/code/csharp/BlockNamespaces.cs",
+    "tests/fixtures/code/csharp/Broken.cs",
+    "tests/fixtures/code/csharp/FileScoped.cs",
+    "tests/fixtures/code/csharp/Generics.cs",
+    "tests/fixtures/code/csharp/Large.cs",
+    "docs/prds/ingest-code-typescript/PRD.md",
+    "CLAUDE.md"
+  ],
+  "not_verified": [
+    "Cargo.lock (not opened by any reviewer)",
+    "tests/fixtures/code/csharp-golden-ids.json (body not reviewed)",
+    "Full Rust, .NET and pnpm test suites were not run; reviewers ran read-only and only the citation script self-tests and in-memory grammar probes were executed",
+    "Behaviour with the real TypeScript semantic helper (--semantic): the identity findings were reproduced with syntax-only indexing"
+  ],
+  "outcome": "Block",
+  "round": 1,
+  "stage": "Adversarial review"
+}

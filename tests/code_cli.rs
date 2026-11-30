@@ -15,6 +15,10 @@ fn run(root: &Path, args: &[&str]) -> Value {
     );
     serde_json::from_slice(&out.stdout).unwrap()
 }
+/// Indexes two C# files through the CLI and checks the JSON answers of
+/// `find-method`, `find-symbol`, `outline`, `search` and `context`, the
+/// `disabled` semantic status under `capabilities.languages.csharp`, and that
+/// an edited file reads as stale until the next `index`.
 #[test]
 fn lookup_outline_search_context_and_staleness_are_json() {
     let root = tempdir().unwrap();
@@ -27,7 +31,10 @@ fn lookup_outline_search_context_and_staleness_are_json() {
     .unwrap();
     let index = run(root.path(), &["index"]);
     assert_eq!(index["data"]["parsed"], 2);
-    assert_eq!(index["capabilities"]["semantic_status"], "disabled");
+    assert_eq!(
+        index["capabilities"]["languages"]["csharp"]["semantic_status"],
+        "disabled"
+    );
     let find = run(root.path(), &["find-method", "N.C.M", "--limit", "1"]);
     assert_eq!(find["data"]["total"], 2);
     assert_eq!(find["data"]["next_offset"], 1);
@@ -75,6 +82,9 @@ fn lookup_outline_search_context_and_staleness_are_json() {
     run(root.path(), &["index"]);
     assert_eq!(run(root.path(), &["find-method", "M"])["data"]["total"], 0);
 }
+/// Checks that a missing index and an unknown command each print a JSON error
+/// object, and that `callees` on a syntax-only index returns an unresolved
+/// call with the C# `call_graph` capability false.
 #[test]
 fn errors_are_structured_and_lookup_needs_no_provider() {
     let root = tempdir().unwrap();
@@ -97,7 +107,10 @@ fn errors_are_structured_and_lookup_needs_no_provider() {
     run(root.path(), &["index"]);
     let calls = run(root.path(), &["callees", "M"]);
     assert_eq!(calls["data"]["items"][0]["resolved"], false);
-    assert_eq!(calls["capabilities"]["call_graph"], false);
+    assert_eq!(
+        calls["capabilities"]["languages"]["csharp"]["call_graph"],
+        false
+    );
     assert_eq!(run(root.path(), &["find-method", "M"])["data"]["total"], 1);
 }
 #[test]
@@ -207,4 +220,335 @@ fn metadata_selection_happens_before_the_repository_sample_limit() {
         response["unresolved_relationships"][0]["target_name"],
         "Wanted"
     );
+}
+
+/// Checks that `index` given both `--helper` and `--csharp-helper` exits with
+/// code 2, prints an `INVALID_ARGUMENT` error and creates no index.
+#[test]
+fn helper_and_csharp_helper_together_is_an_argument_error() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class C {}").unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_ingest-code"))
+        .arg("--root")
+        .arg(root.path())
+        .args(["index", "--helper", "a.dll", "--csharp-helper", "b.dll"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(value["error"]["code"], "INVALID_ARGUMENT");
+    assert!(!root.path().join(".ingest-code").exists());
+}
+
+/// Checks that `--helper` and `--csharp-helper` store the same settings, with
+/// the path under `helpers.csharp`.
+#[test]
+fn helper_flag_is_an_alias_for_csharp_helper() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class C {}").unwrap();
+    let helper = root.path().join("missing").join("IngestCode.Roslyn.dll");
+    let helper = helper.to_str().unwrap();
+    run(root.path(), &["index", "--helper", helper]);
+    let alias = run(root.path(), &["status"])["data"]["settings"].clone();
+    run(root.path(), &["index", "--csharp-helper", helper]);
+    let named = run(root.path(), &["status"])["data"]["settings"].clone();
+    assert_eq!(alias, named);
+    assert_eq!(named["helpers"]["csharp"], helper);
+}
+
+/// Checks that `--ts-helper` and `--ts-project` are stored under
+/// `helpers.typescript` and `projects.typescript` in the settings that
+/// `status` prints.
+#[test]
+fn ts_helper_and_ts_project_flags_are_stored() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("a.ts"), "export const a = 1;\n").unwrap();
+    fs::write(root.path().join("tsconfig.json"), "{}").unwrap();
+    let tools = tempdir().unwrap();
+    let helper = tools.path().canonicalize().unwrap().join("helper.mjs");
+    fs::write(&helper, "").unwrap();
+    let helper = helper.to_str().unwrap();
+    run(
+        root.path(),
+        &[
+            "index",
+            "--ts-helper",
+            helper,
+            "--ts-project",
+            "tsconfig.json",
+        ],
+    );
+    let settings = &run(root.path(), &["status"])["data"]["settings"];
+    assert_eq!(settings["helpers"]["typescript"], helper);
+    assert_eq!(settings["projects"]["typescript"], "tsconfig.json");
+}
+
+/// Writes a repository with one C# and one TypeScript Source File, each with
+/// an unresolved call, plus a file of each Language with a syntax error.
+fn mixed_repository(root: &Path) {
+    fs::write(
+        root.join("A.cs"),
+        "class C { void Shared() { CsMissing(); } }",
+    )
+    .unwrap();
+    fs::write(root.join("Broken.cs"), "class Broken {").unwrap();
+    fs::write(
+        root.join("a.ts"),
+        "export function Shared() { tsMissing(); }\n",
+    )
+    .unwrap();
+    fs::write(root.join("broken.ts"), "export function broken( {\n").unwrap();
+}
+
+/// Runs `ingest-code` and parses stdout whatever the exit code.
+fn run_any(root: &Path, args: &[&str]) -> Value {
+    let out = Command::new(env!("CARGO_BIN_EXE_ingest-code"))
+        .arg("--root")
+        .arg(root)
+        .args(args)
+        .output()
+        .unwrap();
+    serde_json::from_slice(&out.stdout).unwrap()
+}
+
+/// The Language a path belongs to, as printed in the envelope.
+fn language_of(path: &str) -> &'static str {
+    if path.ends_with(".cs") {
+        "csharp"
+    } else {
+        "typescript"
+    }
+}
+
+/// Checks that `protocol_version` is 2 in both error responses and in the
+/// response of each command run on a mixed repository.
+#[test]
+fn every_response_carries_envelope_version_2() {
+    let empty = tempdir().unwrap();
+    assert_eq!(run_any(empty.path(), &["status"])["protocol_version"], 2);
+    assert_eq!(
+        run_any(empty.path(), &["unknown-command"])["protocol_version"],
+        2
+    );
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    for args in [
+        vec!["index"],
+        vec!["status"],
+        vec!["outline"],
+        vec!["search", "Shared"],
+        vec!["context", "Shared", "--budget", "1000"],
+        vec!["find-symbol", "Shared"],
+    ] {
+        assert_eq!(run(root.path(), &args)["protocol_version"], 2, "{args:?}");
+    }
+}
+
+/// Checks that `capabilities.languages` has one entry per Language with Source
+/// Files, each `disabled` with no helper version and every edge flag false,
+/// that a C#-only repository has no `typescript` entry, and that the version 1
+/// top-level semantic fields are gone.
+#[test]
+fn capabilities_report_each_language_present() {
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    let csharp_only = tempdir().unwrap();
+    fs::write(csharp_only.path().join("A.cs"), "class C {}").unwrap();
+    let mixed = run(root.path(), &["index"]);
+    let single = run(csharp_only.path(), &["index"]);
+    for language in ["csharp", "typescript"] {
+        let entry = &mixed["capabilities"]["languages"][language];
+        assert_eq!(entry["semantic_status"], "disabled", "{language}");
+        assert!(entry["helper_version"].is_null());
+        for flag in ["resolved_references", "call_graph", "implementations"] {
+            assert_eq!(entry[flag], false, "{language} {flag}");
+        }
+    }
+    let languages = single["capabilities"]["languages"].as_object().unwrap();
+    assert!(languages.contains_key("csharp"));
+    assert!(!languages.contains_key("typescript"));
+    for response in [mixed, single, run(root.path(), &["find-symbol", "Shared"])] {
+        let capabilities = response["capabilities"].as_object().unwrap();
+        for removed in [
+            "semantic_status",
+            "resolved_references",
+            "call_graph",
+            "implementations",
+        ] {
+            assert!(!capabilities.contains_key(removed), "{removed}");
+        }
+    }
+}
+
+/// Checks that every entry of `diagnostics` and `unresolved_relationships`
+/// carries the `language` of its path, and that both lists hold entries of
+/// both Languages.
+#[test]
+fn shared_lists_carry_language_on_every_entry() {
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    let status = run(root.path(), &["index"]);
+    let diagnostics = status["diagnostics"].as_array().unwrap();
+    let unresolved = status["unresolved_relationships"].as_array().unwrap();
+    for list in [diagnostics, unresolved] {
+        let languages: std::collections::BTreeSet<_> = list
+            .iter()
+            .map(|entry| {
+                let path = entry["path"].as_str().unwrap();
+                assert_eq!(entry["language"], language_of(path), "{entry}");
+                language_of(path)
+            })
+            .collect();
+        assert_eq!(languages.len(), 2, "{list:?}");
+    }
+}
+
+/// Checks that `status` prints `data.analysis` keyed by Language, with a
+/// `disabled` block and its totals for `csharp` and `typescript`.
+#[test]
+fn status_reports_one_analysis_block_per_language() {
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    run(root.path(), &["index"]);
+    let status = run(root.path(), &["status"]);
+    let analysis = &status["data"]["analysis"];
+    assert_eq!(analysis["csharp"]["status"], "disabled");
+    assert_eq!(analysis["typescript"]["status"], "disabled");
+    assert!(analysis["csharp"]["declarations_total"].is_u64());
+}
+
+/// Checks that `search`, `outline` and `find-symbol` on a mixed repository
+/// each return items from both Languages.
+#[test]
+fn lookup_commands_return_both_languages() {
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    run(root.path(), &["index"]);
+    for args in [
+        vec!["search", "Shared"],
+        vec!["outline"],
+        vec!["find-symbol", "Shared"],
+    ] {
+        let response = run(root.path(), &args);
+        let paths: std::collections::BTreeSet<_> = response["data"]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| language_of(item["path"].as_str().unwrap()))
+            .collect();
+        assert_eq!(paths.len(), 2, "{args:?}");
+    }
+}
+
+/// Runs `ingest-code` with every provider key and endpoint variable removed,
+/// asserts success and parses stdout.
+fn run_offline(root: &Path, args: &[&str]) -> Value {
+    let out = Command::new(env!("CARGO_BIN_EXE_ingest-code"))
+        .arg("--root")
+        .arg(root)
+        .args(args)
+        .env_remove("ANTHROPIC_API_KEY")
+        .env_remove("OPENAI_API_KEY")
+        .env_remove("GITHUB_TOKEN")
+        .env_remove("OLLAMA_HOST")
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{args:?}: {}",
+        String::from_utf8_lossy(&out.stdout)
+    );
+    serde_json::from_slice(&out.stdout).unwrap()
+}
+
+/// The set of Languages among the paths in `items`, read from `field`.
+fn languages_in(
+    items: &Value,
+    field: impl Fn(&Value) -> &Value,
+) -> std::collections::BTreeSet<&'static str> {
+    items
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| language_of(field(item).as_str().unwrap()))
+        .collect()
+}
+
+/// Runs `index`, `status`, `outline`, `search`, `find-symbol` and `context` on
+/// a mixed repository with the provider variables removed, and checks that
+/// each succeeds and covers both Languages.
+#[test]
+fn mixed_syntax_navigation_needs_no_provider_or_key() {
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    let both = std::collections::BTreeSet::from(["csharp", "typescript"]);
+    let index = run_offline(root.path(), &["index"]);
+    let indexed: std::collections::BTreeSet<_> = index["capabilities"]["languages"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(indexed, both);
+    let status = run_offline(root.path(), &["status"]);
+    let analysed: std::collections::BTreeSet<_> = status["data"]["analysis"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .inspect(|(_, block)| assert!(block["status"].is_string()))
+        .map(|(language, _)| language.as_str())
+        .collect();
+    assert_eq!(analysed, both);
+    assert_eq!(status["data"]["files"], 4);
+    for args in [
+        vec!["outline"],
+        vec!["search", "Shared"],
+        vec!["find-symbol", "Shared"],
+    ] {
+        let response = run_offline(root.path(), &args);
+        assert_eq!(
+            languages_in(&response["data"]["items"], |item| &item["path"]),
+            both,
+            "{args:?}"
+        );
+    }
+    let context = run_offline(root.path(), &["context", "Shared", "--budget", "1000"]);
+    assert_eq!(
+        languages_in(&context["data"]["items"], |item| &item["chunk"]["path"]),
+        both
+    );
+}
+/// Two modules that each declare a top-level `helper` share one TypeScript
+/// logical identity, because that identity has no path. A relationship query
+/// by one module's exact Symbol id must still return that module's calls
+/// only. Serves FR-4 and FR-9.
+#[test]
+fn ts_callees_by_symbol_id_stay_in_their_own_module() {
+    let root = tempdir().unwrap();
+    fs::write(
+        root.path().join("a.ts"),
+        "export function helper(): void { fromA(); }\n",
+    )
+    .unwrap();
+    fs::write(
+        root.path().join("b.ts"),
+        "export function helper(): void { fromB(); }\n",
+    )
+    .unwrap();
+    run(root.path(), &["index"]);
+    let found = run(root.path(), &["find-symbol", "helper"]);
+    let symbols = found["data"]["items"].as_array().unwrap();
+    assert_eq!(symbols.len(), 2);
+    assert_eq!(symbols[0]["logical_id"], symbols[1]["logical_id"]);
+    for symbol in symbols {
+        let path = symbol["path"].as_str().unwrap();
+        let calls = run(root.path(), &["callees", symbol["id"].as_str().unwrap()]);
+        let paths: Vec<_> = calls["data"]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c["path"].as_str().unwrap())
+            .collect();
+        assert_eq!(paths, [path], "callees of helper in {path}");
+    }
 }

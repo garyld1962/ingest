@@ -1,0 +1,964 @@
+{
+  "files": [
+    {
+      "chunks": [
+        {
+          "id": "c99bdf7040b69e61c21191541361a886e373e45362b4cafd1221860ef8f096b6",
+          "strategy": "type_header"
+        },
+        {
+          "id": "df8d14bff5a855ba96f7a035b4286e65159888e55aaae870d5a2fa6202808b55",
+          "strategy": "type_context"
+        },
+        {
+          "id": "cf1b94c36c6fb9a6fa9667a46a85f9bd1d161fb172d52b4556fedd4446337d9b",
+          "strategy": "type_context"
+        },
+        {
+          "id": "34abfd02809f3c8e841a5ee930d5f0859503eee8bc70d9ea2b499cad6896adce",
+          "strategy": "symbol"
+        },
+        {
+          "id": "ed89c2207cd92c0977467b6a7a50506cead0851de6e5d369ac7422517dd7b8c5",
+          "strategy": "type_header"
+        },
+        {
+          "id": "01e75bce7db1593a6737fce4e319ce408c6b47342a3b78b61e7b8126d147b65e",
+          "strategy": "type_context"
+        },
+        {
+          "id": "2c9a75c804f8b92a46d47cedfee8f97864ef1588386f92c7589afb9c2ab2be5d",
+          "strategy": "type_context"
+        },
+        {
+          "id": "53ceb71d18e889a63a788fec08cdfe447f3bbedff0b1ed3ad22b2d6b7423e1ed",
+          "strategy": "type_context"
+        },
+        {
+          "id": "f88d611c894c26343e2bf5b549db8d72553baf7fc081e4b767abac4adc483029",
+          "strategy": "type_context"
+        },
+        {
+          "id": "ffb58f6149b59e7a9a92c67f78589c6e29b4ff3ef5f0952581f6a9243589af46",
+          "strategy": "symbol"
+        },
+        {
+          "id": "3fe0fef996cb767e655f5c0e8657185c9aba854aec1afc0360ce6984c0bd9090",
+          "strategy": "symbol"
+        },
+        {
+          "id": "d93fcfe18d0e77a413e68b1405510b64e3f2068904bc55bcc6d53cedac9b72b2",
+          "strategy": "symbol"
+        },
+        {
+          "id": "4cf91050e4b2536ac6d85a9b66ccb09ab75b72f5e533fe76ca2a366b5ed47325",
+          "strategy": "type_header"
+        },
+        {
+          "id": "e243207b694748ba53d5438efbda9bfe163c682503f6125598c74452e2b316b3",
+          "strategy": "type_context"
+        },
+        {
+          "id": "cbb688bfb522f6dfddfc07f423e6e24fff2a64a5bcc30b1b549b4bad88c86bed",
+          "strategy": "type_context"
+        },
+        {
+          "id": "4f93aae3fffed5f9e101b7ea59fa4279b2be7a382980df25e8cd5010dcbe7442",
+          "strategy": "type_context"
+        },
+        {
+          "id": "f0adcb75646b10bd940b7bc121ae54c9f9e0f506766f463dc5818a6e8a04049c",
+          "strategy": "symbol"
+        },
+        {
+          "id": "8c24ee8407bbad34403df79b2dfbe7f783f0ec02140ebaeb7c71a2096d0c125a",
+          "strategy": "symbol"
+        },
+        {
+          "id": "d7b1ebe1d860ba373ec727b8cfe9a94f9edd7f52d92c29ccbbf84b30862e12e8",
+          "strategy": "type_header"
+        },
+        {
+          "id": "5b416a722b398a4075cff27a2c3f2b839f6eebeacf7798977a51fad212ea7568",
+          "strategy": "type_context"
+        },
+        {
+          "id": "537f1088c040e236e573a1a975344383580eeac869ce7caf65a520eaf9972144",
+          "strategy": "type_context"
+        },
+        {
+          "id": "3d63bfe620a0604691b83abcb7e884dffb09612f6d39a17628f0c8040da52158",
+          "strategy": "symbol"
+        }
+      ],
+      "max_chunk_bytes": 8192,
+      "path": "tests/fixtures/code/csharp/BlockNamespaces.cs",
+      "symbols": [
+        {
+          "id": "f70f75f0dda3a85520243b30e2510f668485a9d2aab5d563c776b49e9a46ad48",
+          "kind": "interface",
+          "logical_id": "19d17fcd43aaed71f885d23e07a4c76445962bc8aaeebca9a164df29fd74f2d5",
+          "qualified_name": "A.B.I"
+        },
+        {
+          "id": "a34a6aafac21137e5d6d728750e5f42355ee2d1af8e3725fe9e8f12aed2b19ac",
+          "kind": "method",
+          "logical_id": "be4941ea3bd6163dc50991286334a62185f88becc3d426c7023e7c629ed05468",
+          "qualified_name": "A.B.I.M"
+        },
+        {
+          "id": "3e86ed94be8c7153d204c884233f5bd891c29df55662eb9e900a926905f3f8c9",
+          "kind": "class",
+          "logical_id": "074543347aa6bbce6b054d42e565ec1bc2afcc0bb7e421cab82731f9544a2848",
+          "qualified_name": "A.B.C"
+        },
+        {
+          "id": "dc62f74ae9c08460779945e9fec173581f6afae4a6b13e36be9ef2c1f2430782",
+          "kind": "method",
+          "logical_id": "0e8f41b52127d2278d06d3d3d33908866825d5d92b626580ed689bca648d2bb1",
+          "qualified_name": "A.B.C.I.M"
+        },
+        {
+          "id": "f346255a08fe54428613a6f185a05e78cc8a887175e88cad682a0608d18e2d52",
+          "kind": "method",
+          "logical_id": "bc26675547b213f2a1f9d66786e8447fa19db11670fb48352f379e756a9223ac",
+          "qualified_name": "A.B.C.M"
+        },
+        {
+          "id": "59dff51700b80dc97b44d4324c86f718afb0cefd04f7c9d29f3fef2c2d69f8d7",
+          "kind": "method",
+          "logical_id": "4e294ce9e8a9a4c0f8b40b6ad0dc7ae66a92bfe228d9b634ff7e790f431c61ac",
+          "qualified_name": "A.B.C.M"
+        },
+        {
+          "id": "a2873c5b07b1cad1151e5ac215ea3c5370c8681cc57ef2146b676edb5c48e040",
+          "kind": "class",
+          "logical_id": "3495c0a806d0f9ca5c1043461719ffe8e50e2892b71678e0c5c4e9efacaf7d9d",
+          "qualified_name": "N.C"
+        },
+        {
+          "id": "491b371f36626a2d9233c5b95771464b141b8a811a83bc160d0b0547784d0e47",
+          "kind": "method",
+          "logical_id": "b88bce63ccc5c4375c6b887bf30aece0513068e3a9a0db8880f84e5afff8400f",
+          "qualified_name": "N.C.M"
+        },
+        {
+          "id": "225b89af68e3894e7f0afeba6c4a6de5b2b3521d34ee414b75209452093af8ff",
+          "kind": "method",
+          "logical_id": "6111fb10a48e2ae723a9a16db45a7c47ffcdf69bd773df19f3f43d25051b45d2",
+          "qualified_name": "N.C.M"
+        },
+        {
+          "id": "e5916f90cbca40d695b7d399d2d084e76de2a51e77d13704c906d64af94f30f9",
+          "kind": "class",
+          "logical_id": "3495c0a806d0f9ca5c1043461719ffe8e50e2892b71678e0c5c4e9efacaf7d9d",
+          "qualified_name": "N.C"
+        },
+        {
+          "id": "0249a2b682f7241316a24c7b1bd908959ca8bbda621b6a5077f15dace6af3d93",
+          "kind": "method",
+          "logical_id": "b88bce63ccc5c4375c6b887bf30aece0513068e3a9a0db8880f84e5afff8400f",
+          "qualified_name": "N.C.M"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "id": "c99bdf7040b69e61c21191541361a886e373e45362b4cafd1221860ef8f096b6",
+          "strategy": "type_header"
+        },
+        {
+          "id": "df8d14bff5a855ba96f7a035b4286e65159888e55aaae870d5a2fa6202808b55",
+          "strategy": "type_context"
+        },
+        {
+          "id": "cf1b94c36c6fb9a6fa9667a46a85f9bd1d161fb172d52b4556fedd4446337d9b",
+          "strategy": "type_context"
+        },
+        {
+          "id": "34abfd02809f3c8e841a5ee930d5f0859503eee8bc70d9ea2b499cad6896adce",
+          "strategy": "symbol"
+        },
+        {
+          "id": "ed89c2207cd92c0977467b6a7a50506cead0851de6e5d369ac7422517dd7b8c5",
+          "strategy": "type_header"
+        },
+        {
+          "id": "01e75bce7db1593a6737fce4e319ce408c6b47342a3b78b61e7b8126d147b65e",
+          "strategy": "type_context"
+        },
+        {
+          "id": "2c9a75c804f8b92a46d47cedfee8f97864ef1588386f92c7589afb9c2ab2be5d",
+          "strategy": "type_context"
+        },
+        {
+          "id": "53ceb71d18e889a63a788fec08cdfe447f3bbedff0b1ed3ad22b2d6b7423e1ed",
+          "strategy": "type_context"
+        },
+        {
+          "id": "f88d611c894c26343e2bf5b549db8d72553baf7fc081e4b767abac4adc483029",
+          "strategy": "type_context"
+        },
+        {
+          "id": "ffb58f6149b59e7a9a92c67f78589c6e29b4ff3ef5f0952581f6a9243589af46",
+          "strategy": "symbol"
+        },
+        {
+          "id": "3fe0fef996cb767e655f5c0e8657185c9aba854aec1afc0360ce6984c0bd9090",
+          "strategy": "symbol"
+        },
+        {
+          "id": "d93fcfe18d0e77a413e68b1405510b64e3f2068904bc55bcc6d53cedac9b72b2",
+          "strategy": "symbol"
+        },
+        {
+          "id": "4cf91050e4b2536ac6d85a9b66ccb09ab75b72f5e533fe76ca2a366b5ed47325",
+          "strategy": "type_header"
+        },
+        {
+          "id": "e243207b694748ba53d5438efbda9bfe163c682503f6125598c74452e2b316b3",
+          "strategy": "type_context"
+        },
+        {
+          "id": "cbb688bfb522f6dfddfc07f423e6e24fff2a64a5bcc30b1b549b4bad88c86bed",
+          "strategy": "type_context"
+        },
+        {
+          "id": "4f93aae3fffed5f9e101b7ea59fa4279b2be7a382980df25e8cd5010dcbe7442",
+          "strategy": "type_context"
+        },
+        {
+          "id": "f0adcb75646b10bd940b7bc121ae54c9f9e0f506766f463dc5818a6e8a04049c",
+          "strategy": "symbol"
+        },
+        {
+          "id": "8c24ee8407bbad34403df79b2dfbe7f783f0ec02140ebaeb7c71a2096d0c125a",
+          "strategy": "symbol"
+        },
+        {
+          "id": "d7b1ebe1d860ba373ec727b8cfe9a94f9edd7f52d92c29ccbbf84b30862e12e8",
+          "strategy": "type_header"
+        },
+        {
+          "id": "5b416a722b398a4075cff27a2c3f2b839f6eebeacf7798977a51fad212ea7568",
+          "strategy": "type_context"
+        },
+        {
+          "id": "537f1088c040e236e573a1a975344383580eeac869ce7caf65a520eaf9972144",
+          "strategy": "type_context"
+        },
+        {
+          "id": "3d63bfe620a0604691b83abcb7e884dffb09612f6d39a17628f0c8040da52158",
+          "strategy": "symbol"
+        }
+      ],
+      "max_chunk_bytes": 256,
+      "path": "tests/fixtures/code/csharp/BlockNamespaces.cs",
+      "symbols": [
+        {
+          "id": "f70f75f0dda3a85520243b30e2510f668485a9d2aab5d563c776b49e9a46ad48",
+          "kind": "interface",
+          "logical_id": "19d17fcd43aaed71f885d23e07a4c76445962bc8aaeebca9a164df29fd74f2d5",
+          "qualified_name": "A.B.I"
+        },
+        {
+          "id": "a34a6aafac21137e5d6d728750e5f42355ee2d1af8e3725fe9e8f12aed2b19ac",
+          "kind": "method",
+          "logical_id": "be4941ea3bd6163dc50991286334a62185f88becc3d426c7023e7c629ed05468",
+          "qualified_name": "A.B.I.M"
+        },
+        {
+          "id": "3e86ed94be8c7153d204c884233f5bd891c29df55662eb9e900a926905f3f8c9",
+          "kind": "class",
+          "logical_id": "074543347aa6bbce6b054d42e565ec1bc2afcc0bb7e421cab82731f9544a2848",
+          "qualified_name": "A.B.C"
+        },
+        {
+          "id": "dc62f74ae9c08460779945e9fec173581f6afae4a6b13e36be9ef2c1f2430782",
+          "kind": "method",
+          "logical_id": "0e8f41b52127d2278d06d3d3d33908866825d5d92b626580ed689bca648d2bb1",
+          "qualified_name": "A.B.C.I.M"
+        },
+        {
+          "id": "f346255a08fe54428613a6f185a05e78cc8a887175e88cad682a0608d18e2d52",
+          "kind": "method",
+          "logical_id": "bc26675547b213f2a1f9d66786e8447fa19db11670fb48352f379e756a9223ac",
+          "qualified_name": "A.B.C.M"
+        },
+        {
+          "id": "59dff51700b80dc97b44d4324c86f718afb0cefd04f7c9d29f3fef2c2d69f8d7",
+          "kind": "method",
+          "logical_id": "4e294ce9e8a9a4c0f8b40b6ad0dc7ae66a92bfe228d9b634ff7e790f431c61ac",
+          "qualified_name": "A.B.C.M"
+        },
+        {
+          "id": "a2873c5b07b1cad1151e5ac215ea3c5370c8681cc57ef2146b676edb5c48e040",
+          "kind": "class",
+          "logical_id": "3495c0a806d0f9ca5c1043461719ffe8e50e2892b71678e0c5c4e9efacaf7d9d",
+          "qualified_name": "N.C"
+        },
+        {
+          "id": "491b371f36626a2d9233c5b95771464b141b8a811a83bc160d0b0547784d0e47",
+          "kind": "method",
+          "logical_id": "b88bce63ccc5c4375c6b887bf30aece0513068e3a9a0db8880f84e5afff8400f",
+          "qualified_name": "N.C.M"
+        },
+        {
+          "id": "225b89af68e3894e7f0afeba6c4a6de5b2b3521d34ee414b75209452093af8ff",
+          "kind": "method",
+          "logical_id": "6111fb10a48e2ae723a9a16db45a7c47ffcdf69bd773df19f3f43d25051b45d2",
+          "qualified_name": "N.C.M"
+        },
+        {
+          "id": "e5916f90cbca40d695b7d399d2d084e76de2a51e77d13704c906d64af94f30f9",
+          "kind": "class",
+          "logical_id": "3495c0a806d0f9ca5c1043461719ffe8e50e2892b71678e0c5c4e9efacaf7d9d",
+          "qualified_name": "N.C"
+        },
+        {
+          "id": "0249a2b682f7241316a24c7b1bd908959ca8bbda621b6a5077f15dace6af3d93",
+          "kind": "method",
+          "logical_id": "b88bce63ccc5c4375c6b887bf30aece0513068e3a9a0db8880f84e5afff8400f",
+          "qualified_name": "N.C.M"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "id": "187a0ad1a67b83e2ca5dcc75bb0815404238a057982e2bc57e9b733f339a403a",
+          "strategy": "symbol"
+        },
+        {
+          "id": "80b22d2d6146462fdb9405cdac2f0f70b9447b32e41a30fbb1b40a2367ef2d57",
+          "strategy": "syntax_error_fallback"
+        }
+      ],
+      "max_chunk_bytes": 8192,
+      "path": "tests/fixtures/code/csharp/Broken.cs",
+      "symbols": [
+        {
+          "id": "83b1999764aced4115306e902e135d6505fd47f9166b889e0104937068021cec",
+          "kind": "method",
+          "logical_id": "f3807c5541cc5279ce63a7d78fd1d19c93a96acbaec871e6518647b5380562ec",
+          "qualified_name": "Valid"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "id": "187a0ad1a67b83e2ca5dcc75bb0815404238a057982e2bc57e9b733f339a403a",
+          "strategy": "symbol"
+        },
+        {
+          "id": "80b22d2d6146462fdb9405cdac2f0f70b9447b32e41a30fbb1b40a2367ef2d57",
+          "strategy": "syntax_error_fallback"
+        }
+      ],
+      "max_chunk_bytes": 256,
+      "path": "tests/fixtures/code/csharp/Broken.cs",
+      "symbols": [
+        {
+          "id": "83b1999764aced4115306e902e135d6505fd47f9166b889e0104937068021cec",
+          "kind": "method",
+          "logical_id": "f3807c5541cc5279ce63a7d78fd1d19c93a96acbaec871e6518647b5380562ec",
+          "qualified_name": "Valid"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "id": "867d6f8a50c18271e648d6954e553b40a1178b9ad9f92de8c546a8bd37634644",
+          "strategy": "type_header"
+        },
+        {
+          "id": "422b8c920743648f6d22201edd0dd6ba11aeda39fe7598b3f33ac1de3a3e78ef",
+          "strategy": "type_context"
+        },
+        {
+          "id": "07200f30d8b264170de227214f3827a0a90678e19e31a500ffceedf6941a9ab1",
+          "strategy": "type_context"
+        },
+        {
+          "id": "2641a7a8a4ae88e42263930f1bdb5c23ee79c3e1448884fc8a75a3a6e3348610",
+          "strategy": "type_context"
+        },
+        {
+          "id": "801f3056a693fbf51cd3433789ccdadce541d4c495218cf5d7087a674bfcebc7",
+          "strategy": "type_context"
+        },
+        {
+          "id": "24df81891c35f1030b35f5de118a48507641a17e44cefdc7901202885dba9ba1",
+          "strategy": "type_context"
+        },
+        {
+          "id": "1937a53ee98babd34a737e433ec19586cd0a5a9e25b428f581d184bfc4b25f8b",
+          "strategy": "type_context"
+        },
+        {
+          "id": "1f0016bb27086a166ac1365bb2b7ec467e82822e9d4ac28d59b335e8b7e30226",
+          "strategy": "type_context"
+        },
+        {
+          "id": "778e47e0c3422580451199d38fb352797cb0fa2e9dbcd6707c02bcdf9d547281",
+          "strategy": "type_context"
+        },
+        {
+          "id": "4e6cbf049b5d8a45f95eefbc54e5bc84d120799cc19c22821bf36792eee84493",
+          "strategy": "symbol"
+        },
+        {
+          "id": "6fa283d074346b7c2a8084b3bc16548fbb7d734ab9d1a0b36bb7933d2c5e1d18",
+          "strategy": "symbol"
+        },
+        {
+          "id": "ff0a4c03fc46df4f9b12c345cf8e46aafeafc2786b7c9dc589a3c466e1199447",
+          "strategy": "symbol"
+        },
+        {
+          "id": "182a250789fbfb3a681b1cafdf356418dcce2c7e4136b2dde9ccad80f40942e7",
+          "strategy": "symbol"
+        },
+        {
+          "id": "104879e533ece5e12a4dc96015ffa1ae99764524739a94479e0a5781c818e6c3",
+          "strategy": "symbol"
+        },
+        {
+          "id": "69fa88f6865ef862356a9c70365ebea383c54e2d9a628a3140daff08a70037ea",
+          "strategy": "symbol"
+        },
+        {
+          "id": "53253b781b6dcc5cb5f151241efc2fa07a4a5e7f121b832c6da66782b638f91e",
+          "strategy": "type_header"
+        },
+        {
+          "id": "9b95081a24c4703df8c3faeebba1a652f610f3991ce10b01739a4b564d460542",
+          "strategy": "type_context"
+        },
+        {
+          "id": "c5fe9a1227acef6f2815fb50fd6345f87d1370c6865bd23745b12a912a0d2069",
+          "strategy": "type_context"
+        },
+        {
+          "id": "355ef246a2671cbd900e5d194834ada1d80774b5cf69e53aa11184faed3fcfb4",
+          "strategy": "symbol"
+        }
+      ],
+      "max_chunk_bytes": 8192,
+      "path": "tests/fixtures/code/csharp/FileScoped.cs",
+      "symbols": [
+        {
+          "id": "f92f8b79464ba4a15519ee7b67571922d40c7b8be6aeb6079f90ab0bab91ffc6",
+          "kind": "class",
+          "logical_id": "b7a852844489c689265736fc964536bbebece184e62000d7866f44dd7ed46cca",
+          "qualified_name": "Acme.Box<T>"
+        },
+        {
+          "id": "20c5cc763bacb603f7a5667f64b005d659e8810fbf547bca73cef0e58075018e",
+          "kind": "constructor",
+          "logical_id": "9432bc5e0beca91395fd7ca332393b46d2f3408030d1776f92fd8db2478f0996",
+          "qualified_name": "Acme.Box<T>.Box"
+        },
+        {
+          "id": "28e189468e541720f8f3bc365183e6e82f6732a5ed568da5ad75a2ebf3038bd5",
+          "kind": "constructor",
+          "logical_id": "a5a0e953f5e6602770417ab8e3007b6b26c978abd3955942e671b03121878356",
+          "qualified_name": "Acme.Box<T>.Box"
+        },
+        {
+          "id": "9505109df0e5d1939d02d74dfd081bdcc5dae12dbad6e56999e35a892d643367",
+          "kind": "property",
+          "logical_id": "f8abf12018ea505f8af9b08690fffcf2377fcdb20f9a686fedd9fc242192b129",
+          "qualified_name": "Acme.Box<T>.Name"
+        },
+        {
+          "id": "b3a25d6bec0269f5b93117e2f298a9ffcbbed81657c071841f4fde29426473bb",
+          "kind": "method",
+          "logical_id": "633b506e435dbbab8ad482f944d04129359917ce3c2e4a99a613f6d75a08bde5",
+          "qualified_name": "Acme.Box<T>.Echo"
+        },
+        {
+          "id": "32d7397701f6c41b962496f91a058658e89081416fd4ca7bf9e44e6ba2c78989",
+          "kind": "operator",
+          "logical_id": "e210bbca7565a4feb6ceac9533db3410350e75bfc6bca9cf71e94f6ea2dc7841",
+          "qualified_name": "Acme.Box<T>.operator"
+        },
+        {
+          "id": "09fe1767fab67470b4a2e6151d803253dab5f19f18da0d687623f59245d29956",
+          "kind": "operator",
+          "logical_id": "d1d918c600eb322125425ccaf8a681717809821f46b84dff358f2ed79c2a827d",
+          "qualified_name": "Acme.Box<T>.operator"
+        },
+        {
+          "id": "4ba6217f080e0f3dfaed9d4b2f971e27b978c17af71f96a702695ef276dbd0f2",
+          "kind": "class",
+          "logical_id": "798efac47ab338665da81c171c83964162e3f1f8ba48b5d7ae14bf7af0ba1044",
+          "qualified_name": "Acme.Box<T>.Nested"
+        },
+        {
+          "id": "218e2424e9a34a0dffc5c13959756f9591d830547a9d25386d41e80ab3a1933f",
+          "kind": "method",
+          "logical_id": "2a78f083bde4d7f211fe58b7bfa7337b59f04ba5806ee893fe9504d6ca5ac6b8",
+          "qualified_name": "Acme.Box<T>.Nested.Run"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "id": "867d6f8a50c18271e648d6954e553b40a1178b9ad9f92de8c546a8bd37634644",
+          "strategy": "type_header"
+        },
+        {
+          "id": "422b8c920743648f6d22201edd0dd6ba11aeda39fe7598b3f33ac1de3a3e78ef",
+          "strategy": "type_context"
+        },
+        {
+          "id": "07200f30d8b264170de227214f3827a0a90678e19e31a500ffceedf6941a9ab1",
+          "strategy": "type_context"
+        },
+        {
+          "id": "2641a7a8a4ae88e42263930f1bdb5c23ee79c3e1448884fc8a75a3a6e3348610",
+          "strategy": "type_context"
+        },
+        {
+          "id": "801f3056a693fbf51cd3433789ccdadce541d4c495218cf5d7087a674bfcebc7",
+          "strategy": "type_context"
+        },
+        {
+          "id": "24df81891c35f1030b35f5de118a48507641a17e44cefdc7901202885dba9ba1",
+          "strategy": "type_context"
+        },
+        {
+          "id": "1937a53ee98babd34a737e433ec19586cd0a5a9e25b428f581d184bfc4b25f8b",
+          "strategy": "type_context"
+        },
+        {
+          "id": "1f0016bb27086a166ac1365bb2b7ec467e82822e9d4ac28d59b335e8b7e30226",
+          "strategy": "type_context"
+        },
+        {
+          "id": "778e47e0c3422580451199d38fb352797cb0fa2e9dbcd6707c02bcdf9d547281",
+          "strategy": "type_context"
+        },
+        {
+          "id": "4e6cbf049b5d8a45f95eefbc54e5bc84d120799cc19c22821bf36792eee84493",
+          "strategy": "symbol"
+        },
+        {
+          "id": "6fa283d074346b7c2a8084b3bc16548fbb7d734ab9d1a0b36bb7933d2c5e1d18",
+          "strategy": "symbol"
+        },
+        {
+          "id": "ff0a4c03fc46df4f9b12c345cf8e46aafeafc2786b7c9dc589a3c466e1199447",
+          "strategy": "symbol"
+        },
+        {
+          "id": "182a250789fbfb3a681b1cafdf356418dcce2c7e4136b2dde9ccad80f40942e7",
+          "strategy": "symbol"
+        },
+        {
+          "id": "104879e533ece5e12a4dc96015ffa1ae99764524739a94479e0a5781c818e6c3",
+          "strategy": "symbol"
+        },
+        {
+          "id": "69fa88f6865ef862356a9c70365ebea383c54e2d9a628a3140daff08a70037ea",
+          "strategy": "symbol"
+        },
+        {
+          "id": "53253b781b6dcc5cb5f151241efc2fa07a4a5e7f121b832c6da66782b638f91e",
+          "strategy": "type_header"
+        },
+        {
+          "id": "9b95081a24c4703df8c3faeebba1a652f610f3991ce10b01739a4b564d460542",
+          "strategy": "type_context"
+        },
+        {
+          "id": "c5fe9a1227acef6f2815fb50fd6345f87d1370c6865bd23745b12a912a0d2069",
+          "strategy": "type_context"
+        },
+        {
+          "id": "355ef246a2671cbd900e5d194834ada1d80774b5cf69e53aa11184faed3fcfb4",
+          "strategy": "symbol"
+        }
+      ],
+      "max_chunk_bytes": 256,
+      "path": "tests/fixtures/code/csharp/FileScoped.cs",
+      "symbols": [
+        {
+          "id": "f92f8b79464ba4a15519ee7b67571922d40c7b8be6aeb6079f90ab0bab91ffc6",
+          "kind": "class",
+          "logical_id": "b7a852844489c689265736fc964536bbebece184e62000d7866f44dd7ed46cca",
+          "qualified_name": "Acme.Box<T>"
+        },
+        {
+          "id": "20c5cc763bacb603f7a5667f64b005d659e8810fbf547bca73cef0e58075018e",
+          "kind": "constructor",
+          "logical_id": "9432bc5e0beca91395fd7ca332393b46d2f3408030d1776f92fd8db2478f0996",
+          "qualified_name": "Acme.Box<T>.Box"
+        },
+        {
+          "id": "28e189468e541720f8f3bc365183e6e82f6732a5ed568da5ad75a2ebf3038bd5",
+          "kind": "constructor",
+          "logical_id": "a5a0e953f5e6602770417ab8e3007b6b26c978abd3955942e671b03121878356",
+          "qualified_name": "Acme.Box<T>.Box"
+        },
+        {
+          "id": "9505109df0e5d1939d02d74dfd081bdcc5dae12dbad6e56999e35a892d643367",
+          "kind": "property",
+          "logical_id": "f8abf12018ea505f8af9b08690fffcf2377fcdb20f9a686fedd9fc242192b129",
+          "qualified_name": "Acme.Box<T>.Name"
+        },
+        {
+          "id": "b3a25d6bec0269f5b93117e2f298a9ffcbbed81657c071841f4fde29426473bb",
+          "kind": "method",
+          "logical_id": "633b506e435dbbab8ad482f944d04129359917ce3c2e4a99a613f6d75a08bde5",
+          "qualified_name": "Acme.Box<T>.Echo"
+        },
+        {
+          "id": "32d7397701f6c41b962496f91a058658e89081416fd4ca7bf9e44e6ba2c78989",
+          "kind": "operator",
+          "logical_id": "e210bbca7565a4feb6ceac9533db3410350e75bfc6bca9cf71e94f6ea2dc7841",
+          "qualified_name": "Acme.Box<T>.operator"
+        },
+        {
+          "id": "09fe1767fab67470b4a2e6151d803253dab5f19f18da0d687623f59245d29956",
+          "kind": "operator",
+          "logical_id": "d1d918c600eb322125425ccaf8a681717809821f46b84dff358f2ed79c2a827d",
+          "qualified_name": "Acme.Box<T>.operator"
+        },
+        {
+          "id": "4ba6217f080e0f3dfaed9d4b2f971e27b978c17af71f96a702695ef276dbd0f2",
+          "kind": "class",
+          "logical_id": "798efac47ab338665da81c171c83964162e3f1f8ba48b5d7ae14bf7af0ba1044",
+          "qualified_name": "Acme.Box<T>.Nested"
+        },
+        {
+          "id": "218e2424e9a34a0dffc5c13959756f9591d830547a9d25386d41e80ab3a1933f",
+          "kind": "method",
+          "logical_id": "2a78f083bde4d7f211fe58b7bfa7337b59f04ba5806ee893fe9504d6ca5ac6b8",
+          "qualified_name": "Acme.Box<T>.Nested.Run"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "id": "2db616971284ae9fe9f21eb91fbd2b82bc1fe9c5ffc6f3703d73296941c6b889",
+          "strategy": "type_header"
+        },
+        {
+          "id": "237b4f71a24defb9ae4591456b5150501ab632f364b95807796336fcb68e5e9e",
+          "strategy": "type_context"
+        },
+        {
+          "id": "f551a1fc770314097389625c215763c4684177236235e6af3a34516589c7029e",
+          "strategy": "type_context"
+        },
+        {
+          "id": "2edd5921f63d73ac50bcda3ecea8daccd35ffc52ba676059a1ea34d995d99aab",
+          "strategy": "symbol"
+        },
+        {
+          "id": "333ca818621333788d99c599697174d80e907a3739aadffeeec304f53a2afddc",
+          "strategy": "type_header"
+        },
+        {
+          "id": "a6974cd405abb484d9a0a35becf06917691a0002d41c5332e5e57fce45e75d8d",
+          "strategy": "type_context"
+        },
+        {
+          "id": "10a636d4e0df929b848748024d18dda18a7e90b12e5ef13ff7360a0cf5531ce6",
+          "strategy": "type_context"
+        },
+        {
+          "id": "ccc0a5aac2e1f2e8cd47db690d48cffee17f3a518f65059e013bcdbf428fce45",
+          "strategy": "symbol"
+        },
+        {
+          "id": "98bd26df84e3c28997331ee481ab845caad69b85c0c5d32243d61848f1b0cad6",
+          "strategy": "type_header"
+        },
+        {
+          "id": "4799c214f69d9abb6103ab989bdda5969b1da4c87c62731d2a6ed1e6866a7aa3",
+          "strategy": "type_context"
+        },
+        {
+          "id": "5cb5a322d5416e5d8af0db40962370c562d072521eb41c9c602c1df31c725d60",
+          "strategy": "type_context"
+        },
+        {
+          "id": "95c2c69ef7c246a8ea33c63ff3f482c28e4eec2fb207c63cd397e530b8bed0ca",
+          "strategy": "symbol"
+        },
+        {
+          "id": "8568ed57b82454e14df5ea669bc88118e78284bf45ad94da204275253a4f890c",
+          "strategy": "type_header"
+        },
+        {
+          "id": "b389eb60ee47eae7d138266a5f52b3aef6a242300f8140eabfc6d495c450ee26",
+          "strategy": "type_context"
+        }
+      ],
+      "max_chunk_bytes": 8192,
+      "path": "tests/fixtures/code/csharp/Generics.cs",
+      "symbols": [
+        {
+          "id": "1f4e5e37107ee05de18cb786e1dba0923ddbb3ff26ddeba54c4fa55b2071ec61",
+          "kind": "class",
+          "logical_id": "333e6c7bbe63c3800acfd8545e3b9fa74af5e1afbc04a08e69fbee7439bf05cd",
+          "qualified_name": "C<T>"
+        },
+        {
+          "id": "c345cd90dd881ba1937aca8409077663afd9347844fc63119ccc321e2d6aec00",
+          "kind": "method",
+          "logical_id": "e656938ec0a2e1ec73b03c43a76559cbec2a37202f867b1670c0e043a0265652",
+          "qualified_name": "C<T>.M<U>"
+        },
+        {
+          "id": "0e02f2ec996a5bb1eeed641218789f95dfd6bd865027f6c80668f88d2f3ba44d",
+          "kind": "class",
+          "logical_id": "333e6c7bbe63c3800acfd8545e3b9fa74af5e1afbc04a08e69fbee7439bf05cd",
+          "qualified_name": "C<V>"
+        },
+        {
+          "id": "b22788b6527c4e9cceea57c307afda59a48d28a443eeaa70f87d59bc2165438f",
+          "kind": "method",
+          "logical_id": "e656938ec0a2e1ec73b03c43a76559cbec2a37202f867b1670c0e043a0265652",
+          "qualified_name": "C<V>.M<W>"
+        },
+        {
+          "id": "6b89f62391731a78a661d22f263ec2c5926808a1e81a37ee49730dba1f34ac83",
+          "kind": "class",
+          "logical_id": "e17b9b95bdac7d2611d8032ebd2afd7beb261fdbded1cf0efbdecc61d2ed0cb3",
+          "qualified_name": "Holder"
+        },
+        {
+          "id": "8028bfaeddd45859e9690ce5b180c0f0fd1304cadc98191e8e610118c06be05b",
+          "kind": "method",
+          "logical_id": "adf483ec7b796ef6b7c557d3ad89a8dc673ef39f8de2645b7a496d89ac5dacf1",
+          "qualified_name": "Holder.M"
+        },
+        {
+          "id": "b7a9e29fd415f70f54b10c431e748e0e9a460fa0a6fb7a928b61587b1238aee0",
+          "kind": "enum",
+          "logical_id": "4f031d0e5f4411f01f21a83809eddc925c56330eb1705072a3fc7cd535e14269",
+          "qualified_name": "State"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "id": "2db616971284ae9fe9f21eb91fbd2b82bc1fe9c5ffc6f3703d73296941c6b889",
+          "strategy": "type_header"
+        },
+        {
+          "id": "237b4f71a24defb9ae4591456b5150501ab632f364b95807796336fcb68e5e9e",
+          "strategy": "type_context"
+        },
+        {
+          "id": "f551a1fc770314097389625c215763c4684177236235e6af3a34516589c7029e",
+          "strategy": "type_context"
+        },
+        {
+          "id": "2edd5921f63d73ac50bcda3ecea8daccd35ffc52ba676059a1ea34d995d99aab",
+          "strategy": "symbol"
+        },
+        {
+          "id": "333ca818621333788d99c599697174d80e907a3739aadffeeec304f53a2afddc",
+          "strategy": "type_header"
+        },
+        {
+          "id": "a6974cd405abb484d9a0a35becf06917691a0002d41c5332e5e57fce45e75d8d",
+          "strategy": "type_context"
+        },
+        {
+          "id": "10a636d4e0df929b848748024d18dda18a7e90b12e5ef13ff7360a0cf5531ce6",
+          "strategy": "type_context"
+        },
+        {
+          "id": "ccc0a5aac2e1f2e8cd47db690d48cffee17f3a518f65059e013bcdbf428fce45",
+          "strategy": "symbol"
+        },
+        {
+          "id": "98bd26df84e3c28997331ee481ab845caad69b85c0c5d32243d61848f1b0cad6",
+          "strategy": "type_header"
+        },
+        {
+          "id": "4799c214f69d9abb6103ab989bdda5969b1da4c87c62731d2a6ed1e6866a7aa3",
+          "strategy": "type_context"
+        },
+        {
+          "id": "5cb5a322d5416e5d8af0db40962370c562d072521eb41c9c602c1df31c725d60",
+          "strategy": "type_context"
+        },
+        {
+          "id": "95c2c69ef7c246a8ea33c63ff3f482c28e4eec2fb207c63cd397e530b8bed0ca",
+          "strategy": "symbol"
+        },
+        {
+          "id": "8568ed57b82454e14df5ea669bc88118e78284bf45ad94da204275253a4f890c",
+          "strategy": "type_header"
+        },
+        {
+          "id": "b389eb60ee47eae7d138266a5f52b3aef6a242300f8140eabfc6d495c450ee26",
+          "strategy": "type_context"
+        }
+      ],
+      "max_chunk_bytes": 256,
+      "path": "tests/fixtures/code/csharp/Generics.cs",
+      "symbols": [
+        {
+          "id": "1f4e5e37107ee05de18cb786e1dba0923ddbb3ff26ddeba54c4fa55b2071ec61",
+          "kind": "class",
+          "logical_id": "333e6c7bbe63c3800acfd8545e3b9fa74af5e1afbc04a08e69fbee7439bf05cd",
+          "qualified_name": "C<T>"
+        },
+        {
+          "id": "c345cd90dd881ba1937aca8409077663afd9347844fc63119ccc321e2d6aec00",
+          "kind": "method",
+          "logical_id": "e656938ec0a2e1ec73b03c43a76559cbec2a37202f867b1670c0e043a0265652",
+          "qualified_name": "C<T>.M<U>"
+        },
+        {
+          "id": "0e02f2ec996a5bb1eeed641218789f95dfd6bd865027f6c80668f88d2f3ba44d",
+          "kind": "class",
+          "logical_id": "333e6c7bbe63c3800acfd8545e3b9fa74af5e1afbc04a08e69fbee7439bf05cd",
+          "qualified_name": "C<V>"
+        },
+        {
+          "id": "b22788b6527c4e9cceea57c307afda59a48d28a443eeaa70f87d59bc2165438f",
+          "kind": "method",
+          "logical_id": "e656938ec0a2e1ec73b03c43a76559cbec2a37202f867b1670c0e043a0265652",
+          "qualified_name": "C<V>.M<W>"
+        },
+        {
+          "id": "6b89f62391731a78a661d22f263ec2c5926808a1e81a37ee49730dba1f34ac83",
+          "kind": "class",
+          "logical_id": "e17b9b95bdac7d2611d8032ebd2afd7beb261fdbded1cf0efbdecc61d2ed0cb3",
+          "qualified_name": "Holder"
+        },
+        {
+          "id": "8028bfaeddd45859e9690ce5b180c0f0fd1304cadc98191e8e610118c06be05b",
+          "kind": "method",
+          "logical_id": "adf483ec7b796ef6b7c557d3ad89a8dc673ef39f8de2645b7a496d89ac5dacf1",
+          "qualified_name": "Holder.M"
+        },
+        {
+          "id": "b7a9e29fd415f70f54b10c431e748e0e9a460fa0a6fb7a928b61587b1238aee0",
+          "kind": "enum",
+          "logical_id": "4f031d0e5f4411f01f21a83809eddc925c56330eb1705072a3fc7cd535e14269",
+          "qualified_name": "State"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "id": "382b60c4f49256d094564cf0b00cb49a0ee70f6848bb9fa20bd6c954fd217c57",
+          "strategy": "type_header"
+        },
+        {
+          "id": "d2e0d8798f83390a48f26524bc1ae3ec36967551e8bf3e82097d557c86dba2f3",
+          "strategy": "type_context"
+        },
+        {
+          "id": "3d30456ede4eb97a6126718a86ad7320cd15e2a48c56a315cd456087c5805b33",
+          "strategy": "type_context"
+        },
+        {
+          "id": "437ed14e294553cf088e279dfef98a53b486bc27a55a47f854221f193029acbc",
+          "strategy": "type_context"
+        },
+        {
+          "id": "b656b47456770b5b4f774579058a32f4a9c0722e229cd9b0aa2bac2ce5592991",
+          "strategy": "symbol"
+        },
+        {
+          "id": "d1a2b1f101a964907620def84d5322a9c2e0d25b305440ea32ae519a814adec7",
+          "strategy": "symbol"
+        }
+      ],
+      "max_chunk_bytes": 8192,
+      "path": "tests/fixtures/code/csharp/Large.cs",
+      "symbols": [
+        {
+          "id": "76ae4a69298d270638a13de9deaa9831e81249e6101bf6f48330c60ff611a558",
+          "kind": "class",
+          "logical_id": "301d2e7596a17b320a27c7f3c9362020a160d095ec0a98140232826bbabec432",
+          "qualified_name": "C"
+        },
+        {
+          "id": "d8ec18c6cfd2998b8eaf7f3e83dddcd7e1aeada8cb060da78c5517d9b8a36b17",
+          "kind": "method",
+          "logical_id": "f4983dd2901d37aa985f36f8f03163c9f896db4555bf75e0d600a8a0deb76963",
+          "qualified_name": "C.Large"
+        },
+        {
+          "id": "b519437583abc9db6f286bff9cbe131bfebb91157c1e8685570b30ed3896857f",
+          "kind": "method",
+          "logical_id": "b021273e60809da116469304b09e0b8671791a59012fce03e2f0833fd3b9ca05",
+          "qualified_name": "C.Small"
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "id": "382b60c4f49256d094564cf0b00cb49a0ee70f6848bb9fa20bd6c954fd217c57",
+          "strategy": "type_header"
+        },
+        {
+          "id": "d2e0d8798f83390a48f26524bc1ae3ec36967551e8bf3e82097d557c86dba2f3",
+          "strategy": "type_context"
+        },
+        {
+          "id": "3d30456ede4eb97a6126718a86ad7320cd15e2a48c56a315cd456087c5805b33",
+          "strategy": "type_context"
+        },
+        {
+          "id": "437ed14e294553cf088e279dfef98a53b486bc27a55a47f854221f193029acbc",
+          "strategy": "type_context"
+        },
+        {
+          "id": "259f0626472b900d67ee96942adf613e8f1dc1363f0bca1fe85ab35b936de99a",
+          "strategy": "syntax_split"
+        },
+        {
+          "id": "37d60f6e777c0432aa8c734932761a7c009d68817536e8e07cf1801b4651144a",
+          "strategy": "symbol"
+        },
+        {
+          "id": "d1a2b1f101a964907620def84d5322a9c2e0d25b305440ea32ae519a814adec7",
+          "strategy": "symbol"
+        }
+      ],
+      "max_chunk_bytes": 256,
+      "path": "tests/fixtures/code/csharp/Large.cs",
+      "symbols": [
+        {
+          "id": "76ae4a69298d270638a13de9deaa9831e81249e6101bf6f48330c60ff611a558",
+          "kind": "class",
+          "logical_id": "301d2e7596a17b320a27c7f3c9362020a160d095ec0a98140232826bbabec432",
+          "qualified_name": "C"
+        },
+        {
+          "id": "d8ec18c6cfd2998b8eaf7f3e83dddcd7e1aeada8cb060da78c5517d9b8a36b17",
+          "kind": "method",
+          "logical_id": "f4983dd2901d37aa985f36f8f03163c9f896db4555bf75e0d600a8a0deb76963",
+          "qualified_name": "C.Large"
+        },
+        {
+          "id": "b519437583abc9db6f286bff9cbe131bfebb91157c1e8685570b30ed3896857f",
+          "kind": "method",
+          "logical_id": "b021273e60809da116469304b09e0b8671791a59012fce03e2f0833fd3b9ca05",
+          "qualified_name": "C.Small"
+        }
+      ]
+    }
+  ]
+}

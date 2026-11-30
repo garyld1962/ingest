@@ -37,7 +37,9 @@ use std::collections::BTreeMap;
 use tree_sitter::{Node, Parser};
 
 /// Returns the exact source bytes a node spans, borrowed from `source`.
-fn text<'a>(node: Node<'_>, source: &'a str) -> &'a str {
+///
+/// Shared with the TypeScript extractor. Serves FR-4 and FR-9.
+pub(super) fn text<'a>(node: Node<'_>, source: &'a str) -> &'a str {
     &source[node.byte_range()]
 }
 /// Returns the first named child of `node` with the given Tree-sitter kind.
@@ -78,8 +80,9 @@ fn is_type(k: &str) -> bool {
 ///
 /// Used only for names and keys, never for Chunk text, so `Foo< T >` and
 /// `Foo<T>` give the same qualified name and identity while stored source
-/// stays unchanged.
-fn compact(s: &str) -> String {
+/// stays unchanged. Shared with the TypeScript extractor. Serves FR-4 and
+/// FR-9.
+pub(super) fn compact(s: &str) -> String {
     s.chars().filter(|c| !c.is_whitespace()).collect()
 }
 
@@ -532,7 +535,9 @@ impl Extractor<'_> {
 }
 /// Appends `name` to a dotted `scope`, or returns `name` alone at the top
 /// level.
-fn join(scope: &str, name: &str) -> String {
+///
+/// Shared with the TypeScript extractor. Serves FR-4 and FR-9.
+pub(super) fn join(scope: &str, name: &str) -> String {
     if scope.is_empty() {
         name.into()
     } else {
@@ -578,8 +583,9 @@ fn collect_members<'tree>(node: Node<'tree>, out: &mut Vec<Node<'tree>>) {
 /// ``Outer`2.Inner``.
 ///
 /// The logical identity depends on generic arity, not on the names chosen for
-/// type parameters.
-fn normalize_scope(scope: &str) -> String {
+/// type parameters. Shared with the TypeScript extractor. Serves FR-4 and
+/// FR-9.
+pub(super) fn normalize_scope(scope: &str) -> String {
     let mut result = String::new();
     let mut depth = 0usize;
     let mut arity = 0;

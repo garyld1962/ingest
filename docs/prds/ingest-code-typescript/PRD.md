@@ -168,7 +168,14 @@ new and comes from the interview.
 - **FR-4** — The TypeScript syntax extractor **shall** produce **Symbols** for
   classes, abstract classes, interfaces, type aliases, enums, namespaces,
   functions, generator functions, methods, arrow-function class fields, and
-  top-level or exported `const` bindings whose value is a function. It
+  top-level or exported `const` bindings whose value is a function. A
+  declaration gets a **Symbol** only where its name is reachable through
+  named scopes: at the top level, or as a member of a namespace, class,
+  abstract class or interface that is itself a **Symbol**. A declaration
+  inside a function, method, function-valued binding, type literal, object
+  literal or class expression is local and **shall not** get a **Symbol**;
+  when a **Symbol** encloses it, its bytes stay in that **Symbol**'s
+  **Chunks** and its calls belong to that **Symbol**. It
   **shall** give overload signatures and their implementation one logical
   identity while keeping each signature's own **Source Range** (F6). It
   **shall** attach a leading `/** */` comment as documentation, record ESM
@@ -178,7 +185,12 @@ new and comes from the interview.
   the **Source File**'s bytes over its **Source Range** (F7, F9), with no
   Markdown normalization. The extractor selects the TSX grammar for `.tsx`
   and the TypeScript grammar otherwise; that choice **shall not** appear in
-  any stored record, setting, flag or output. *(alethic)*
+  any stored record, setting, flag or output. A relationship query
+  (`references`, `callers`, `callees`, `implementations`) **shall** widen a
+  selected TypeScript **Symbol** by logical identity only to **Symbols** in
+  the same **Source File**, because the identity carries no path and two
+  modules can each declare the same top-level name; the C# widening across
+  **Source Files** is unchanged. *(alethic)*
 
 ### Milestone 3: TypeScript Semantic Helper and proof
 
@@ -262,34 +274,39 @@ Milestone 1
       `src/` or `helpers/`.
 
 Milestone 2
-- [ ] A `.cs` file is indexed with Language `csharp`; `.ts`, `.tsx`, `.mts`
+- [x] A `.cs` file is indexed with Language `csharp`; `.ts`, `.tsx`, `.mts`
       and `.cts` files are indexed with Language `typescript`; no record,
       flag or output contains a `tsx` language value (F3).
-- [ ] A `.js` file in the repository is not indexed.
-- [ ] Every C# Symbol id, logical identity and Chunk id produced for the
+- [x] A `.js` file in the repository is not indexed.
+- [x] Every C# Symbol id, logical identity and Chunk id produced for the
       existing C# test fixtures is identical before and after this work (F6).
-- [ ] Two TypeScript overload signatures and their implementation share one
+- [x] Two TypeScript overload signatures and their implementation share one
       logical identity and have three distinct Symbol ids and Source Ranges;
       two C# overloads still have different logical identities (F6).
-- [ ] A C# class and a TypeScript class with the same scope and name have
+- [x] A C# class and a TypeScript class with the same scope and name have
       different logical identities (F6).
-- [ ] Two Source Files cannot share a path in one Snapshot; re-indexing a
+- [x] Two Source Files cannot share a path in one Snapshot; re-indexing a
       changed file replaces its row (F2).
-- [ ] For every Chunk in the TypeScript fixtures, the Chunk text equals the
+- [x] For every Chunk in the TypeScript fixtures, the Chunk text equals the
       file bytes over its Source Range, including in files with a byte-order
       mark, CRLF line endings, emoji and JSX (F7, F9).
-- [ ] A Source Range with an end beyond the file length, or an end that
+- [x] A Source Range with an end beyond the file length, or an end that
       splits a multi-byte character, is rejected (F9).
-- [ ] Renaming `a.ts` to `a.tsx` with identical content causes one deletion
+- [x] Renaming `a.ts` to `a.tsx` with identical content causes one deletion
       and one fresh parse, never a reused parse.
-- [ ] `node_modules/`, `.next/`, `dist/`, `build/`, `coverage/`, `.turbo/`,
-      `*.d.ts` and `*.min.js` are absent from the Snapshot by default and
-      present with `--include-generated` (F20).
-- [ ] Changing `tsconfig.json`, `package.json` or a lockfile marks the
+- [x] `node_modules/`, `*.d.ts`, and TypeScript files under `dist/`,
+      `build/` and `coverage/` are absent from the Snapshot by default and
+      present with `--include-generated`. C# files under `dist/`, `build/`
+      and `coverage/` stay indexed. `.next/`, `.turbo/` and `*.min.js` are absent in
+      both modes, because the scanner never enters a hidden directory and
+      never indexes a `.js` file (F20).
+- [x] A TypeScript file under a directory named `packages/` is indexed by
+      default.
+- [x] Changing `tsconfig.json`, `package.json` or a lockfile marks the
       Snapshot stale.
-- [ ] One `.ingest-code/index.sqlite` holds both languages for a mixed
+- [x] One `.ingest-code/index.sqlite` holds both languages for a mixed
       repository (F1).
-- [ ] ESM import statements appear as import Chunks, not declaration Chunks
+- [x] ESM import statements appear as import Chunks, not declaration Chunks
       (F21).
 
 Milestone 3
@@ -307,7 +324,7 @@ Milestone 3
 - [ ] An index holds at most one Semantic Analysis per Language; a
       repository with no TypeScript files has none for `typescript`, and
       `capabilities.languages` has no `typescript` key (F13).
-- [ ] Passing two helpers for one Language is impossible through the CLI;
+- [x] Passing two helpers for one Language is impossible through the CLI;
       `--helper` and `--csharp-helper` together is an argument error (F12).
 - [ ] A call into a package under `node_modules` is a resolved Relationship
       with no target Symbol and does not prevent `complete` (F11).
@@ -320,7 +337,7 @@ Milestone 3
 - [ ] Editing a source file while indexing is in progress makes the index
       command fail with a retry message and leaves the previous Snapshot in
       place (F19).
-- [ ] Every CLI response carries Response Envelope version 2; helper requests
+- [x] Every CLI response carries Response Envelope version 2; helper requests
       and responses carry Helper Protocol version 1 (FR-10).
 - [ ] `scripts/verify-stateless-navigation.py` passes using `--helper`.
 - [ ] The TypeScript real-repository script passes at its recorded commit:
@@ -340,6 +357,8 @@ Product-level only; engineering decisions live in ./AERS.md.
 | Mode and phases | One feature-mode PRD covers both phases; Milestone 1 gates Milestone 2 | The seed describes one sequenced body of work, and the delivery contract's lint command must pass before feature work is reviewed |
 | JavaScript | .js and .jsx are outside the UoD | Typed source first, matching `savviety-instinct`; can be added later without revising anything |
 | C# identities | Unchanged. TypeScript logical identities carry a `typescript` salt and no parameter key | Existing C# ids stay valid, the two languages cannot collide, and TypeScript overloads group as FR-4 requires |
+| Local declarations | A TypeScript declaration inside a function, method, function-valued binding, type literal, object literal or class expression gets no Symbol | A local name has no named scope of its own. Filed under the surrounding scope, an inner `helper` shares a logical identity with an unrelated top-level `helper` and the two read as overloads. The C# extractor adds no Symbol for a local function either |
+| Logical-identity widening | A relationship query widens a selected TypeScript Symbol by logical identity only inside that Symbol's own Source File. The C# widening still crosses Source Files | A TypeScript logical identity has no path and each module has its own top-level scope, so two modules that both declare `helper` share an identity without being one declaration. Overload signatures and their implementation sit in one Source File, so they still group. C# partial declarations span Source Files. Decision Record 20261130-0004 |
 | Cache identity | (path, content hash); grammar is not in the key | The extension selects the grammar and the extension is part of the path, so a parse cannot be reused across grammars. The composite parser version guards changes to grammars or to the extension mapping |
 | Semantic state | One Semantic Helper and at most one Semantic Analysis per Language | A mixed repository can have one language fully analysed and the other unavailable |
 | Status | A value recomputed per Language on every index update, with the four existing meanings; no restricted transitions | It is what the code does for C#, and it makes the lifecycle total |

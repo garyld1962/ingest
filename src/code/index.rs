@@ -1,7 +1,8 @@
 //! Index updates and freshness checks for the Code Index.
 //!
 //! An update scans the repository, reuses the parsed records of every file
-//! whose content hash is unchanged, reparses the rest, optionally runs
+//! whose content hash is unchanged, reparses the rest with the extractor for
+//! its [`Language`](crate::code::model::Language), optionally runs
 //! semantic analysis, and commits the result to
 //! [`CodeStore`](crate::code::store::CodeStore) in one transaction. Freshness is decided by comparing the SHA-256 hash of each
 //! input's bytes with the stored hash, never by modification time. See
@@ -11,22 +12,26 @@
 //! [`SCHEMA_VERSION`](crate::code::model::SCHEMA_VERSION),
 //! [`PARSER_VERSION`](crate::code::model::PARSER_VERSION), the
 //! [`IndexSettings`](crate::code::model::IndexSettings) or the canonical
-//! repository root discards every cached file, because any of them can change the records a parse produces. Semantic
-//! analysis is refreshed across the whole repository whenever any input or
-//! the helper fingerprint changes, so a relationship that points at an edited
-//! or deleted callee cannot survive in an unchanged caller.
+//! repository root discards every cached file, because any of them can change the records a parse produces. Each
+//! Language's Semantic Analysis is refreshed across the whole repository
+//! whenever any input or that Language's helper fingerprint changes, so a
+//! relationship that points at an edited or deleted callee cannot survive in
+//! an unchanged caller.
 //!
 //! Invariant: a committed snapshot matches one consistent set of inputs. The
 //! repository is scanned again just before commit, and the update is refused
 //! if any input hash changed while it was parsing or analysing.
 //!
-//! Failure modes: unreadable or non-UTF-8 C# source, a chunk size below four
+//! C# and TypeScript Source Files share one Code Index and one transaction,
+//! so a mixed repository has a single snapshot with one freshness answer.
+//!
+//! Failure modes: unreadable or non-UTF-8 C# or TypeScript source, a chunk size below four
 //! bytes, or a repository edited during indexing aborts the update and leaves
 //! the previous index in place. A failing semantic helper does not abort it;
 //! see [`crate::code::semantic::analyze`].
 //!
 //! Serves FR-3, FR-9 and FR-10.
-use super::{model::*, scan, store::CodeStore, syntax::parse_csharp};
+use super::{model::*, scan, store::CodeStore, syntax::parse_csharp, syntax_ts::parse_typescript};
 use anyhow::{ensure, Context, Result};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -36,17 +41,31 @@ use std::time::{SystemTime, UNIX_EPOCH};
 ///
 /// The write lock is taken with [`CodeStore::begin_update`] before the
 /// previous state is read, so two concurrent updates cannot both build on the
-/// same old snapshot. A file is reused only when its stored `content_hash`
-/// equals the hash from this scan
+/// same old snapshot. A file is reused only when the stored row for the same
+/// path has a `content_hash` equal to the hash from this scan
 /// (docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md).
+/// The grammar is not part of that key: renaming `a.ts` to `a.tsx` changes the
+/// path, so the old row is deleted and the new path is parsed. Every other
+/// file is parsed by [`parse_csharp`] or [`parse_typescript`] according to its
+/// [`Language`].
 /// `rebuild` forces full invalidation, which also clears damaged metadata
 /// inside the same transaction.
 ///
-/// Semantic analysis is rerun when the cache was invalidated, when any input
-/// hash or the helper fingerprint changed, or when the previous run was
-/// `unavailable` or `incomplete`, so a transient helper failure is retried on
-/// the next update. Otherwise the previous [`SemanticAnalysis`] is kept.
-/// Without `settings.semantic` the analysis is recorded as `disabled`.
+/// Semantic Analysis is decided per [`Language`], and only for the Languages
+/// that have Source Files in this snapshot, so a Language without files gets
+/// no entry. A Language's analysis is rerun when the cache was invalidated,
+/// when any input hash or that Language's helper fingerprint changed, when it
+/// has no previous entry, or when its previous run was `unavailable` or
+/// `incomplete`, so a transient helper failure is retried on the next update.
+/// This is the rule the single analysis used before Languages, applied to each
+/// Language. Any input change refreshes every Language rather than only the
+/// Language it belongs to: an extra refresh costs time, while a missed one
+/// would keep a stale relationship. Otherwise the
+/// previous [`SemanticAnalysis`] of that Language is kept. Without
+/// `settings.semantic` each analysis is recorded as `disabled`. Each helper is
+/// sent only its own Language's Source Files (see
+/// [`super::semantic::analyze`]), and one helper's failure leaves the other
+/// Language's analysis as computed.
 ///
 /// Before commit the repository is scanned a second time. If any input hash
 /// differs from the first scan, the update fails with "Repository changed
@@ -104,34 +123,53 @@ pub async fn update_index(
             files.push(old.clone());
             stats.reused += 1;
         } else {
-            let file = parse_csharp(path, source, settings.max_chunk_bytes)?;
+            let file = match Language::from_path(path) {
+                Some(Language::Typescript) => {
+                    parse_typescript(path, source, settings.max_chunk_bytes)?
+                }
+                _ => parse_csharp(path, source, settings.max_chunk_bytes)?,
+            };
             changed.push(file.clone());
             files.push(file);
             stats.parsed += 1;
         }
     }
-    let helper_hash = settings
-        .helper
-        .as_ref()
-        .and_then(|p| super::semantic::helper_fingerprint(p));
-    let semantic_changed = invalidated
-        || previous.as_ref().is_none_or(|p| {
-            p.input_hashes != current.inputs
-                || p.helper_hash != helper_hash
-                || matches!(p.semantics.status.as_str(), "unavailable" | "incomplete")
+    let helper_hashes: std::collections::BTreeMap<_, _> = settings
+        .helpers
+        .iter()
+        .filter_map(|(language, p)| {
+            super::semantic::language_fingerprint(*language, p).map(|h| (*language, h))
+        })
+        .collect();
+    let languages: std::collections::BTreeSet<_> = current
+        .sources
+        .keys()
+        .filter_map(|p| Language::from_path(p))
+        .collect();
+    let mut semantic_analyses = std::collections::BTreeMap::new();
+    for language in languages {
+        let kept = previous.as_ref().and_then(|p| {
+            let analysis = p.semantic_analyses.get(&language)?;
+            let refresh = invalidated
+                || p.input_hashes != current.inputs
+                || p.helper_hashes.get(&language) != helper_hashes.get(&language)
+                || matches!(analysis.status.as_str(), "unavailable" | "incomplete");
+            (!refresh).then(|| analysis.clone())
         });
-    let semantics = if settings.semantic && semantic_changed {
-        stats.semantic_refreshed = true;
-        super::semantic::analyze(&root, &settings, &files).await
-    } else if settings.semantic {
-        previous.as_ref().unwrap().semantics.clone()
-    } else {
-        SemanticAnalysis {
-            protocol_version: PROTOCOL_VERSION,
-            status: "disabled".into(),
-            ..Default::default()
-        }
-    };
+        let analysis = match kept {
+            Some(analysis) if settings.semantic => analysis,
+            _ if settings.semantic => {
+                stats.semantic_refreshed = true;
+                super::semantic::analyze(&root, &settings, language, &files).await
+            }
+            _ => SemanticAnalysis {
+                protocol_version: HELPER_PROTOCOL_VERSION,
+                status: "disabled".into(),
+                ..Default::default()
+            },
+        };
+        semantic_analyses.insert(language, analysis);
+    }
     // Refuse to commit a mixed snapshot if a writer edited sources during analysis.
     let verified = scan::scan(&root, &settings)?;
     ensure!(
@@ -147,8 +185,8 @@ pub async fn update_index(
         content_hash: scan::input_hash(&current.inputs),
         input_hashes: current.inputs,
         settings,
-        helper_hash,
-        semantics,
+        helper_hashes,
+        semantic_analyses,
     };
     store.update(&state, &changed, &deleted, invalidated)?;
     Ok((state, stats))
@@ -162,9 +200,10 @@ pub async fn update_index(
 /// timestamps
 /// (docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md),
 /// and it also compares the schema and parser versions, the canonical root,
-/// the helper fingerprint and the Git commit. It never fails: a scan error
-/// becomes a stale reason, because a snapshot that cannot be verified must
-/// not be labelled fresh. Serves FR-9 and FR-10.
+/// each configured Language's helper fingerprint and the Git commit. A changed
+/// or missing helper is reported once per Language, naming it. It never
+/// fails: a scan error becomes a stale reason, because a snapshot that cannot
+/// be verified must not be labelled fresh. Serves FR-3, FR-9 and FR-10.
 pub fn freshness(root: &Path, state: &IndexState) -> Freshness {
     let mut reasons = vec![];
     let mut changed_inputs = vec![];
@@ -198,10 +237,13 @@ pub fn freshness(root: &Path, state: &IndexState) -> Freshness {
         }
         Err(e) => reasons.push(format!("Cannot verify repository inputs: {e}")),
     }
-    if let Some(helper) = &state.settings.helper {
-        let hash = super::semantic::helper_fingerprint(helper);
-        if hash != state.helper_hash {
-            reasons.push("Semantic helper changed or is unavailable".into());
+    for (language, helper) in &state.settings.helpers {
+        let hash = super::semantic::language_fingerprint(*language, helper);
+        if hash.as_ref() != state.helper_hashes.get(language) {
+            reasons.push(format!(
+                "Semantic helper for {} changed or is unavailable",
+                language.as_str()
+            ));
         }
     }
     let commit = scan::git_commit(root);

@@ -1,0 +1,120 @@
+{
+  "id": "ingest-code-typescript-m2--20261130T075532Z/professional-review/r1",
+  "absence_claims": [],
+  "components": [
+    "Cargo manifest and lockfile",
+    "Code syntax and indexing source (src/code)",
+    "ingest-code CLI binary",
+    "Code integration test suite and fixtures",
+    "Verification scripts",
+    "Documentation (decisions and PRD)"
+  ],
+  "considered_rejected": [
+    "src/code/semantic.rs validate_response still says \"Unsupported Roslyn protocol version\" (line 352) although it now also validates TypeScript helper responses, while invoke was made Language-aware. This is a wrong user-facing message, so it is a note for domain-review, not a craft weakness.",
+    "src/code/syntax_ts.rs Extractor.add_chunks duplicates the C# method. Rejected: the comment at 388-391 cites the plan's visibility-only rule for syntax.rs, so the copy is a recorded constraint.",
+    "src/code/syntax_ts.rs Extractor.visit clones scope and enclosing on every node. Rejected: it matches the existing C# extractor (src/code/syntax.rs:214-216).",
+    "Per-Language match arms spread over scan.rs:162, semantic.rs:211, semantic.rs invoke and index.rs:126. Rejected as premature to centralize for two Languages.",
+    "index.rs:126 and query.rs:909 both fall back to C# for a path with no Source File extension. Rejected: documented at query.rs path_language and unreachable for scanned sources.",
+    "src/code/syntax_ts.rs Extractor.visit carries a five-element anonymous tuple (`context`) next to the named `Added` struct. Rejected as a nit.",
+    "tests/code_cli.rs has three near-identical runners (run, run_any, run_offline). Rejected as acceptable test-helper duplication.",
+    "tests/code_index.rs:481-486 declares `old_parser` and then repeats the literal in the closure. Rejected as a nit.",
+    "scripts/check-doc-citations.py check splits `git diff --name-only` output with .split(), which breaks on paths with spaces. Rejected as a nit for Rust source paths under src/.",
+    "scan.rs tracks pnpm-lock.yaml and package-lock.json but not yarn.lock. Rejected: the PRD (line 160) and the plan name exactly these inputs."
+  ],
+  "findings": [],
+  "grades": [
+    {
+      "axes": {
+        "Abstraction": "senior - src/code/query.rs:106 LanguageEntry with `#[serde(flatten)]`; src/code/model.rs:517 LanguageCapabilities separates per-Language flags from shared syntax flags; src/code/syntax_ts.rs:549 `Added` names the hand-off between add_symbol and visit.",
+        "Clarity": "senior - src/code/syntax_ts.rs:20-29 states the Symbol-reachability rule and the bug it prevents; src/code/query.rs:508-514 explains the per-file TypeScript widening; src/code/scan.rs:139-141 explains the per-file skip.",
+        "Documentation": "senior - src/code/syntax_ts.rs:1-53 module comment gives reasoning and FR-4; src/code/syntax_ts.rs:251-254 names the rejected alternative; src/code/scan.rs:205-212 cites docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md and FR-3.",
+        "Forethought": "senior - src/code/model.rs:324 `#[serde(default)]` lets old metadata parse so the schema check rebuilds it; src/code/syntax_ts.rs:349-354 handles overlapping const_function ranges; src/code/syntax_ts.rs:641-651 handles CRLF and a byte-order mark in the JSDoc lookup.",
+        "Idiom": "mid - src/code/semantic.rs:150 deep-copies every ParsedFile of a Language to filter a slice; src/code/query.rs:310 clones whole SemanticAnalysis values to read a status. Positive: src/code/model.rs:80 `then_some`, src/code/syntax_ts.rs:620 `prev_sibling().filter`.",
+        "Judgment": "senior - src/code/index.rs:154 refreshes every Language on any input change, with the cost tradeoff stated in the comment at 117-119; src/code/query.rs:106 tags entries with a wrapper so stored and helper records keep their shape; src/code/model.rs:38 uses one composite parser version instead of per-Language keys.",
+        "Scope discipline": "senior - src/code/syntax.rs changes are visibility-only (lines 42, 85, 540, 588); src/code/scan.rs:96 removes `packages` only, as decision 0003 records.",
+        "Testability": "senior - src/code/semantic.rs:135 exposes the request as JSON so a test checks it without a helper process; src/code/syntax_ts.rs:83 is a pure function of path, source and limit; src/code/semantic.rs:36 isolates the fingerprint rule."
+      },
+      "component": "Code syntax and indexing source (src/code)",
+      "grade": "senior"
+    },
+    {
+      "axes": {
+        "Abstraction": "senior - src/bin/ingest-code.rs:309 a local closure for the one repeated step; :341 uses Snapshot::language_analyses instead of reading stored state directly.",
+        "Clarity": "senior - src/bin/ingest-code.rs:310-315 pairs each Language with its flag in one array; :340-359 builds the `status` analysis block per Language in one visible step.",
+        "Documentation": "senior - src/bin/ingest-code.rs:58-66 command comment states the alias rule and names FR-3 and FR-9; :245-247 main comment records the envelope version on errors; each new flag carries a comment (94, 97, 100, 106).",
+        "Forethought": "senior - src/bin/ingest-code.rs:263 and :270 put RESPONSE_ENVELOPE_VERSION on both error objects; :309 canonicalizes helper paths so the cache key does not depend on the working directory, falling back to the given path when the file is missing.",
+        "Idiom": "senior - src/bin/ingest-code.rs:316 `filter_map(|(language, p)| Some((language, canonical(p?))))`; :95 clap attribute in the file's existing `help = None` form.",
+        "Judgment": "senior - src/bin/ingest-code.rs:95 uses clap `conflicts_with` so `--helper` plus `--csharp-helper` is an argument error instead of hand-written checking; :311 `csharp_helper.or(helper)` keeps the alias in one expression.",
+        "Scope discipline": "senior - new flags are limited to `csharp_helper`, `ts_helper` and `ts_project` (97-108); the match arms at 361-408 are reformatted, with the only logic change in `Status`.",
+        "Testability": "senior - src/bin/ingest-code.rs:310-323 only maps flags into IndexSettings maps and leaves logic in the library; tests/code_cli.rs:226 and :244 check the conflict and the alias through the binary."
+      },
+      "component": "ingest-code CLI binary",
+      "grade": "senior"
+    },
+    {
+      "axes": {
+        "Abstraction": "senior - tests/code_ts_syntax.rs:47 `named` and :422 `names` are small helpers; tests/code_cli.rs:466 `languages_in` takes the field accessor instead of duplicating per shape.",
+        "Clarity": "senior - tests/code_ts_syntax.rs:72-88 lists expected name and kind pairs as a table; tests/code_index.rs:333-341 names the skipped and hidden path sets; every test has a comment saying what it proves.",
+        "Documentation": "senior - tests/code_ts_syntax.rs:1-9 and tests/golden_csharp_ids.rs:1-10 module comments give the reasoning and FR-4 and FR-9; tests/code_index.rs:359-361 cites decision 0003.",
+        "Forethought": "senior - tests/code_ts_syntax.rs:355-388 checks byte-exact Chunks for a byte-order mark, CRLF, emoji and JSX at limits 256 and 7; tests/code_semantic.rs:449 rejects out-of-bounds and split-character ranges; tests/code_index.rs:362 guards C# files under `build/`.",
+        "Idiom": "senior - tests/code_cli.rs:226-238 drives the real binary with CARGO_BIN_EXE; tests/code_index.rs:483-486 uses an array of `fn(&mut IndexState)` to run one body over two stale cases.",
+        "Judgment": "senior - tests/golden_csharp_ids.rs:74 reports the first differing record instead of dumping two documents; tests/code_ts_syntax.rs:1-9 keeps two grammar-only tests so a pin failure is told apart from an extractor failure.",
+        "Scope discipline": "senior - edits to existing tests are limited to the new envelope and settings shape (tests/code_cli.rs:34-37, tests/code_semantic.rs:22-25); tests/golden_csharp_ids.rs:1-7 states the golden file is frozen by plan Task 2.",
+        "Testability": "senior - tests/code_semantic.rs:411 checks the helper request without a helper process; tests/code_cli.rs:526 reproduces the cross-module logical-id case end to end; tests/code_ts_syntax.rs:434 pins the nested-declaration rule."
+      },
+      "component": "Code integration test suite and fixtures",
+      "grade": "senior"
+    },
+    {
+      "axes": {
+        "Abstraction": "senior - scripts/check-doc-citations.py:42 `code_characters` generator is reused by `item_end` (102) and `find_items` (161); :200 keeps the diff parsing behind one function.",
+        "Clarity": "senior - scripts/check-doc-citations.py:1-17 states what is checked and what is not; :93-100 states the two item-end rules; names such as `failing_items` and `changed_lines` say what they return.",
+        "Documentation": "senior - scripts/check-doc-citations.py:14-15 says it enforces a plan decision and so serves no FR; every function and constant has a docstring or `#:` comment (24, 32, 35, 38, 240); scripts/verify-stateless-navigation.py:12-19 names FR-9 and FR-10.",
+        "Forethought": "senior - scripts/check-doc-citations.py:59-71 handles nested block comments, :72-77 raw strings, :84-88 lifetimes against char literals, :222-223 deleted files and untracked files, :203 delete-only hunks. An ad hoc probe of these paths returned correct spans.",
+        "Idiom": "senior - scripts/check-doc-citations.py:197 `subprocess.run(..., check=True)` with an argument list; :317-326 argparse with `parser.error`; scripts/verify-stateless-navigation.py:43 reads the per-Language capability once into a local.",
+        "Judgment": "senior - scripts/check-doc-citations.py:7-11 explains why a grep cannot do the job, which justifies a small scanner; :15 keeps to the standard library and git.",
+        "Scope discipline": "senior - scripts/verify-stateless-navigation.py:43, :49 and :109 change only the three envelope-version-2 lookups plus the docstring; check-doc-citations.py checks exactly the item kinds the plan decision names (25-30).",
+        "Testability": "mid - scripts/check-doc-citations.py:181 `failing_items(source, changed)` is pure and split from git, which is the right seam, but `self_test` (274-312) exercises none of the scanner's hard paths."
+      },
+      "component": "Verification scripts",
+      "grade": "senior"
+    }
+  ],
+  "inspected": [
+    "Cargo.toml (diff, lines 49-52)",
+    "Cargo.lock (diff, tree-sitter-typescript entry)",
+    "src/code/syntax_ts.rs (whole file)",
+    "src/code/syntax.rs (diff; visit at 207-229 for idiom comparison)",
+    "src/code/mod.rs (diff)",
+    "src/code/index.rs (diff)",
+    "src/code/model.rs (diff)",
+    "src/code/scan.rs (diff)",
+    "src/code/query.rs (diff)",
+    "src/code/semantic.rs (diff; validate_response 335-420)",
+    "src/bin/ingest-code.rs (diff)",
+    "tests/code_ts_syntax.rs (whole file)",
+    "tests/golden_csharp_ids.rs (whole file)",
+    "tests/code_cli.rs (changed lines)",
+    "tests/code_index.rs (changed lines)",
+    "tests/code_semantic.rs (changed lines)",
+    "scripts/check-doc-citations.py (whole file; ran --self-test and an ad hoc probe of find_items on raw strings, lifetimes, multi-line attributes, const and type items)",
+    "scripts/verify-stateless-navigation.py (diff)",
+    "docs/prds/ingest-code-typescript/PRD.md (diff)",
+    ".claude/skills/_internal/professional-rubric/SKILL.md",
+    ".claude/skills/domain-review/standards/rust.md",
+    ".claude/skills/domain-review/standards/python.md"
+  ],
+  "not_verified": [
+    "tests/fixtures/code/csharp/*.cs and tests/fixtures/code/csharp-golden-ids.json: listed only, contents not read",
+    "tests/code_syntax.rs: no diff in range, not opened",
+    "src/code/store.rs: unchanged in the diff, not opened",
+    "Unchanged context lines of tests/code_cli.rs, tests/code_index.rs and tests/code_semantic.rs were not read",
+    "cargo build, cargo test and cargo clippy were not run; no claim is made that the suite passes",
+    "scripts/verify-stateless-navigation.py was not run (needs the Stateless checkout and the Roslyn helper)",
+    "Documentation (decisions and PRD): docs/decisions/** is excluded by the task and PRD.md is not a code file, so the Component has no grade",
+    "Whether FR-3, FR-4, FR-9 and FR-10 cited in the comments match the PRD's requirement text was not cross-checked line by line"
+  ],
+  "outcome": "Approve",
+  "round": 1,
+  "stage": "Professional review"
+}

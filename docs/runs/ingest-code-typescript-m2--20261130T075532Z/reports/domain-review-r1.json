@@ -1,0 +1,108 @@
+{
+  "id": "ingest-code-typescript-m2--20261130T075532Z/domain-review/r1",
+  "absence_claims": [
+    {
+      "claim": "No C# extractor logic changed: the only non-comment changes make text, compact, join and normalize_scope pub(super)",
+      "surface": "git diff 76622eac..HEAD -- src/code/syntax.rs"
+    },
+    {
+      "claim": "The golden file was written once (5e85350) with no src/ difference from the base, and no later commit changes it",
+      "surface": "git log 76622eac..HEAD -- tests/fixtures/code/csharp-golden-ids.json"
+    },
+    {
+      "claim": "No test asserts the language field on envelope projects or semantic_declarations entries",
+      "surface": "tests/ (rg for semantic_declarations, projects)"
+    },
+    {
+      "claim": "No test parses a decorated class member",
+      "surface": "tests/code_ts_syntax.rs (rg for decorator)"
+    },
+    {
+      "claim": "The diff adds no new lock, thread, spawned task or shared mutable state",
+      "surface": "src/code diff (index.rs, semantic.rs, query.rs, scan.rs, model.rs, syntax_ts.rs)"
+    },
+    {
+      "claim": "The diff adds no deny_unknown_fields attribute, so old state JSON with extra keys still deserializes",
+      "surface": "src/code diff and src/bin/ingest-code.rs diff"
+    },
+    {
+      "claim": "No cited Requirement falls outside FR-2, FR-3, FR-4, FR-9 and FR-10, all of which exist in docs/prds/ingest-code-typescript/PRD.md",
+      "surface": "rg FR-\\d+ over src/code, src/bin/ingest-code.rs, tests/code_*.rs, tests/golden_csharp_ids.rs, scripts/*.py"
+    }
+  ],
+  "components": [
+    "Cargo manifest and lockfile",
+    "Code syntax and indexing source (src/code)",
+    "ingest-code CLI binary",
+    "Code integration test suite and fixtures",
+    "Verification scripts",
+    "Documentation (decisions and PRD)"
+  ],
+  "considered_rejected": [
+    "Top-level TypeScript statements and non-function consts get no Chunk \u2014 not raised: search still finds them (verified: search for a string in `export const CONFIG = {...}` returned the line), and FR-4 lists the Symbol kinds",
+    "`packages` directories are now walked for C# as well \u2014 not raised: docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md records this as the chosen rule for both Languages",
+    "Duplicate add_chunks/chunk logic in syntax_ts.rs versus syntax.rs (parallel-implementation) \u2014 not raised: the plan limits syntax.rs to visibility-only changes and the doc comment says so",
+    "Per-node String/Vec clones in Extractor.visit (hot-loop-allocation) \u2014 not raised: it matches the existing C# Extractor.visit pattern",
+    "Language-specific match arms spread over scan, index, semantic and query (shotgun-surgery) \u2014 not raised: two Languages do not justify a trait yet",
+    "Flag names --ts-helper/--ts-project versus --csharp-helper/--project (inconsistent-naming) \u2014 not raised: FR-10 prescribes these names",
+    "Envelope field named protocol_version now carries the Response Envelope version \u2014 not raised: FR-10 and the PRD acceptance list define it so",
+    "Only *.d.ts lockfile/config names from FR-3 are tracked (no yarn.lock) \u2014 not raised: FR-3 lists the inputs",
+    "A schema-1 index read by the new binary reports every Language as disabled until re-indexed \u2014 not raised: the response is marked stale with 'Index schema version changed' and the next index run rebuilds (verified on a simulated old state)",
+    "freshness reads a helper path stored in the index state \u2014 not raised: unchanged behaviour from the C# helper fingerprint",
+    "Helpers run one after another instead of concurrently \u2014 not raised: simpler, and each run is bounded by semantic_timeout_seconds",
+    "typescript_grammar_loads and tsx_grammar_loads test the grammar crate (tests-the-framework) \u2014 not raised: they guard the pinned grammar ABI against tree-sitter 0.25.10",
+    "scripts/check-doc-citations.py doc_start treats any line ending in `]` as an attribute tail, and check() splits file names on whitespace \u2014 not raised: no such line or path exists under src/, and the script passed on this diff",
+    "scripts/check-doc-citations.py module docstring names no FR \u2014 not raised: it states that it enforces a plan decision and serves no Requirement",
+    "Extractor struct comment in syntax_ts.rs is short on reasoning \u2014 not raised: it names FR-4 and the module comment carries the design reasoning",
+    "Fixture files tests/fixtures/code/csharp/*.cs have no doc comments \u2014 not raised: they are parser inputs whose bytes fix the golden ids",
+    "Default-exported anonymous classes and functions get no Symbols \u2014 not raised: the module comment documents class and function expressions as local",
+    "Requirements Domain: PRD boxes ticked in this diff each have a matching test (extensions, golden ids, overloads, cross-language identity, row replacement, chunk bytes, range rejection, rename, generated skip, packages, stale inputs, single index, imports, helper flag conflict, envelope version) \u2014 no finding"
+  ],
+  "findings": [
+    "F-1",
+    "F-2",
+    "F-3",
+    "F-4",
+    "F-5",
+    "F-6",
+    "F-7",
+    "F-8",
+    "F-9",
+    "F-10",
+    "F-11",
+    "F-12",
+    "F-13",
+    "F-14",
+    "F-15",
+    "F-16",
+    "F-17"
+  ],
+  "inspected": [
+    "Loaded profile: full (.claude/skills/domain-review/profiles/full.yaml); concept/_severity.md, concept/maintainability.md, standards/rust.md, standards/python.md",
+    "git diff 76622eac..HEAD for Cargo.toml, src/code/index.rs, src/code/mod.rs, src/code/model.rs, src/code/query.rs, src/code/scan.rs, src/code/semantic.rs, src/code/syntax.rs, src/bin/ingest-code.rs, scripts/verify-stateless-navigation.py, tests/code_index.rs, tests/code_semantic.rs, docs/prds/ingest-code-typescript/PRD.md",
+    "src/code/syntax_ts.rs (whole file)",
+    "scripts/check-doc-citations.py (whole file; ran --self-test and --base 76622eac src, both exit 0)",
+    "tests/code_ts_syntax.rs (whole file), tests/golden_csharp_ids.rs (whole file), tests/code_cli.rs lines 212-470",
+    "docs/prds/ingest-code-typescript/PRD.md FR-3, FR-4, FR-9, FR-10 and Milestone 2 acceptance list (context)",
+    "docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md, grep for packages (context only)",
+    "Behaviour runs of target/debug/ingest-code on scratch repositories: mixed C#/TypeScript index, outline, search, callees, status, index --semantic --csharp-helper <missing>, a simulated schema-1 index state, and deeply nested expression files",
+    "git history of tests/fixtures/code/csharp-golden-ids.json (one commit, 5e85350, with no src/ difference from the base at that commit)",
+    "rg over tests/ for semantic_declarations, projects, decorator, semantic_refreshed and .d.mts; rg over .github, justfile, Makefile, scripts for check-doc-citations"
+  ],
+  "not_verified": [
+    "Domain workers were not dispatched in parallel: this subagent has no agent-dispatch tool, so one reviewer applied each selected Domain in turn",
+    "jev-gate invariant pre-audit: skipped, the repository has no .jev-gate.toml",
+    "cargo test was not run; test results are not confirmed by this review",
+    "Release-build stack depth: the stack overflow was reproduced on the debug binary only",
+    "Cargo.lock content beyond the added package name tree-sitter-typescript",
+    "tests/fixtures/code/csharp-golden-ids.json content and the five tests/fixtures/code/csharp/*.cs files (not opened; only their git history was checked)",
+    "docs/postmortems/index.json (not opened)",
+    "tests/code_cli.rs lines 1-211 and tests/code_syntax.rs (not opened)",
+    "src/code/store.rs (not in the diff, not opened)",
+    "Tests gated on INGEST_CODE_ROSLYN_HELPER and scripts/verify-stateless-navigation.py against a real Stateless checkout",
+    "tree-sitter-typescript grammar source: node shapes were inferred from extractor output on scratch files, not read from the grammar"
+  ],
+  "outcome": "Needs changes",
+  "round": 1,
+  "stage": "Domain review"
+}

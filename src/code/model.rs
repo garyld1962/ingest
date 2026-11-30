@@ -8,31 +8,91 @@
 //! docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md.
 //!
 //! The records carry three version stamps ([`SCHEMA_VERSION`],
-//! [`PARSER_VERSION`], [`PROTOCOL_VERSION`]). A stored index whose schema or
-//! parser stamp differs from the running binary is rebuilt rather than
-//! misread, and a helper whose protocol version differs is rejected. Freshness
+//! [`PARSER_VERSION`], [`HELPER_PROTOCOL_VERSION`]). A stored index whose
+//! schema or parser stamp differs from the running binary is rebuilt rather
+//! than misread, and a helper whose protocol version differs is rejected. The
+//! Response Envelope printed by the CLI has its own
+//! [`RESPONSE_ENVELOPE_VERSION`]. Freshness
 //! of each file is tracked by content hash, never by modification time. See
 //! docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
 //!
-//! Serves FR-2, FR-9 and FR-10.
+//! Serves FR-2, FR-3, FR-9 and FR-10.
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// Version of the stored record layout. A stored index with a different
 /// value is rebuilt from scratch on the next index run and reported as stale
-/// until then.
-pub const SCHEMA_VERSION: u32 = 1;
-/// Names the extractor and the exact Tree-sitter and grammar versions.
-/// Any grammar change can move ranges or symbols, so a different value
-/// forces a full rebuild and marks the stored index stale.
-pub const PARSER_VERSION: &str = "ingest-code-csharp-v1/tree-sitter-0.25.10/c-sharp-0.23.5";
+/// until then. Version 2 marks the first index that can hold TypeScript
+/// Source Files beside C# ones, so an index written before Languages existed
+/// is rebuilt rather than read as complete. Serves FR-3.
+pub const SCHEMA_VERSION: u32 = 2;
+/// Names both extractors and the exact Tree-sitter and grammar versions in
+/// one composite string.
+///
+/// One value covers both Languages rather than one per Language, so a change
+/// to any extractor or grammar rebuilds the whole index; the plan keys reuse
+/// on path and content hash only, and the grammar picked for a path is not
+/// part of that key. Any grammar change can move ranges or symbols, so a
+/// different value forces a full rebuild and marks the stored index stale.
+/// Serves FR-3.
+pub const PARSER_VERSION: &str =
+    "ingest-code-csharp-v1+ingest-code-typescript-v1/tree-sitter-0.25.10/c-sharp-0.23.5/typescript-0.23.2";
 /// Version of the Helper Protocol between `ingest-code` and a semantic
 /// helper. A response with another version is treated as an invalid helper,
 /// so semantic analysis becomes `unavailable` while syntax lookup keeps
-/// working. The query response currently reports the same number; FR-10 later
-/// gives the response its own version. See
+/// working. It is used only in helper requests and when validating helper
+/// responses, never printed as the envelope version. See
 /// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
-pub const PROTOCOL_VERSION: u32 = 1;
+/// Serves FR-9 and FR-10.
+pub const HELPER_PROTOCOL_VERSION: u32 = 1;
+/// Version of the Response Envelope, printed as `protocol_version` in every
+/// CLI response, errors included.
+///
+/// Kept apart from [`HELPER_PROTOCOL_VERSION`] so the envelope can change
+/// shape without a helper change, and the reverse. Version 2 is the
+/// per-Language shape: `capabilities.languages`, a `language` field on every
+/// shared list entry, and a `status` analysis block per Language. Serves FR-10.
+pub const RESPONSE_ENVELOPE_VERSION: u32 = 2;
+
+/// The programming language of a Source File.
+///
+/// It is decided by file extension alone, so the scanner, the index update and
+/// the query layer agree on it without reading the file. TSX is not a separate
+/// Language: `.tsx` files are `typescript`, and the extractor chooses the TSX
+/// grammar from the path without storing that choice anywhere. Serialized as
+/// the lowercase strings `csharp` and `typescript`, which is how a Language is
+/// stored and printed everywhere. Serves FR-3.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    /// C# Source Files: `.cs`.
+    Csharp,
+    /// TypeScript Source Files: `.ts`, `.tsx`, `.mts` and `.cts`.
+    Typescript,
+}
+impl Language {
+    /// Returns the Language of a Source File at `path`, or `None` when the
+    /// extension names no Source File.
+    ///
+    /// `.cs` matches in any letter case, as the scanner always matched it.
+    /// The TypeScript extensions match exactly, and `.js` and `.jsx` are not
+    /// Source Files, so JavaScript is never indexed. Serves FR-3.
+    pub fn from_path(path: &str) -> Option<Self> {
+        let ext = std::path::Path::new(path).extension()?.to_str()?;
+        if ext.eq_ignore_ascii_case("cs") {
+            return Some(Self::Csharp);
+        }
+        matches!(ext, "ts" | "tsx" | "mts" | "cts").then_some(Self::Typescript)
+    }
+    /// Returns the lowercase name the Language is stored and printed under,
+    /// `csharp` or `typescript`, for messages built outside serde. Serves FR-3.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Csharp => "csharp",
+            Self::Typescript => "typescript",
+        }
+    }
+}
 
 /// End offsets are exclusive. Lines are one-based; columns count UTF-8 bytes.
 ///
@@ -243,38 +303,48 @@ pub struct ParsedFile {
 /// Options that change what the index contains.
 ///
 /// Stored in [`IndexState`]; any change between runs forces a full rebuild,
-/// because reused file rows would otherwise reflect the old options.
-/// Serves FR-2 and FR-9.
+/// because reused file rows would otherwise reflect the old options. Helper
+/// paths and projects are keyed by [`Language`], because each Language has its
+/// own helper and project file; `configuration` and `target_framework` are
+/// MSBuild options and apply to C# only. The two maps default to empty when
+/// read, so the metadata of an index written before they existed still
+/// parses, and its older [`SCHEMA_VERSION`] then forces a rebuild instead of
+/// an "Invalid index metadata" error. Serves FR-2, FR-3 and FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct IndexSettings {
     /// Largest chunk in bytes before a declaration is split.
     pub max_chunk_bytes: usize,
     /// Whether generated files are indexed.
     pub include_generated: bool,
-    /// Whether to run the semantic helper.
+    /// Whether to run the semantic helpers.
     pub semantic: bool,
-    /// Path of the semantic helper, when one is configured.
-    pub helper: Option<String>,
-    /// Project or solution the helper loads, when one is chosen.
-    pub project: Option<String>,
-    /// Build configuration the helper analyzes, for example `Debug`.
+    /// Path of each Language's semantic helper; a Language without an entry
+    /// has no helper configured.
+    #[serde(default)]
+    pub helpers: BTreeMap<Language, String>,
+    /// Project the helper of each Language loads: a C# project or solution,
+    /// or a TypeScript `tsconfig.json`. A Language without an entry lets its
+    /// helper choose.
+    #[serde(default)]
+    pub projects: BTreeMap<Language, String>,
+    /// Build configuration the C# helper analyzes, for example `Debug`.
     pub configuration: String,
-    /// Target framework the helper analyzes, when one is chosen.
+    /// Target framework the C# helper analyzes, when one is chosen.
     pub target_framework: Option<String>,
-    /// Seconds before the helper is stopped and its analysis reported
+    /// Seconds before a helper is stopped and its analysis reported
     /// `unavailable`.
     pub semantic_timeout_seconds: u64,
 }
 impl Default for IndexSettings {
-    /// Syntax only, 8 KiB chunks, generated files excluded, `Debug`
-    /// configuration and a 120-second helper timeout.
+    /// Syntax only, 8 KiB chunks, generated files excluded, no helpers,
+    /// `Debug` configuration and a 120-second helper timeout.
     fn default() -> Self {
         Self {
             max_chunk_bytes: 8192,
             include_generated: false,
             semantic: false,
-            helper: None,
-            project: None,
+            helpers: BTreeMap::new(),
+            projects: BTreeMap::new(),
             configuration: "Debug".into(),
             target_framework: None,
             semantic_timeout_seconds: 120,
@@ -355,9 +425,11 @@ pub struct SemanticDeclaration {
 ///
 /// Describes exactly the file rows committed with it. The version stamps,
 /// settings and root decide whether the next run can reuse rows; the input
-/// hashes and helper fingerprint decide whether the snapshot is fresh. See
+/// hashes and helper fingerprints decide whether the snapshot is fresh. See
 /// docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
-/// Serves FR-2 and FR-9.
+/// Helper fingerprints and Semantic Analysis are keyed by [`Language`], so one
+/// Language's helper can fail or change without touching the other's result.
+/// Serves FR-2, FR-3 and FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexState {
     /// [`SCHEMA_VERSION`] that wrote this index.
@@ -376,10 +448,14 @@ pub struct IndexState {
     pub input_hashes: BTreeMap<String, String>,
     /// Settings the index was built with.
     pub settings: IndexSettings,
-    /// Fingerprint of the helper used, when one was configured.
-    pub helper_hash: Option<String>,
-    /// Semantic analysis stored with the snapshot.
-    pub semantics: SemanticAnalysis,
+    /// Fingerprint of each configured helper whose files could be read at
+    /// index time; a configured helper without an entry was unreadable.
+    #[serde(default)]
+    pub helper_hashes: BTreeMap<Language, String>,
+    /// Semantic Analysis stored with the snapshot, one entry for each
+    /// Language that has Source Files in it.
+    #[serde(default)]
+    pub semantic_analyses: BTreeMap<Language, SemanticAnalysis>,
 }
 /// Counts from one index run, reported to the caller.
 ///
@@ -414,6 +490,9 @@ pub struct Freshness {
 }
 /// What the current snapshot can answer, reported with every query.
 ///
+/// Syntax capabilities hold for every Language, so they stay single flags.
+/// Semantic capabilities differ by Language, because each Language has its own
+/// helper and its own Semantic Analysis, so they sit in `languages`.
 /// Serves FR-9 and FR-10.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Capabilities {
@@ -423,16 +502,30 @@ pub struct Capabilities {
     pub exact_lookup: bool,
     /// Text search over symbols and chunks is available. Always true.
     pub lexical_search: bool,
-    /// [`SemanticAnalysis::status`] of the snapshot.
-    pub semantic_status: String,
-    /// Resolved references are available.
-    pub resolved_references: bool,
-    /// A resolved call graph is available.
-    pub call_graph: bool,
-    /// Implementation edges are available.
-    pub implementations: bool,
+    /// Semantic capabilities of each Language that has Source Files in the
+    /// snapshot; a Language without Source Files has no entry.
+    pub languages: BTreeMap<Language, LanguageCapabilities>,
     /// Limits of the current answers, in plain text.
     pub coverage_notes: Vec<String>,
+}
+/// The semantic capabilities of one Language in the snapshot.
+///
+/// The three edge flags are true only when that Language's analysis is
+/// `complete` or `incomplete` and found at least one project, the rule the
+/// version 1 envelope applied to its single analysis. Serves FR-9 and FR-10.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LanguageCapabilities {
+    /// [`SemanticAnalysis::status`] of this Language: `disabled`,
+    /// `unavailable`, `incomplete` or `complete`.
+    pub semantic_status: String,
+    /// Version the Language's helper reported, when it ran.
+    pub helper_version: Option<String>,
+    /// Resolved references are available for this Language.
+    pub resolved_references: bool,
+    /// A resolved call graph is available for this Language.
+    pub call_graph: bool,
+    /// Implementation edges are available for this Language.
+    pub implementations: bool,
 }
 /// Where a query answer came from.
 ///
