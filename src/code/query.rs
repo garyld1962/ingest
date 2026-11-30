@@ -6,7 +6,10 @@
 //! come only from the stored index: no network, no API key, no embeddings and
 //! no LLM. Loading the snapshot does touch the working tree, though, to report
 //! freshness: [`Snapshot::load`] reads and hashes the current repository
-//! inputs, and runs `dotnet --list-sdks` when a semantic helper is configured.
+//! inputs and fingerprints each configured semantic helper. That runs
+//! `dotnet --list-sdks` only when a C# helper is configured; a TypeScript
+//! helper is fingerprinted by reading and hashing its entry file, which starts
+//! no process.
 //! When semantic analysis is `unavailable` or `incomplete`, syntax lookup still
 //! works and the envelope reports the degraded status. See
 //! docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md.
@@ -132,10 +135,12 @@ impl Snapshot {
     ///
     /// Loading is not a pure index read. To report freshness it calls
     /// [`freshness`], which rescans the repository under `root`, reads and
-    /// hashes the current inputs, and, when the index was built with a
-    /// semantic helper, fingerprints that helper, which runs
-    /// `dotnet --list-sdks`. The scan result only fills [`Snapshot::freshness`];
-    /// query results still come from the stored index alone.
+    /// hashes the current inputs, and fingerprints each semantic helper the
+    /// index was built with. That runs `dotnet --list-sdks` only for a C#
+    /// helper; a TypeScript helper is fingerprinted by reading and hashing its
+    /// entry file, which starts no process. The scan result only fills
+    /// [`Snapshot::freshness`]; query results still come from the stored index
+    /// alone. Serves FR-3 and FR-9.
     pub fn load(root: &Path) -> Result<Self> {
         let store = CodeStore::read(root)?;
         let (state, files) = store.snapshot()?;
