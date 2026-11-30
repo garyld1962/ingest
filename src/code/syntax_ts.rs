@@ -438,6 +438,12 @@ impl Extractor<'_> {
     /// `const_function` Symbol's range covers the whole `const` statement.
     /// That matches the C# extractor, whose declaration range includes the
     /// modifiers.
+    ///
+    /// The declaration also starts at the first decorator of a class member,
+    /// found by [`decorated_start`], so the signature, both ranges, the
+    /// `symbol` Chunk and the documentation lookup all begin there. A JSDoc
+    /// block sits above the decorators, not above the member's name, and
+    /// FR-4 requires that block to attach.
     fn add_symbol(
         &mut self,
         node: Node<'_>,
@@ -493,10 +499,11 @@ impl Extractor<'_> {
             _ => node.child_by_field_name("body"),
         };
         let signature_end = body.map_or(declaration.end_byte(), |n| n.start_byte());
-        let signature = source[declaration.start_byte()..signature_end]
+        let declaration_start = decorated_start(declaration);
+        let signature = source[declaration_start..signature_end]
             .trim_end()
             .to_string();
-        let (start, documentation) = documentation(source, declaration.start_byte());
+        let (start, documentation) = documentation(source, declaration_start);
         let end = declaration.end_byte();
         let mut boundaries = vec![];
         collect_boundaries(declaration, &mut boundaries);
@@ -523,11 +530,7 @@ impl Extractor<'_> {
             language: "typescript".into(),
             partial: false,
             source_range: SourceRange::new(source, start, declaration.end_byte()),
-            declaration_range: SourceRange::new(
-                source,
-                declaration.start_byte(),
-                declaration.end_byte(),
-            ),
+            declaration_range: SourceRange::new(source, declaration_start, declaration.end_byte()),
             enclosing: enclosing.to_vec(),
         });
         Added {
@@ -598,6 +601,26 @@ fn anchor(node: Node<'_>) -> Node<'_> {
         }
     }
     node
+}
+
+/// Returns the byte where `declaration` starts once the decorators written
+/// above it are counted.
+///
+/// The grammar keeps the decorators of a class, of an exported declaration
+/// and of a field inside that node, so its start already covers them. The
+/// decorators of a method, accessor or method signature in a class body are
+/// separate sibling nodes placed before it, and this walks back over them.
+/// The walk stops at the first sibling that is not a decorator, a comment
+/// included, so only an unbroken run of decorators joins the declaration.
+/// Checking the siblings of every declaration, instead of testing for a class
+/// member first, needs no list of member node kinds; a declaration that is
+/// not a class member never has a decorator sibling.
+fn decorated_start(declaration: Node<'_>) -> usize {
+    let mut first = declaration;
+    while let Some(previous) = first.prev_sibling().filter(|p| p.kind() == "decorator") {
+        first = previous;
+    }
+    first.start_byte()
 }
 
 /// Finds the `/** */` block directly above a declaration that starts at byte

@@ -161,6 +161,86 @@ fn ts_jsdoc_block_attaches_as_documentation() {
     assert_eq!(named(&file, "bare")[0].documentation, "");
 }
 
+/// A JSDoc block above a decorated method, and above a decorated arrow
+/// field, becomes that member's documentation, and the member's ranges,
+/// signature and `symbol` Chunk start at its first decorator. Serves FR-4.
+#[test]
+fn ts_jsdoc_attaches_above_decorated_members() {
+    let source = "\
+class Panel {
+  /** Saves the panel. */
+  @log
+  @bound()
+  save(): void {}
+
+  /** Handles a click. */
+  @bound
+  onClick = (e: number) => e;
+
+  @log
+  bare(): void {}
+}
+";
+    let file = parse_typescript("src/panel.ts", source, 256).unwrap();
+    let cases = [
+        (
+            "save",
+            "/** Saves the panel. */",
+            "@log\n  @bound()\n  save(): void {}",
+        ),
+        (
+            "onClick",
+            "/** Handles a click. */",
+            "@bound\n  onClick = (e: number) => e",
+        ),
+        ("bare", "", "@log\n  bare(): void {}"),
+    ];
+    for (name, doc, declaration) in cases {
+        let symbol = named(&file, name)[0];
+        assert_eq!(symbol.documentation.trim_end(), doc, "{name}");
+        let range = &symbol.declaration_range;
+        assert_eq!(
+            &source[range.start_byte..range.end_byte],
+            declaration,
+            "{name}"
+        );
+        assert!(symbol.signature.starts_with('@'), "{name}");
+        let expected_start = if doc.is_empty() {
+            range.start_byte
+        } else {
+            source.find(doc).unwrap()
+        };
+        assert_eq!(symbol.source_range.start_byte, expected_start, "{name}");
+        let chunks: Vec<_> = file
+            .chunks
+            .iter()
+            .filter(|c| c.symbol_id.as_deref() == Some(&symbol.id))
+            .collect();
+        assert_eq!(chunks.len(), 1, "{name}");
+        assert_eq!(chunks[0].strategy, "symbol", "{name}");
+        assert_eq!(
+            chunks[0].text,
+            &source[symbol.source_range.start_byte..symbol.source_range.end_byte],
+            "{name}"
+        );
+    }
+    let mut ranges: Vec<_> = file
+        .chunks
+        .iter()
+        .map(|c| (c.range.start_byte, c.range.end_byte))
+        .collect();
+    ranges.sort_unstable();
+    let mut covered = 0;
+    for (start, end) in ranges {
+        assert_eq!(start, covered, "Chunks leave no gap or overlap");
+        covered = end;
+    }
+    assert!(!file
+        .chunks
+        .iter()
+        .any(|c| c.strategy == "type_context" && c.text.contains('@')));
+}
+
 /// Collects every string in `value` except those under `path`, `source` and
 /// `text`, which hold the file name and raw source bytes.
 fn strings_outside_source(value: &Value, out: &mut Vec<String>) {
