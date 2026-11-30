@@ -192,3 +192,148 @@ fn tsx_file_parses_jsx_and_reports_typescript() {
     strings_outside_source(&json, &mut strings);
     assert!(strings.iter().all(|s| !s.to_lowercase().contains("tsx")));
 }
+
+/// Named, default, namespace and type-only `import` statements each become an
+/// import Chunk, and no declaration Chunk overlaps any of them (ontology F21).
+#[test]
+fn ts_imports_are_import_chunks() {
+    let statements = [
+        "import { a, b as c } from \"./a\";",
+        "import d from \"./d\";",
+        "import * as ns from \"./ns\";",
+        "import type { T } from \"./t\";",
+    ];
+    let source = format!(
+        "{}\nexport function use(): T {{ return a; }}\n",
+        statements.join("\n")
+    );
+    let file = parse_typescript("src/use.ts", &source, 256).unwrap();
+    let imports: Vec<_> = file.imports.iter().map(|c| c.text.as_str()).collect();
+    assert_eq!(imports, statements);
+    assert!(file.imports.iter().all(|c| c.strategy == "import"));
+    assert!(!file.chunks.is_empty());
+    for chunk in &file.chunks {
+        assert_ne!(chunk.strategy, "import");
+        for import in &file.imports {
+            assert!(
+                chunk.range.end_byte <= import.range.start_byte
+                    || chunk.range.start_byte >= import.range.end_byte,
+                "declaration Chunk {:?} overlaps import {:?}",
+                chunk.text,
+                import.text
+            );
+        }
+    }
+}
+
+/// A call and a `new` expression each become an unresolved call
+/// Relationship owned by the enclosing function.
+#[test]
+fn ts_calls_and_new_are_unresolved_candidates() {
+    let source = "function run() { helper(1); const w = new Widget(); }\n";
+    let file = parse_typescript("src/run.ts", source, 256).unwrap();
+    let run = &named(&file, "run")[0].id;
+    let targets: Vec<_> = file
+        .relationships
+        .iter()
+        .map(|r| r.target_name.as_str())
+        .collect();
+    assert_eq!(targets, ["helper", "Widget"]);
+    for r in &file.relationships {
+        assert_eq!(r.kind, "call");
+        assert!(!r.resolved);
+        assert!(r.target_id.is_none());
+        assert_eq!(r.source_id.as_ref(), Some(run));
+    }
+}
+
+/// A function longer than `max_bytes` splits between statements, and its
+/// Chunks joined in order are exactly the function's bytes.
+#[test]
+fn ts_oversized_function_splits_on_statements() {
+    let body: String = (0..12).map(|i| format!("  let v{i} = {i};\n")).collect();
+    let source = format!("export function long() {{\n{body}  return v0;\n}}\n");
+    let file = parse_typescript("src/long.ts", &source, 40).unwrap();
+    let long = named(&file, "long")[0];
+    let chunks: Vec<_> = file
+        .chunks
+        .iter()
+        .filter(|c| c.symbol_id.as_deref() == Some(long.id.as_str()))
+        .collect();
+    assert!(chunks.len() > 1);
+    assert!(chunks.iter().any(|c| c.strategy == "syntax_split"));
+    assert!(chunks.iter().all(|c| c.strategy != "text_split"));
+    assert!(chunks.iter().all(|c| c.text.len() <= 40));
+    let joined: String = chunks.iter().map(|c| c.text.as_str()).collect();
+    let range = &long.source_range;
+    assert_eq!(joined, &source[range.start_byte..range.end_byte]);
+}
+
+/// Every Chunk's text is the raw source over its range, for a byte-order
+/// mark, CRLF line endings, emoji and JSX, at a roomy and a tight size limit.
+#[test]
+fn ts_chunk_text_equals_source_bytes() {
+    let sources = [
+        (
+            "src/bom.ts",
+            "\u{feff}import x from \"y\";\n/** Doc. */\nexport class A {\n  n = 1;\n  m() { return x; }\n}\n",
+        ),
+        (
+            "src/crlf.ts",
+            "import { f } from \"./f\";\r\nclass A {\r\n  m(): void {\r\n    f();\r\n  }\r\n}\r\nenum E {\r\n  One,\r\n}\r\n",
+        ),
+        (
+            "src/emoji.ts",
+            "// 🚀 rocket\nimport { 发射 } from \"./🚀\";\nexport function launch() {\n  return \"🎉 done ✨\"; // 🛰️\n}\nnamespace N { /* 🌍 */ export const go = () => \"🏁\"; }\n",
+        ),
+        (
+            "src/App.tsx",
+            "import React from \"react\";\nexport const App = () => <div className=\"x\">héllo 👋</div>;\nexport function Card() {\n  return <section>{\"ok\"}</section>;\n}\n",
+        ),
+    ];
+    for (path, source) in sources {
+        for max_bytes in [256, 7] {
+            let file = parse_typescript(path, source, max_bytes).unwrap();
+            assert!(!file.chunks.is_empty(), "{path} has Chunks");
+            assert!(!file.imports.is_empty(), "{path} has imports");
+            for chunk in file.chunks.iter().chain(&file.imports) {
+                let (start, end) = (chunk.range.start_byte, chunk.range.end_byte);
+                assert!(source.is_char_boundary(start), "{path} start {start}");
+                assert!(source.is_char_boundary(end), "{path} end {end}");
+                assert_eq!(chunk.text, &source[start..end], "{path}");
+                assert!(chunk.text.len() <= max_bytes, "{path}");
+            }
+        }
+    }
+}
+
+/// A syntax error still returns `Ok`, flags the error in a Diagnostic and
+/// covers the whole file with `syntax_error_fallback` Chunks.
+#[test]
+fn ts_broken_syntax_uses_labelled_fallback() {
+    let source = "export function ok() {}\nfunction broken( { 中\n";
+    let file = parse_typescript("src/broken.ts", source, 16).unwrap();
+    assert!(file
+        .diagnostics
+        .iter()
+        .any(|d| d.origin == "tree-sitter" && d.message.starts_with("Syntax errors")));
+    let fallback: String = file
+        .chunks
+        .iter()
+        .filter(|c| c.strategy == "syntax_error_fallback")
+        .map(|c| c.text.as_str())
+        .collect();
+    assert_eq!(fallback, source);
+}
+
+/// A file holding only a comment is valid: it returns `Ok`, has no Symbols
+/// and no Diagnostics, and is still covered by Chunks.
+#[test]
+fn ts_file_without_declarations_is_valid() {
+    let source = "// Nothing is declared here.\n";
+    let file = parse_typescript("src/empty.ts", source, 256).unwrap();
+    assert!(file.symbols.is_empty());
+    assert!(file.diagnostics.is_empty());
+    let joined: String = file.chunks.iter().map(|c| c.text.as_str()).collect();
+    assert_eq!(joined, source);
+}

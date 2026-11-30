@@ -24,8 +24,22 @@
 //! each declaration keeps its own record. The `typescript` literal also keeps
 //! a TypeScript class apart from a C# class with the same scope and name.
 //!
-//! Chunks, imports and call candidates are not produced yet; Task 6 of
-//! docs/plans/ingest-code-typescript-m2.md adds them.
+//! Chunks follow the C# extractor's byte-exact contract: every Chunk's
+//! `text` is the raw slice of the source over its own [`SourceRange`], with no
+//! Markdown normalization, trimming or line-ending change. Classes, abstract
+//! classes, interfaces, enums and namespaces get a `type_header` Chunk up to
+//! their body and `type_context` Chunks for the body text between the
+//! declarations inside it, while every other Symbol gets one `symbol` Chunk.
+//! Oversized Chunks split at statement and member ends (`syntax_split`), then
+//! at a UTF-8 character boundary (`text_split`). A file with syntax errors is
+//! also covered whole by `syntax_error_fallback` Chunks, and a non-empty file
+//! with no Chunks by `file` Chunks, the same labels the C# extractor uses.
+//!
+//! Each ESM `import` statement becomes an import Chunk in
+//! [`ParsedFile::imports`], never a declaration Chunk (ontology F21). Each call
+//! and `new` expression becomes an unresolved call Relationship owned by the
+//! nearest enclosing Symbol, because syntax alone cannot bind a name to a
+//! declaration.
 
 use super::model::*;
 use super::syntax::{compact, join, normalize_scope, text};
@@ -42,7 +56,12 @@ use tree_sitter::{Node, Parser};
 /// and must be at least 4, the same rule as
 /// [`parse_csharp`](super::syntax::parse_csharp), so both extractors accept
 /// the same settings. When the tree has errors, declarations are kept as best
-/// effort and a warning Diagnostic is added.
+/// effort, a warning Diagnostic is added, and the whole file is also
+/// emitted as `syntax_error_fallback` Chunks so no source is lost. The
+/// warning severity and the fallback labels match `parse_csharp`, as the plan
+/// requires for the TypeScript fallbacks. A non-empty file that yields no
+/// Chunks, such as one holding only a comment or only imports, is covered by
+/// `file` Chunks instead.
 ///
 /// # Errors
 ///
@@ -65,6 +84,7 @@ pub fn parse_typescript(path: &str, source: &str, max_bytes: usize) -> Result<Pa
     let mut extractor = Extractor {
         source,
         path,
+        max_bytes,
         file: ParsedFile {
             path: path.into(),
             content_hash: hash_bytes(source.as_bytes()),
@@ -77,15 +97,19 @@ pub fn parse_typescript(path: &str, source: &str, max_bytes: usize) -> Result<Pa
         },
         occurrences: BTreeMap::new(),
     };
-    extractor.visit(tree.root_node(), "", &[]);
+    extractor.visit(tree.root_node(), "", &[], None);
     if tree.root_node().has_error() {
         extractor.file.diagnostics.push(Diagnostic {
             path: Some(path.into()),
             range: Some(SourceRange::new(source, 0, source.len())),
             severity: "warning".into(),
-            message: "Syntax errors: declarations are best-effort".into(),
+            message: "Syntax errors: declarations are best-effort; fallback chunks preserve source"
+                .into(),
             origin: "tree-sitter".into(),
         });
+        extractor.add_chunks(0, source.len(), None, "syntax_error_fallback", &[]);
+    } else if extractor.file.chunks.is_empty() && !source.is_empty() {
+        extractor.add_chunks(0, source.len(), None, "file", &[]);
     }
     Ok(extractor.file)
 }
@@ -149,6 +173,16 @@ fn is_container(k: &str) -> bool {
     matches!(k, "class" | "abstract_class" | "interface" | "namespace")
 }
 
+/// Returns true for Symbol kinds that get a `type_header` Chunk and
+/// `type_context` Chunks instead of one Chunk over their whole body.
+///
+/// These are the containers plus `enum`, whose body holds members that are
+/// not Symbols. Chunking the body apart from the header means retrieving a
+/// large class does not pull in every method body, as in the C# extractor.
+fn has_header(k: &str) -> bool {
+    is_container(k) || k == "enum"
+}
+
 /// The state of one walk over one file's syntax tree.
 ///
 /// Serves FR-4.
@@ -157,6 +191,8 @@ struct Extractor<'a> {
     source: &'a str,
     /// The repository-relative path, stored on records and hashed into ids.
     path: &'a str,
+    /// The most bytes one Chunk may hold, at least 4.
+    max_bytes: usize,
     /// The records gathered so far, returned by [`parse_typescript`].
     file: ParsedFile,
     /// How many declarations with each `logical_id` this file has seen so
@@ -166,36 +202,186 @@ struct Extractor<'a> {
 }
 
 impl Extractor<'_> {
-    /// Visits `node` and its descendants, adding a Symbol for each
-    /// declaration.
+    /// Visits `node` and its descendants, adding Symbols, Chunks, imports and
+    /// call Relationships.
     ///
     /// `scope` is the dotted qualified name of the nearest enclosing
-    /// namespace or container type, and `enclosing` lists those containers
-    /// from outermost to innermost. Each call takes copies so a sibling never
-    /// sees scope pushed by an earlier sibling.
-    fn visit(&mut self, node: Node<'_>, scope: &str, enclosing: &[EnclosingContext]) {
+    /// namespace or container type, `enclosing` lists those containers from
+    /// outermost to innermost, and `owner` is the id of the nearest enclosing
+    /// Symbol, used as the source of call Relationships. Each call takes
+    /// copies so a sibling never sees scope pushed by an earlier sibling.
+    ///
+    /// A type's `type_context` Chunks are added after its children are
+    /// visited, because the gaps between members are taken from the Source
+    /// Ranges of the Symbols those children added. That finds members wrapped
+    /// in `export` or `declare` inside a namespace without matching each
+    /// wrapper by hand.
+    fn visit(
+        &mut self,
+        node: Node<'_>,
+        scope: &str,
+        enclosing: &[EnclosingContext],
+        owner: Option<&str>,
+    ) {
         let mut scope = scope.to_string();
         let mut enclosing = enclosing.to_vec();
+        let mut owner = owner.map(str::to_string);
+        if node.kind() == "import_statement" {
+            let first = self.file.chunks.len();
+            self.add_chunks(node.start_byte(), node.end_byte(), None, "import", &[]);
+            self.file.imports.extend(self.file.chunks.drain(first..));
+        }
+        let mut context = None;
         if let Some(k) = kind(node, self.source) {
-            let (qualified_name, signature) = self.add_symbol(node, k, &scope, &enclosing);
+            let added = self.add_symbol(node, k, &scope, &enclosing);
             if is_container(k) {
-                scope = qualified_name;
+                scope = added.qualified_name;
                 enclosing.push(EnclosingContext {
                     kind: k.into(),
                     qualified_name: scope.clone(),
-                    signature,
+                    signature: added.signature,
                     range: SourceRange::new(self.source, node.start_byte(), node.end_byte()),
                 });
             }
+            if let Some(body_start) = added.body_start.filter(|_| has_header(k)) {
+                context = Some((
+                    added.id.clone(),
+                    body_start,
+                    added.end,
+                    self.file.symbols.len(),
+                    added.boundaries,
+                ));
+            }
+            owner = Some(added.id);
+        }
+        if matches!(node.kind(), "call_expression" | "new_expression") {
+            let target = node
+                .child_by_field_name("function")
+                .or_else(|| node.child_by_field_name("constructor"))
+                .map_or("new", |n| text(n, self.source));
+            self.file.relationships.push(Relationship {
+                kind: "call".into(),
+                source_id: owner.clone(),
+                target_id: None,
+                target_name: target.into(),
+                path: self.path.into(),
+                range: SourceRange::new(self.source, node.start_byte(), node.end_byte()),
+                resolved: false,
+                reason: Some("Syntax candidate; project analysis required".into()),
+                project: None,
+            });
         }
         let mut cursor = node.walk();
         for n in node.named_children(&mut cursor) {
-            self.visit(n, &scope, &enclosing);
+            self.visit(n, &scope, &enclosing, owner.as_deref());
+        }
+        if let Some((id, body_start, end, first, boundaries)) = context {
+            self.add_context(&id, body_start, end, first, &boundaries);
         }
     }
 
-    /// Adds the Symbol of kind `k` declared by `node` and returns its
-    /// qualified name and signature.
+    /// Covers a type's body from `body_start` to `end` with `type_context`
+    /// Chunks, skipping the ranges of the Symbols added from index `first`
+    /// on, which are the declarations inside the body and have Chunks of
+    /// their own.
+    ///
+    /// A Symbol nested in another Symbol's range, such as a function declared
+    /// inside a method, is skipped by keeping `gap` at the furthest end seen.
+    fn add_context(
+        &mut self,
+        id: &str,
+        body_start: usize,
+        end: usize,
+        first: usize,
+        boundaries: &[usize],
+    ) {
+        let members: Vec<(usize, usize)> = self.file.symbols[first..]
+            .iter()
+            .map(|s| (s.source_range.start_byte, s.source_range.end_byte))
+            .collect();
+        let mut gap = body_start;
+        for (start, member_end) in members {
+            let start = start.max(gap);
+            self.add_chunks(gap, start, Some(id), "type_context", boundaries);
+            gap = gap.max(member_end);
+        }
+        self.add_chunks(gap, end, Some(id), "type_context", boundaries);
+    }
+
+    /// Builds one Chunk over `source[start..end]` for an owning Symbol.
+    ///
+    /// The text is the exact source slice and is never trimmed or normalized.
+    /// The id hashes the path, the owning Symbol id, the byte range and the
+    /// strategy, separated by NUL bytes, the same formula as the C# extractor.
+    fn chunk(&self, start: usize, end: usize, symbol_id: Option<&str>, strategy: &str) -> Chunk {
+        Chunk {
+            id: hash_bytes(
+                format!(
+                    "{}\0{}\0{start}\0{end}\0{strategy}",
+                    self.path,
+                    symbol_id.unwrap_or("")
+                )
+                .as_bytes(),
+            ),
+            symbol_id: symbol_id.map(str::to_string),
+            path: self.path.into(),
+            range: SourceRange::new(self.source, start, end),
+            text: self.source[start..end].into(),
+            strategy: strategy.into(),
+        }
+    }
+
+    /// Covers `source[start..end]` with Chunks of at most `max_bytes` bytes
+    /// each, leaving no gaps and no overlaps.
+    ///
+    /// When the remaining range fits, the last Chunk takes `strategy`.
+    /// Otherwise it splits at the furthest boundary in `boundaries` that
+    /// fits, labelled `syntax_split`, or at the byte limit, labelled
+    /// `text_split`, moved back to a UTF-8 character boundary. Every piece of
+    /// `syntax_error_fallback` keeps that label. These are the C# extractor's
+    /// rules; the C# method belongs to its own extractor state, so this copy
+    /// keeps `src/code/syntax.rs` unchanged, as the plan's visibility-only
+    /// rule for that file requires.
+    fn add_chunks(
+        &mut self,
+        mut start: usize,
+        end: usize,
+        owner: Option<&str>,
+        strategy: &str,
+        boundaries: &[usize],
+    ) {
+        while start < end {
+            let limit = start.saturating_add(self.max_bytes).min(end);
+            let (mut split, label) = if limit == end {
+                (end, strategy)
+            } else if let Some(b) = boundaries
+                .iter()
+                .copied()
+                .filter(|b| *b > start && *b <= limit)
+                .max()
+            {
+                (b, "syntax_split")
+            } else {
+                (limit, "text_split")
+            };
+            while !self.source.is_char_boundary(split) {
+                split -= 1;
+            }
+            let label = if strategy == "syntax_error_fallback" {
+                strategy
+            } else {
+                label
+            };
+            self.file
+                .chunks
+                .push(self.chunk(start, split, owner, label));
+            start = split;
+        }
+    }
+
+    /// Adds the Symbol of kind `k` declared by `node`, with its `symbol` or
+    /// `type_header` Chunks, and returns what [`Extractor::visit`] needs to
+    /// finish it.
     ///
     /// The qualified name spells generic parameters by name, as in
     /// `Box<T>.run`, while the identity name replaces them with a count, so
@@ -211,7 +397,7 @@ impl Extractor<'_> {
         k: &str,
         scope: &str,
         enclosing: &[EnclosingContext],
-    ) -> (String, String) {
+    ) -> Added {
         let source = self.source;
         let name = node
             .child_by_field_name("name")
@@ -264,8 +450,22 @@ impl Extractor<'_> {
             .trim_end()
             .to_string();
         let (start, documentation) = documentation(source, declaration.start_byte());
+        let end = declaration.end_byte();
+        let mut boundaries = vec![];
+        collect_boundaries(declaration, &mut boundaries);
+        let chunk_end = if has_header(k) && body.is_some() {
+            signature_end
+        } else {
+            end
+        };
+        let strategy = if has_header(k) {
+            "type_header"
+        } else {
+            "symbol"
+        };
+        self.add_chunks(start, chunk_end, Some(&id), strategy, &boundaries);
         self.file.symbols.push(Symbol {
-            id,
+            id: id.clone(),
             logical_id,
             name,
             qualified_name: qualified_name.clone(),
@@ -283,7 +483,55 @@ impl Extractor<'_> {
             ),
             enclosing: enclosing.to_vec(),
         });
-        (qualified_name, signature)
+        Added {
+            id,
+            qualified_name,
+            signature,
+            body_start: body.map(|b| b.start_byte()),
+            end,
+            boundaries,
+        }
+    }
+}
+
+/// What [`Extractor::add_symbol`] hands back to [`Extractor::visit`] about the
+/// Symbol it added.
+struct Added {
+    /// The new Symbol's id, the owner of calls and Chunks inside it.
+    id: String,
+    /// The qualified name, which becomes the scope of nested declarations.
+    qualified_name: String,
+    /// The declaration text up to its body, stored on enclosing contexts.
+    signature: String,
+    /// Where the body starts, or `None` for a declaration without one.
+    body_start: Option<usize>,
+    /// Where the declaration ends, including any `export` wrapper.
+    end: usize,
+    /// The split points found under the declaration, reused for its
+    /// `type_context` Chunks.
+    boundaries: Vec<usize>,
+}
+
+/// Collects the end offsets of every statement, declaration, class member,
+/// block and switch case under `node`.
+///
+/// [`Extractor::add_chunks`] prefers these offsets as split points, so an
+/// oversized function splits between statements before it falls back to a
+/// byte split. The C# collector matches C# node names, which differ from the
+/// TypeScript grammar's (`statement_block`, `lexical_declaration`,
+/// `method_definition`), so this one is separate.
+fn collect_boundaries(node: Node<'_>, out: &mut Vec<usize>) {
+    let k = node.kind();
+    if k.ends_with("statement")
+        || k.ends_with("declaration")
+        || k.ends_with("definition")
+        || matches!(k, "statement_block" | "switch_case" | "switch_default")
+    {
+        out.push(node.end_byte());
+    }
+    let mut cursor = node.walk();
+    for n in node.named_children(&mut cursor) {
+        collect_boundaries(n, out);
     }
 }
 
