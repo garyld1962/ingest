@@ -55,15 +55,17 @@ struct Cli {
 /// its freshness. Serves FR-9 and FR-10.
 #[derive(Subcommand)]
 enum Commands {
-    /// Scans C# files and transactionally updates `.ingest-code/index.sqlite`.
+    /// Scans C# and TypeScript Source Files and transactionally updates
+    /// `.ingest-code/index.sqlite`.
     ///
+    /// `--semantic` runs the helper of each Language that has one configured.
     /// Each Language has its own helper flag. `--helper` is kept as the older
     /// spelling of `--csharp-helper`; giving both is an argument error rather
     /// than one silently winning. `--project`, `--configuration` and
     /// `--target-framework` stay C# options, and `--ts-project` names the
     /// TypeScript project. Serves FR-3 and FR-9.
     #[command(
-        about = "Scan C# files and transactionally update .ingest-code/index.sqlite",
+        about = "Scan C# and TypeScript Source Files and transactionally update .ingest-code/index.sqlite; --semantic runs each configured Language's helper",
         long_about = None
     )]
     Index {
