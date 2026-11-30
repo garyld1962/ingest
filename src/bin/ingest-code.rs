@@ -81,11 +81,13 @@ enum Commands {
         /// Index generated, vendor and build-output files that are skipped by default.
         #[arg(long, help = None, long_help = None)]
         include_generated: bool,
-        /// Run semantic analysis by loading projects through the Roslyn helper.
-        /// Off by default so that plain indexing never starts a helper process.
+        /// Run semantic analysis by starting the helper of each Language that
+        /// has one configured: the Roslyn helper for C# and the TypeScript
+        /// helper for TypeScript. Off by default so that plain indexing never
+        /// starts a helper process.
         #[arg(
             long,
-            help = "Explicitly load projects through Roslyn/MSBuild design-time evaluation",
+            help = "Run each configured Language's semantic helper (Roslyn/MSBuild for C#, the TypeScript helper for TypeScript)",
             long_help = None
         )]
         semantic: bool,
