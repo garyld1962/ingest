@@ -77,7 +77,6 @@ If the crate does not compile, if either grammar fails to load, or if `Cargo.loc
 - `sh -c 'test "$(grep -c "^name = \"tree-sitter\"$" Cargo.lock)" -eq 1'` exits 0
 - `cargo build --locked --bins` exits 0
 - `sh -c 'cargo test --locked --test code_ts_syntax -- --exact typescript_grammar_loads tsx_grammar_loads 2>&1 | grep -q "2 passed"'` exits 0
-- `sh -c '! git diff --name-only e914400 -- src | grep -q .'` exits 0
 
 ## Task 2: Capture golden C# Symbol, logical and Chunk ids
 
@@ -105,7 +104,7 @@ Write the golden file once with `INGEST_CODE_WRITE_GOLDEN=1`, then run the test 
 - `jq -e '[.files[].chunks[].strategy] | (index("syntax_split") != null) and (index("syntax_error_fallback") != null)' tests/fixtures/code/csharp-golden-ids.json` exits 0
 - `jq -e '[.files[].max_chunk_bytes] | unique == [256, 8192]' tests/fixtures/code/csharp-golden-ids.json` exits 0
 - `sh -c 'cargo test --locked --test golden_csharp_ids -- --exact csharp_ids_match_golden 2>&1 | grep -q "1 passed"'` exits 0
-- `sh -c '! git diff --name-only e914400 -- src | grep -q .'` exits 0
+- `sh -c 'test -z "$(git log --format=%H e914400..$(git log --format=%H --diff-filter=A -1 -- tests/fixtures/code/csharp-golden-ids.json) -- src)"'` exits 0
 - `cargo test --locked --test real_documents` exits 0
 
 ## Task 3: Record the Milestone 2 decisions
