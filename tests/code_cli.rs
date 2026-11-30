@@ -412,3 +412,79 @@ fn lookup_commands_return_both_languages() {
         assert_eq!(paths.len(), 2, "{args:?}");
     }
 }
+
+/// Runs `ingest-code` with every provider key and endpoint variable removed,
+/// asserts success and parses stdout.
+fn run_offline(root: &Path, args: &[&str]) -> Value {
+    let out = Command::new(env!("CARGO_BIN_EXE_ingest-code"))
+        .arg("--root")
+        .arg(root)
+        .args(args)
+        .env_remove("ANTHROPIC_API_KEY")
+        .env_remove("OPENAI_API_KEY")
+        .env_remove("GITHUB_TOKEN")
+        .env_remove("OLLAMA_HOST")
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{args:?}: {}",
+        String::from_utf8_lossy(&out.stdout)
+    );
+    serde_json::from_slice(&out.stdout).unwrap()
+}
+
+/// The set of Languages among the paths in `items`, read from `field`.
+fn languages_in(
+    items: &Value,
+    field: impl Fn(&Value) -> &Value,
+) -> std::collections::BTreeSet<&'static str> {
+    items
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| language_of(field(item).as_str().unwrap()))
+        .collect()
+}
+
+#[test]
+fn mixed_syntax_navigation_needs_no_provider_or_key() {
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    let both = std::collections::BTreeSet::from(["csharp", "typescript"]);
+    let index = run_offline(root.path(), &["index"]);
+    let indexed: std::collections::BTreeSet<_> = index["capabilities"]["languages"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(indexed, both);
+    let status = run_offline(root.path(), &["status"]);
+    let analysed: std::collections::BTreeSet<_> = status["data"]["analysis"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .inspect(|(_, block)| assert!(block["status"].is_string()))
+        .map(|(language, _)| language.as_str())
+        .collect();
+    assert_eq!(analysed, both);
+    assert_eq!(status["data"]["files"], 4);
+    for args in [
+        vec!["outline"],
+        vec!["search", "Shared"],
+        vec!["find-symbol", "Shared"],
+    ] {
+        let response = run_offline(root.path(), &args);
+        assert_eq!(
+            languages_in(&response["data"]["items"], |item| &item["path"]),
+            both,
+            "{args:?}"
+        );
+    }
+    let context = run_offline(root.path(), &["context", "Shared", "--budget", "1000"]);
+    assert_eq!(
+        languages_in(&context["data"]["items"], |item| &item["chunk"]["path"]),
+        both
+    );
+}

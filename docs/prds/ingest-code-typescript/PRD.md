@@ -262,38 +262,38 @@ Milestone 1
       `src/` or `helpers/`.
 
 Milestone 2
-- [ ] A `.cs` file is indexed with Language `csharp`; `.ts`, `.tsx`, `.mts`
+- [x] A `.cs` file is indexed with Language `csharp`; `.ts`, `.tsx`, `.mts`
       and `.cts` files are indexed with Language `typescript`; no record,
       flag or output contains a `tsx` language value (F3).
-- [ ] A `.js` file in the repository is not indexed.
-- [ ] Every C# Symbol id, logical identity and Chunk id produced for the
+- [x] A `.js` file in the repository is not indexed.
+- [x] Every C# Symbol id, logical identity and Chunk id produced for the
       existing C# test fixtures is identical before and after this work (F6).
-- [ ] Two TypeScript overload signatures and their implementation share one
+- [x] Two TypeScript overload signatures and their implementation share one
       logical identity and have three distinct Symbol ids and Source Ranges;
       two C# overloads still have different logical identities (F6).
-- [ ] A C# class and a TypeScript class with the same scope and name have
+- [x] A C# class and a TypeScript class with the same scope and name have
       different logical identities (F6).
-- [ ] Two Source Files cannot share a path in one Snapshot; re-indexing a
+- [x] Two Source Files cannot share a path in one Snapshot; re-indexing a
       changed file replaces its row (F2).
-- [ ] For every Chunk in the TypeScript fixtures, the Chunk text equals the
+- [x] For every Chunk in the TypeScript fixtures, the Chunk text equals the
       file bytes over its Source Range, including in files with a byte-order
       mark, CRLF line endings, emoji and JSX (F7, F9).
-- [ ] A Source Range with an end beyond the file length, or an end that
+- [x] A Source Range with an end beyond the file length, or an end that
       splits a multi-byte character, is rejected (F9).
-- [ ] Renaming `a.ts` to `a.tsx` with identical content causes one deletion
+- [x] Renaming `a.ts` to `a.tsx` with identical content causes one deletion
       and one fresh parse, never a reused parse.
-- [ ] `node_modules/`, `dist/`, `build/`, `coverage/` and `*.d.ts` are
+- [x] `node_modules/`, `dist/`, `build/`, `coverage/` and `*.d.ts` are
       absent from the Snapshot by default and present with
       `--include-generated`. `.next/`, `.turbo/` and `*.min.js` are absent in
       both modes, because the scanner never enters a hidden directory and
       never indexes a `.js` file (F20).
-- [ ] A TypeScript file under a directory named `packages/` is indexed by
+- [x] A TypeScript file under a directory named `packages/` is indexed by
       default.
-- [ ] Changing `tsconfig.json`, `package.json` or a lockfile marks the
+- [x] Changing `tsconfig.json`, `package.json` or a lockfile marks the
       Snapshot stale.
-- [ ] One `.ingest-code/index.sqlite` holds both languages for a mixed
+- [x] One `.ingest-code/index.sqlite` holds both languages for a mixed
       repository (F1).
-- [ ] ESM import statements appear as import Chunks, not declaration Chunks
+- [x] ESM import statements appear as import Chunks, not declaration Chunks
       (F21).
 
 Milestone 3
@@ -311,7 +311,7 @@ Milestone 3
 - [ ] An index holds at most one Semantic Analysis per Language; a
       repository with no TypeScript files has none for `typescript`, and
       `capabilities.languages` has no `typescript` key (F13).
-- [ ] Passing two helpers for one Language is impossible through the CLI;
+- [x] Passing two helpers for one Language is impossible through the CLI;
       `--helper` and `--csharp-helper` together is an argument error (F12).
 - [ ] A call into a package under `node_modules` is a resolved Relationship
       with no target Symbol and does not prevent `complete` (F11).
@@ -324,7 +324,7 @@ Milestone 3
 - [ ] Editing a source file while indexing is in progress makes the index
       command fail with a retry message and leaves the previous Snapshot in
       place (F19).
-- [ ] Every CLI response carries Response Envelope version 2; helper requests
+- [x] Every CLI response carries Response Envelope version 2; helper requests
       and responses carry Helper Protocol version 1 (FR-10).
 - [ ] `scripts/verify-stateless-navigation.py` passes using `--helper`.
 - [ ] The TypeScript real-repository script passes at its recorded commit:
