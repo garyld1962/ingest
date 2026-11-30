@@ -294,9 +294,10 @@ Milestone 2
       splits a multi-byte character, is rejected (F9).
 - [x] Renaming `a.ts` to `a.tsx` with identical content causes one deletion
       and one fresh parse, never a reused parse.
-- [x] `node_modules/`, `dist/`, `build/`, `coverage/` and `*.d.ts` are
-      absent from the Snapshot by default and present with
-      `--include-generated`. `.next/`, `.turbo/` and `*.min.js` are absent in
+- [x] `node_modules/`, `*.d.ts`, and TypeScript files under `dist/`,
+      `build/` and `coverage/` are absent from the Snapshot by default and
+      present with `--include-generated`. C# files under `dist/`, `build/`
+      and `coverage/` stay indexed. `.next/`, `.turbo/` and `*.min.js` are absent in
       both modes, because the scanner never enters a hidden directory and
       never indexes a `.js` file (F20).
 - [x] A TypeScript file under a directory named `packages/` is indexed by

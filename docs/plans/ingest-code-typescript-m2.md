@@ -30,7 +30,9 @@ readiness:
 - Grammar choice: the TypeScript extractor picks the TSX grammar for `.tsx` and the TypeScript grammar for `.ts`, `.mts` and `.cts` from the path, and no stored record, setting, flag or output names the grammar.
 - Hidden directories: the scanner keeps skipping every hidden directory, so `.next/` and `.turbo/` are absent with and without `--include-generated` (Gary Davidson, 2026-11-30).
 - JavaScript: no `.js` file is indexed in any mode, so `*.min.js` is never in a Snapshot.
-- Generated list: `node_modules/`, `dist/`, `build/`, `coverage/` and `*.d.ts` are skipped by default and included with `--include-generated`.
+- Generated list: `node_modules/` and `*.d.ts` are skipped by default, TypeScript files and TypeScript project inputs under `dist/`, `build/` and `coverage/` are skipped by default while C# files and C# project inputs there stay indexed, and `--include-generated` lifts these skips (adopted on review in run ingest-code-typescript-m2--20261130T064236Z, awaiting owner confirmation in the pull request).
+- Local declarations: a TypeScript declaration inside a function, method, function-valued binding, type literal, object literal or class expression gets no Symbol, and its bytes stay in the enclosing Symbol's Chunks (adopted on review, awaiting owner confirmation in the pull request).
+- Identity widening: a relationship query widens a selected TypeScript Symbol by logical identity only within that Symbol's own Source File, while C# widening still crosses Source Files (adopted on review, awaiting owner confirmation in the pull request).
 - Packages directory: the scanner stops skipping directories named `packages` for both Languages, while `Generated` and `generated` stay skipped by default (Gary Davidson, 2026-11-30).
 - Envelope language: `projects`, `diagnostics`, `unresolved_relationships` and `semantic_declarations` stay flat top-level lists, and every entry gains a `language` field in the Response Envelope only (Gary Davidson, 2026-11-30).
 - Frozen records: the Helper Protocol stays at version 1, and the stored and helper-facing shapes of `ProjectAnalysis`, `Diagnostic`, `Relationship`, `SemanticDeclaration` and `SemanticAnalysis` do not change.
@@ -170,7 +172,7 @@ Create `src/code/syntax_ts.rs` and declare it in `src/code/mod.rs`. Its entry po
 
 In `src/code/syntax.rs`, the only allowed change is widening the visibility of an existing helper to `pub(super)` so the TypeScript extractor can call it. Do not change what `parse_csharp` returns.
 
-The extractor produces one Symbol for each class, abstract class, interface, type alias, enum, namespace, function, generator function, method, arrow-function class field, and top-level or exported `const` binding whose value is a function (FR-4). For every Symbol:
+A declaration inside a function, method, function-valued binding, type literal, object literal or class expression is local and gets no Symbol. Otherwise the extractor produces one Symbol for each class, abstract class, interface, type alias, enum, namespace, function, generator function, method, arrow-function class field, and top-level or exported `const` binding whose value is a function (FR-4). For every Symbol:
 
 - `language` is `typescript`.
 - `logical_id` is SHA-256 over the literal `typescript`, the kind, and the normalized scope and name with generic arity, with no parameter key (ontology F6). Overload signatures and their implementation therefore share one `logical_id`, and each keeps its own `id` and Source Range.
@@ -256,7 +258,7 @@ Scanner (`src/code/scan.rs`):
 
 - A Source File's Language comes from its extension: `.cs` is `csharp`; `.ts`, `.tsx`, `.mts` and `.cts` are `typescript`. No other extension is a Source File, so `.js` and `.jsx` are never indexed.
 - `tsconfig.json`, `tsconfig.*.json`, `package.json`, `pnpm-lock.yaml` and `package-lock.json` are tracked as index inputs alongside the C# project inputs.
-- Default skips: add the directories `dist`, `build` and `coverage` and the file pattern `*.d.ts`; remove `packages`; keep `bin`, `obj`, `vendor`, `node_modules`, `Generated`, `generated` and the C# generated-file rules. `--include-generated` lifts all of these.
+- Default skips: skip TypeScript files and TypeScript project inputs under directories named `dist`, `build` and `coverage`, leave C# files and C# project inputs there indexed, and add the file pattern `*.d.ts`; remove `packages`; keep `bin`, `obj`, `vendor`, `node_modules`, `Generated`, `generated` and the C# generated-file rules. `--include-generated` lifts all of these.
 - Hidden directories stay skipped in every mode. The existing rule for dot-named source files applies to TypeScript files as well.
 - A TypeScript source that is not UTF-8 aborts the update with the same kind of error as a C# source.
 
