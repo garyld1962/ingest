@@ -66,5 +66,31 @@
         "confidence": "medium"
       }
     ]
+  },
+  {
+    "run": "ingest-code-typescript-m2--20261130T064236Z",
+    "run_folder": "docs/runs/ingest-code-typescript-m2--20261130T064236Z/",
+    "plan_slug": "ingest-code-typescript-m2",
+    "verdict": null,
+    "gate_state": "exhausted-in-domain-review",
+    "trigger": "terminal-state-not-success",
+    "recommendations": [
+      {
+        "id": "R-001",
+        "target": "execute-plan-skill",
+        "type": "tighten-gate",
+        "summary": "Refuse a fix claim whose commit is older than the report that reopened the Finding, and give the fix agent the re-check's latest evidence",
+        "actionable": false,
+        "confidence": "high"
+      },
+      {
+        "id": "R-002",
+        "target": "plan-template",
+        "type": "add-rubric-rule",
+        "summary": "When a task adds a Language to a command, its acceptance greps the help text of every option the change affects",
+        "actionable": true,
+        "confidence": "medium"
+      }
+    ]
   }
 ]

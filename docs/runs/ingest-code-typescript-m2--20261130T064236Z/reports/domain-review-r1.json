@@ -1,0 +1,113 @@
+{
+  "id": "ingest-code-typescript-m2--20261130T064236Z/domain-review/r1",
+  "absence_claims": [
+    {
+      "claim": "No function, struct or enum added in these files lacks a documentation comment.",
+      "surface": "src/code/*.rs and src/bin/ingest-code.rs (awk scan for fn, struct and enum without a preceding /// or attribute)"
+    },
+    {
+      "claim": "No stored record type rejects unknown fields.",
+      "surface": "src/code/model.rs, src/code/query.rs, src/code/semantic.rs (rg deny_unknown_fields src/code/)"
+    },
+    {
+      "claim": "The C# extractor creates no Symbol for a local function.",
+      "surface": "src/code/syntax.rs (rg local_function)"
+    },
+    {
+      "claim": "Nothing but docs/plans/ingest-code-typescript-m2.md refers to scripts/check-doc-citations.py; no CI file, justfile or CLAUDE.md runs it.",
+      "surface": "Repository outside docs/runs and .git (rg -l check-doc-citations)"
+    },
+    {
+      "claim": "No skill prose file, SQL migration, .ts source file or async Python is changed, so concept/skill-prose and the dialect and platform overlays did not apply.",
+      "surface": "The diff 76622eac..HEAD file list"
+    }
+  ],
+  "components": [
+    "Cargo manifest and dependencies",
+    "Code module source (src/code)",
+    "ingest-code CLI binary",
+    "Code integration test suite",
+    "Verification scripts",
+    "Documentation (decisions and PRD)"
+  ],
+  "considered_rejected": [
+    "add_chunks and chunk are copied from the C# extractor into syntax_ts.rs (parallel implementation) \u2014 the doc comment gives the reason (the plan limits syntax.rs to visibility-only changes so C# ids cannot move) and the golden id test protects that goal.",
+    "TypeScript helper fingerprint hashes only the entry file, so a changed helper dependency would not mark the index stale \u2014 documented as a plan decision that Milestone 3 may widen, and no TypeScript helper exists yet.",
+    "README.md and docs/ingest-code.md still describe protocol_version 1 and --helper only \u2014 the PRD puts the documentation update (FR-8) in Milestone 3.",
+    "The envelope keeps the field name protocol_version while the Helper Protocol uses the same name for a different version \u2014 the PRD decides this (FR-10) and the doc comments state it.",
+    "Helpers for the two Languages run one after the other, so the worst-case wait is two timeouts \u2014 no performance target is set and only one helper exists today.",
+    "*.d.mts and *.d.cts declaration files are indexed by default \u2014 the PRD and decision record 0003 name only *.d.ts.",
+    "helper_request is a public function used only by a test \u2014 it shares own_files and request with the production path, so the test still covers the real filter.",
+    "A mixed repository indexed with --semantic and only a C# helper gets a permanent TypeScript 'unavailable' warning and semantic_refreshed is true on every update \u2014 this matches the PRD's rule that a missing helper reads unavailable and is retried.",
+    "Symbol.language is a String while Language is an enum, and the TypeScript extractor writes the literal \"typescript\" \u2014 the Symbol shape predates this diff and changing it risks stored C# records.",
+    "tsconfig.json is listed by name and also matched by the tsconfig.*.json pattern \u2014 redundant but harmless.",
+    "every_response_carries_envelope_version_2 samples eight commands, not the relationship commands \u2014 all commands share one Response builder.",
+    "check-doc-citations.py splits git file lists on whitespace, so a path with a space would break \u2014 the repository has no such path under src/.",
+    "The five new C# fixture files carry no documentation comments \u2014 they are parser inputs whose bytes fix the golden ids, not code that runs.",
+    "An index written by schema version 1 failing to parse under the new IndexState \u2014 model.rs has no deny_unknown_fields and the new maps carry serde(default), so old metadata parses and the version check forces a rebuild (the missing test for this is raised separately).",
+    "Security: the helper path is passed to node or dotnet as a canonical absolute path through Command::arg, with no shell, so a path cannot inject options or commands.",
+    "Concurrency: the diff adds no shared mutable state; the update still takes the store write lock before reading the previous state and rescans before commit."
+  ],
+  "findings": [
+    "F-1",
+    "F-2",
+    "F-3",
+    "F-4",
+    "F-5",
+    "F-6",
+    "F-7",
+    "F-8",
+    "F-9",
+    "F-10",
+    "F-11",
+    "F-12",
+    "F-13",
+    "F-14",
+    "F-15",
+    "F-16",
+    "F-17",
+    "F-18",
+    "F-19",
+    "F-20",
+    "F-21",
+    "F-22"
+  ],
+  "inspected": [
+    "Profile .claude/skills/domain-review/profiles/full.yaml, concept/_severity.md, concept/maintainability.md, standards/rust.md, standards/python.md (required-elements section)",
+    "git diff 76622eac..HEAD for Cargo.toml, Cargo.lock, src/code/index.rs, mod.rs, model.rs, scan.rs, syntax.rs, semantic.rs, query.rs, src/bin/ingest-code.rs (full diff read)",
+    "src/code/syntax_ts.rs (whole file)",
+    "src/code/syntax.rs lines 385-425 (C# call extraction, as context)",
+    "src/code/semantic.rs validate_response (lines 335-420)",
+    "src/code/store.rs state() (lines 93-101, as context)",
+    "src/code/query.rs matches() and related() (lines 340-370, 516-530)",
+    "tests/code_ts_syntax.rs and tests/golden_csharp_ids.rs (whole files)",
+    "tests/code_index.rs, tests/code_semantic.rs, tests/code_cli.rs (added and changed lines of the diff)",
+    "scripts/check-doc-citations.py (whole file); scripts/verify-stateless-navigation.py (diff)",
+    "docs/prds/ingest-code-typescript/PRD.md (whole file, and its diff)",
+    "docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md (context only, not under review)",
+    "Ran: cargo test --locked --test code_ts_syntax --test golden_csharp_ids --test code_index --test code_cli --test code_semantic (all passed: 14, 16, 9, 14 and 1 tests)",
+    "Ran: python3 scripts/check-doc-citations.py --self-test (all ok) and --base 76622eac src (exit 0)",
+    "Ran target/debug/ingest-code (index, outline, context, callers, find-method, find-symbol) against two scratch repositories: a TypeScript file with nested, multi-declarator, type-literal and ambient-module declarations, and a C# repository with a build/ directory",
+    "Searched every changed .rs file for functions, structs and enums without a preceding /// comment (awk scan)"
+  ],
+  "not_verified": [
+    "The skill asks for one worker agent per Domain. This session has no tool to start agents, so one reviewer applied each Domain's rules in turn; findings are attributed to the Domain whose rule they break.",
+    "Concept prompts other than maintainability (security, correctness, architecture, tests, performance, operability, resilience, concurrency, requirements, data-integrity, api-contract) were not opened; the rule ids from the task were used.",
+    "jev-gate invariant pre-audit: skipped, the repository has no .jev-gate.toml.",
+    "Change Kind script (validate-plan/scripts/change_kind.py) was not run; Change Kinds were assigned by extension. No skill prose file is in the diff, so concept/skill-prose did not fire.",
+    "tests/fixtures/code/csharp-golden-ids.json content (964 lines) and the five tests/fixtures/code/csharp/*.cs fixtures were not read line by line; only the test that consumes them was read and run.",
+    "Whether the golden ids were truly captured at commit e914400 before any src/ edit: not checked by rebuilding the base commit. The syntax.rs diff is visibility and comment changes only.",
+    "docs/postmortems/index.json: not opened.",
+    "Unchanged lines of tests/code_index.rs, tests/code_semantic.rs and tests/code_cli.rs, and unchanged parts of src/code/query.rs, store.rs and syntax.rs outside the ranges listed under inspected.",
+    "scripts/verify-stateless-navigation.py was not run (needs the Stateless checkout and the Roslyn helper).",
+    "Tests that need INGEST_CODE_ROSLYN_HELPER ran only their early-return path; behaviour with a real .NET helper was not exercised.",
+    "The whole test suite (cargo test without --test filters), cargo fmt and cargo clippy were not run.",
+    "Reading a real schema-version-1 index with the new binary was not tried; no version 1 index file was available.",
+    "The call-target text for an immediately invoked function expression was read from the code, not run.",
+    "That build/Common.props is left out of the tracked inputs was read from the filter_entry code; only the missing build/Build.cs was observed in a run.",
+    "README.md and docs/ingest-code.md were only searched for three strings, not read."
+  ],
+  "outcome": "Needs changes",
+  "round": 1,
+  "stage": "Domain review"
+}
