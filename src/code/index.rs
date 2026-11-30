@@ -163,7 +163,7 @@ pub async fn update_index(
                 super::semantic::analyze(&root, &settings, language, &files).await
             }
             _ => SemanticAnalysis {
-                protocol_version: PROTOCOL_VERSION,
+                protocol_version: HELPER_PROTOCOL_VERSION,
                 status: "disabled".into(),
                 ..Default::default()
             },

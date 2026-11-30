@@ -21,7 +21,7 @@ use anyhow::Result;
 use clap::{Args, Parser, Subcommand};
 use ingest::code::{
     index::update_index,
-    model::{IndexSettings, Language},
+    model::{IndexSettings, Language, RESPONSE_ENVELOPE_VERSION},
     query::Snapshot,
 };
 use serde::Serialize;
@@ -238,8 +238,9 @@ fn print<T: Serialize>(value: &T) -> Result<()> {
 /// clap's own error text would be plain text on stderr, so argument errors are
 /// caught and printed as an `INVALID_ARGUMENT` object with exit code 2.
 /// `--help` and `--version` are the exceptions and print normally. Any error
-/// from [`run`] prints a `CODE_INDEX_ERROR` object with exit code 1.
-/// Serves FR-10.
+/// from [`run`] prints a `CODE_INDEX_ERROR` object with exit code 1. Both
+/// error objects carry [`RESPONSE_ENVELOPE_VERSION`] as `protocol_version`,
+/// like every other response. Serves FR-10.
 #[tokio::main]
 async fn main() {
     let cli = match Cli::try_parse() {
@@ -255,14 +256,14 @@ async fn main() {
         }
         Err(e) => {
             let _ = print(
-                &serde_json::json!({"protocol_version":1,"error":{"code":"INVALID_ARGUMENT","message":e.to_string()}}),
+                &serde_json::json!({"protocol_version":RESPONSE_ENVELOPE_VERSION,"error":{"code":"INVALID_ARGUMENT","message":e.to_string()}}),
             );
             std::process::exit(2);
         }
     };
     if let Err(e) = run(cli).await {
         let _ = print(
-            &serde_json::json!({"protocol_version":1,"error":{"code":"CODE_INDEX_ERROR","message":format!("{e:#}")}}),
+            &serde_json::json!({"protocol_version":RESPONSE_ENVELOPE_VERSION,"error":{"code":"CODE_INDEX_ERROR","message":format!("{e:#}")}}),
         );
         std::process::exit(1);
     }
@@ -275,9 +276,9 @@ async fn main() {
 /// helper path is canonicalized here so the stored settings, and therefore the
 /// cache key, do not depend on the working directory, and the helpers and
 /// projects are stored keyed by Language. Every other command loads one
-/// snapshot, whose freshness check runs before the query. Until the Response
-/// Envelope is keyed by Language, `status` reports the C# analysis as its one
-/// `analysis` block.
+/// snapshot, whose freshness check runs before the query. `status` reports
+/// one `analysis` block per Language that has Source Files, keyed by that
+/// Language.
 ///
 /// # Errors
 ///
@@ -333,13 +334,23 @@ async fn run(cli: Cli) -> Result<()> {
     let snapshot = Snapshot::load(&cli.root)?;
     match cli.command {
         Commands::Status => {
-            let analysis = snapshot.csharp_analysis();
+            let analysis: serde_json::Map<_, _> = snapshot
+                .language_analyses()
+                .into_iter()
+                .map(|(language, analysis)| {
+                    (
+                        language.as_str().to_string(),
+                        serde_json::json!({
+                        "status":analysis.status, "helper_version":analysis.helper_version,
+                        "declarations_total":analysis.declarations.len(),
+                        "relationships_total":analysis.relationships.len(),
+                        "non_call_ranges_total":analysis.non_call_ranges.len() }),
+                    )
+                })
+                .collect();
             print(&snapshot.repository_response(serde_json::json!({
                 "files":snapshot.files.len(), "symbols":snapshot.symbols().len(), "settings":snapshot.state.settings,
-                "analysis": { "status":analysis.status, "helper_version":analysis.helper_version,
-                    "declarations_total":analysis.declarations.len(),
-                    "relationships_total":analysis.relationships.len(),
-                    "non_call_ranges_total":analysis.non_call_ranges.len() }
+                "analysis": analysis
             })))
         }
         Commands::FindSymbol(ref l) | Commands::FindMethod(ref l) => {

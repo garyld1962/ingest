@@ -32,7 +32,7 @@ async fn missing_and_invalid_helpers_leave_syntax_lookup_usable() {
         .is_empty());
     let snap = Snapshot::load(root.path()).unwrap();
     assert_eq!(snap.find("M", true, None, None, 10, 0).total, 1);
-    assert!(!snap.response(()).capabilities.call_graph);
+    assert!(!snap.response(()).capabilities.languages[&Language::Csharp].call_graph);
     let helper = root.path().join("invalid.dll");
     fs::write(&helper, "not a .NET assembly").unwrap();
     let settings = IndexSettings {

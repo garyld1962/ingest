@@ -8,9 +8,11 @@
 //! docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md.
 //!
 //! The records carry three version stamps ([`SCHEMA_VERSION`],
-//! [`PARSER_VERSION`], [`PROTOCOL_VERSION`]). A stored index whose schema or
-//! parser stamp differs from the running binary is rebuilt rather than
-//! misread, and a helper whose protocol version differs is rejected. Freshness
+//! [`PARSER_VERSION`], [`HELPER_PROTOCOL_VERSION`]). A stored index whose
+//! schema or parser stamp differs from the running binary is rebuilt rather
+//! than misread, and a helper whose protocol version differs is rejected. The
+//! Response Envelope printed by the CLI has its own
+//! [`RESPONSE_ENVELOPE_VERSION`]. Freshness
 //! of each file is tracked by content hash, never by modification time. See
 //! docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
 //!
@@ -38,10 +40,19 @@ pub const PARSER_VERSION: &str =
 /// Version of the Helper Protocol between `ingest-code` and a semantic
 /// helper. A response with another version is treated as an invalid helper,
 /// so semantic analysis becomes `unavailable` while syntax lookup keeps
-/// working. The query response currently reports the same number; FR-10 later
-/// gives the response its own version. See
+/// working. It is used only in helper requests and when validating helper
+/// responses, never printed as the envelope version. See
 /// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
-pub const PROTOCOL_VERSION: u32 = 1;
+/// Serves FR-9 and FR-10.
+pub const HELPER_PROTOCOL_VERSION: u32 = 1;
+/// Version of the Response Envelope, printed as `protocol_version` in every
+/// CLI response, errors included.
+///
+/// Kept apart from [`HELPER_PROTOCOL_VERSION`] so the envelope can change
+/// shape without a helper change, and the reverse. Version 2 is the
+/// per-Language shape: `capabilities.languages`, a `language` field on every
+/// shared list entry, and a `status` analysis block per Language. Serves FR-10.
+pub const RESPONSE_ENVELOPE_VERSION: u32 = 2;
 
 /// The programming language of a Source File.
 ///
@@ -479,6 +490,9 @@ pub struct Freshness {
 }
 /// What the current snapshot can answer, reported with every query.
 ///
+/// Syntax capabilities hold for every Language, so they stay single flags.
+/// Semantic capabilities differ by Language, because each Language has its own
+/// helper and its own Semantic Analysis, so they sit in `languages`.
 /// Serves FR-9 and FR-10.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Capabilities {
@@ -488,16 +502,30 @@ pub struct Capabilities {
     pub exact_lookup: bool,
     /// Text search over symbols and chunks is available. Always true.
     pub lexical_search: bool,
-    /// [`SemanticAnalysis::status`] of the snapshot.
-    pub semantic_status: String,
-    /// Resolved references are available.
-    pub resolved_references: bool,
-    /// A resolved call graph is available.
-    pub call_graph: bool,
-    /// Implementation edges are available.
-    pub implementations: bool,
+    /// Semantic capabilities of each Language that has Source Files in the
+    /// snapshot; a Language without Source Files has no entry.
+    pub languages: BTreeMap<Language, LanguageCapabilities>,
     /// Limits of the current answers, in plain text.
     pub coverage_notes: Vec<String>,
+}
+/// The semantic capabilities of one Language in the snapshot.
+///
+/// The three edge flags are true only when that Language's analysis is
+/// `complete` or `incomplete` and found at least one project, the rule the
+/// version 1 envelope applied to its single analysis. Serves FR-9 and FR-10.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LanguageCapabilities {
+    /// [`SemanticAnalysis::status`] of this Language: `disabled`,
+    /// `unavailable`, `incomplete` or `complete`.
+    pub semantic_status: String,
+    /// Version the Language's helper reported, when it ran.
+    pub helper_version: Option<String>,
+    /// Resolved references are available for this Language.
+    pub resolved_references: bool,
+    /// A resolved call graph is available for this Language.
+    pub call_graph: bool,
+    /// Implementation edges are available for this Language.
+    pub implementations: bool,
 }
 /// Where a query answer came from.
 ///

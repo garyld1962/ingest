@@ -92,7 +92,7 @@ pub fn helper_fingerprint(helper: &str) -> Option<String> {
 /// Serves FR-9.
 #[derive(Serialize)]
 struct Request<'a> {
-    /// Must equal [`PROTOCOL_VERSION`]; the helper answers `unavailable` to
+    /// Must equal [`HELPER_PROTOCOL_VERSION`]; the helper answers `unavailable` to
     /// any other version.
     protocol_version: u32,
     /// Canonical repository root the helper loads projects from.
@@ -130,7 +130,7 @@ struct FileRequest<'a> {
 ///
 /// Files of another Language are left out here rather than by the caller, so
 /// a helper can never be sent a file it cannot bind. The request carries
-/// [`PROTOCOL_VERSION`] and the project configured for `language`.
+/// [`HELPER_PROTOCOL_VERSION`] and the project configured for `language`.
 /// Serves FR-3 and FR-9.
 pub fn helper_request(
     root: &Path,
@@ -163,7 +163,7 @@ fn request<'a>(
     files: &'a [ParsedFile],
 ) -> Request<'a> {
     Request {
-        protocol_version: PROTOCOL_VERSION,
+        protocol_version: HELPER_PROTOCOL_VERSION,
         root: root.to_string_lossy().into(),
         project: settings.projects.get(&language),
         configuration: &settings.configuration,
@@ -201,7 +201,7 @@ pub async fn analyze(
     match invoke(root, settings, language, files).await {
         Ok(s) => s,
         Err(e) => SemanticAnalysis {
-            protocol_version: PROTOCOL_VERSION,
+            protocol_version: HELPER_PROTOCOL_VERSION,
             status: "unavailable".into(),
             diagnostics: vec![Diagnostic {
                 path: None,
@@ -348,7 +348,7 @@ async fn invoke(
 pub fn validate_response(response: &SemanticAnalysis, files: &[ParsedFile]) -> anyhow::Result<()> {
     use anyhow::{ensure, Context};
     ensure!(
-        response.protocol_version == PROTOCOL_VERSION,
+        response.protocol_version == HELPER_PROTOCOL_VERSION,
         "Unsupported Roslyn protocol version"
     );
     ensure!(

@@ -27,7 +27,10 @@ fn lookup_outline_search_context_and_staleness_are_json() {
     .unwrap();
     let index = run(root.path(), &["index"]);
     assert_eq!(index["data"]["parsed"], 2);
-    assert_eq!(index["capabilities"]["semantic_status"], "disabled");
+    assert_eq!(
+        index["capabilities"]["languages"]["csharp"]["semantic_status"],
+        "disabled"
+    );
     let find = run(root.path(), &["find-method", "N.C.M", "--limit", "1"]);
     assert_eq!(find["data"]["total"], 2);
     assert_eq!(find["data"]["next_offset"], 1);
@@ -97,7 +100,10 @@ fn errors_are_structured_and_lookup_needs_no_provider() {
     run(root.path(), &["index"]);
     let calls = run(root.path(), &["callees", "M"]);
     assert_eq!(calls["data"]["items"][0]["resolved"], false);
-    assert_eq!(calls["capabilities"]["call_graph"], false);
+    assert_eq!(
+        calls["capabilities"]["languages"]["csharp"]["call_graph"],
+        false
+    );
     assert_eq!(run(root.path(), &["find-method", "M"])["data"]["total"], 1);
 }
 #[test]
@@ -261,4 +267,148 @@ fn ts_helper_and_ts_project_flags_are_stored() {
     let settings = &run(root.path(), &["status"])["data"]["settings"];
     assert_eq!(settings["helpers"]["typescript"], helper);
     assert_eq!(settings["projects"]["typescript"], "tsconfig.json");
+}
+
+/// Writes a repository with one C# and one TypeScript Source File, each with
+/// an unresolved call, plus a file of each Language with a syntax error.
+fn mixed_repository(root: &Path) {
+    fs::write(
+        root.join("A.cs"),
+        "class C { void Shared() { CsMissing(); } }",
+    )
+    .unwrap();
+    fs::write(root.join("Broken.cs"), "class Broken {").unwrap();
+    fs::write(
+        root.join("a.ts"),
+        "export function Shared() { tsMissing(); }\n",
+    )
+    .unwrap();
+    fs::write(root.join("broken.ts"), "export function broken( {\n").unwrap();
+}
+
+/// Runs `ingest-code` and parses stdout whatever the exit code.
+fn run_any(root: &Path, args: &[&str]) -> Value {
+    let out = Command::new(env!("CARGO_BIN_EXE_ingest-code"))
+        .arg("--root")
+        .arg(root)
+        .args(args)
+        .output()
+        .unwrap();
+    serde_json::from_slice(&out.stdout).unwrap()
+}
+
+/// The Language a path belongs to, as printed in the envelope.
+fn language_of(path: &str) -> &'static str {
+    if path.ends_with(".cs") {
+        "csharp"
+    } else {
+        "typescript"
+    }
+}
+
+#[test]
+fn every_response_carries_envelope_version_2() {
+    let empty = tempdir().unwrap();
+    assert_eq!(run_any(empty.path(), &["status"])["protocol_version"], 2);
+    assert_eq!(
+        run_any(empty.path(), &["unknown-command"])["protocol_version"],
+        2
+    );
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    for args in [
+        vec!["index"],
+        vec!["status"],
+        vec!["outline"],
+        vec!["search", "Shared"],
+        vec!["context", "Shared", "--budget", "1000"],
+        vec!["find-symbol", "Shared"],
+    ] {
+        assert_eq!(run(root.path(), &args)["protocol_version"], 2, "{args:?}");
+    }
+}
+
+#[test]
+fn capabilities_report_each_language_present() {
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    let csharp_only = tempdir().unwrap();
+    fs::write(csharp_only.path().join("A.cs"), "class C {}").unwrap();
+    let mixed = run(root.path(), &["index"]);
+    let single = run(csharp_only.path(), &["index"]);
+    for language in ["csharp", "typescript"] {
+        let entry = &mixed["capabilities"]["languages"][language];
+        assert_eq!(entry["semantic_status"], "disabled", "{language}");
+        assert!(entry["helper_version"].is_null());
+        for flag in ["resolved_references", "call_graph", "implementations"] {
+            assert_eq!(entry[flag], false, "{language} {flag}");
+        }
+    }
+    let languages = single["capabilities"]["languages"].as_object().unwrap();
+    assert!(languages.contains_key("csharp"));
+    assert!(!languages.contains_key("typescript"));
+    for response in [mixed, single, run(root.path(), &["find-symbol", "Shared"])] {
+        let capabilities = response["capabilities"].as_object().unwrap();
+        for removed in [
+            "semantic_status",
+            "resolved_references",
+            "call_graph",
+            "implementations",
+        ] {
+            assert!(!capabilities.contains_key(removed), "{removed}");
+        }
+    }
+}
+
+#[test]
+fn shared_lists_carry_language_on_every_entry() {
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    let status = run(root.path(), &["index"]);
+    let diagnostics = status["diagnostics"].as_array().unwrap();
+    let unresolved = status["unresolved_relationships"].as_array().unwrap();
+    for list in [diagnostics, unresolved] {
+        let languages: std::collections::BTreeSet<_> = list
+            .iter()
+            .map(|entry| {
+                let path = entry["path"].as_str().unwrap();
+                assert_eq!(entry["language"], language_of(path), "{entry}");
+                language_of(path)
+            })
+            .collect();
+        assert_eq!(languages.len(), 2, "{list:?}");
+    }
+}
+
+#[test]
+fn status_reports_one_analysis_block_per_language() {
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    run(root.path(), &["index"]);
+    let status = run(root.path(), &["status"]);
+    let analysis = &status["data"]["analysis"];
+    assert_eq!(analysis["csharp"]["status"], "disabled");
+    assert_eq!(analysis["typescript"]["status"], "disabled");
+    assert!(analysis["csharp"]["declarations_total"].is_u64());
+}
+
+#[test]
+fn lookup_commands_return_both_languages() {
+    let root = tempdir().unwrap();
+    mixed_repository(root.path());
+    run(root.path(), &["index"]);
+    for args in [
+        vec!["search", "Shared"],
+        vec!["outline"],
+        vec!["find-symbol", "Shared"],
+    ] {
+        let response = run(root.path(), &args);
+        let paths: std::collections::BTreeSet<_> = response["data"]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| language_of(item["path"].as_str().unwrap()))
+            .collect();
+        assert_eq!(paths.len(), 2, "{args:?}");
+    }
 }
