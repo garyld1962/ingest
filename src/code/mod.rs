@@ -35,3 +35,5 @@ pub mod store;
 /// Tree-sitter syntax extraction of symbols, chunks, imports and call
 /// candidates. Serves FR-9.
 pub mod syntax;
+/// Tree-sitter syntax extraction of TypeScript and TSX Symbols. Serves FR-4.
+pub mod syntax_ts;
