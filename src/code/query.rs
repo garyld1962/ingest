@@ -511,7 +511,8 @@ impl Snapshot {
     /// `helper` share a logical id without being one declaration; widening
     /// across files would return one module's edges for the other. Overload
     /// signatures and their implementation sit in one file, so they still
-    /// group. The C# widening is unchanged.
+    /// group. The C# widening is unchanged. See
+    /// docs/decisions/ingest-code-typescript-m2/0004-typescript-logical-id-widening.md.
     /// `direction` is one of `references`, `callers`, `callees` or
     /// `implementations`; anything else is an error. For `implementations`,
     /// resolved implementation edges are followed to a fixed point so overrides

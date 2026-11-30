@@ -46,5 +46,13 @@
     "supersedes": null,
     "superseded_by": null,
     "path": "docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md"
+  },
+  {
+    "id": "20261130-0004",
+    "files": ["src/code/query.rs", "src/code/syntax_ts.rs"],
+    "tags": ["relationships", "logical-identity", "typescript"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-typescript-m2/0004-typescript-logical-id-widening.md"
   }
 ]
