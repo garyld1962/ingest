@@ -7,14 +7,7 @@
 //!
 //! The schema is two tables. `state` holds exactly one row (`id=1`) with the
 //! serialized [`IndexState`]. `files` holds one row per source path with its
-//! content hash and the serialized [`ParsedFile`]. [inferred] Records are stored as JSON
-//! rather than normalized columns, so the stored form is the same serde form
-//! the query layer returns. A change to that form is handled by bumping
-//! [`SCHEMA_VERSION`], which makes the next index run rebuild every file row
-//! from scratch, provided the stored [`IndexState`] still parses. The stored
-//! state is deserialized before its version is compared, so an incompatible
-//! change to the [`IndexState`] shape makes the next run fail with a rebuild
-//! hint instead, and the caller must run `ingest-code index --rebuild`.
+//! content hash and the serialized [`ParsedFile`].
 //!
 //! Invariant: a reader always sees one complete snapshot. Writers take the
 //! SQLite write lock with `BEGIN IMMEDIATE` before they read the previous
@@ -36,10 +29,6 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// Returns the Code Index path under a repository root.
-///
-/// [inferred] The index lives inside the repository it describes, so moving or deleting
-/// the repository takes its index along. A moved repository is still detected
-/// as stale, because [`IndexState::root`] records the canonical root.
 pub fn index_path(root: &Path) -> PathBuf {
     root.join(".ingest-code/index.sqlite")
 }

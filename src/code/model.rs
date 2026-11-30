@@ -14,10 +14,6 @@
 //! of each file is tracked by content hash, never by modification time. See
 //! docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
 //!
-//! [inferred] Kinds, statuses and strategies are plain strings rather than Rust enums,
-//! so the JSON form stays stable for callers and the C# helper, and an
-//! unknown value from a newer helper still deserializes.
-//!
 //! Serves FR-2, FR-9 and FR-10.
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -92,8 +88,7 @@ impl SourceRange {
 
 /// One declaration that contains a symbol, such as its namespace or type.
 ///
-/// [inferred] Stored with each symbol so a lookup can show where the symbol sits without
-/// reading other records. Serves FR-2.
+/// Serves FR-2.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EnclosingContext {
     /// Declaration kind, for example `namespace` or `class`.
@@ -191,9 +186,7 @@ pub struct Diagnostic {
 /// An edge between symbols: a call, reference or implementation.
 ///
 /// Syntax extraction records call candidates with `resolved` false and no
-/// target id; semantic analysis adds resolved edges. [inferred] Keeping the
-/// unresolved candidates means call sites are still visible when no helper
-/// runs.
+/// target id; semantic analysis adds resolved edges.
 /// Serves FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Relationship {
@@ -328,8 +321,7 @@ pub struct NonCallRange {
 }
 /// One project the helper loaded.
 ///
-/// [inferred] Recorded so callers can see which configuration and conditional symbols
-/// the semantic results hold for. Serves FR-9.
+/// Serves FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProjectAnalysis {
     /// Repository-relative project path.
@@ -347,8 +339,7 @@ pub struct ProjectAnalysis {
 }
 /// Links a syntax symbol to its compiler identity in one project.
 ///
-/// [inferred] Kept separate from [`Symbol`] so syntax ids stay stable whether or not a
-/// helper ran. Serves FR-9.
+/// Serves FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SemanticDeclaration {
     /// [`Symbol::id`] of the syntax declaration.
@@ -392,7 +383,7 @@ pub struct IndexState {
 }
 /// Counts from one index run, reported to the caller.
 ///
-/// [inferred] Shows how much work incremental reuse saved. Serves FR-2.
+/// Serves FR-2.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct UpdateStats {
     /// Files parsed in this run.
@@ -423,9 +414,7 @@ pub struct Freshness {
 }
 /// What the current snapshot can answer, reported with every query.
 ///
-/// [inferred] Callers read this instead of guessing from empty results, so no
-/// relationships because no helper ran is distinguishable from no
-/// relationships at all. Serves FR-9 and FR-10.
+/// Serves FR-9 and FR-10.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Capabilities {
     /// Syntax extraction is available. Always true.
@@ -447,7 +436,6 @@ pub struct Capabilities {
 }
 /// Where a query answer came from.
 ///
-/// [inferred] Lets a caller check the answer against its own copy of the repository.
 /// Serves FR-9 and FR-10.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Provenance {

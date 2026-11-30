@@ -1,10 +1,7 @@
 //! Retrieval-augmented strategy for corpora too large to fit in one
 //! context window.
 //!
-//! [inferred] Chosen when the corpus exceeds the context budget and the
-//! caller has specific questions: only the chunks most similar to each
-//! question reach the model. Serves FR-1 (document-pipeline behaviour this
-//! work keeps unchanged) and FR-2.
+//! Serves FR-1 (document-pipeline behaviour this work keeps unchanged) and FR-2.
 
 use anyhow::Result;
 
@@ -14,18 +11,9 @@ use crate::tokens;
 use crate::walk::Document;
 
 /// Chunk size for RAG embedding — smaller chunks = more precise retrieval.
-///
-/// [inferred] The approximate token count of each embedded chunk; 500 is
-/// small enough for precise retrieval and large enough to keep a paragraph
-/// of context.
 const RAG_CHUNK_TOKENS: usize = 500;
 
 /// RAG strategy: chunk corpus, embed chunks, retrieve relevant chunks per question, answer.
-///
-/// [inferred] Uses an in-memory database so a one-shot run leaves no files
-/// behind, and retrieves 20 candidates per question so the answering step
-/// can trim to budget. Fails when no questions are given, because retrieval
-/// needs a query.
 pub async fn execute(
     corpus: &[Document],
     questions: &[String],

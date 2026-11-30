@@ -1,8 +1,6 @@
 //! Pack strategy: put the whole corpus in one prompt.
 //!
-//! [inferred] Chosen when the corpus fits the context budget, because the
-//! model then sees every file and retrieval cannot miss evidence. Serves
-//! FR-1 (document-pipeline behaviour this work keeps unchanged) and FR-2.
+//! Serves FR-1 (document-pipeline behaviour this work keeps unchanged) and FR-2.
 
 use anyhow::Result;
 
@@ -12,11 +10,6 @@ use crate::tokens;
 use crate::walk::Document;
 
 /// Pack all files into a single context and send to LLM with questions.
-///
-/// [inferred] One prompt for all questions keeps the call count at one and
-/// lets the model cross-reference files, at the cost of needing the whole
-/// corpus to fit the context window. Fails when no questions are given,
-/// pointing to `ingest pack` for raw output instead.
 pub async fn execute(
     corpus: &[Document],
     questions: &[String],
@@ -88,10 +81,6 @@ Proceed with all {count} questions:"#,
 }
 
 /// Pack corpus into a single string with file headers.
-///
-/// [inferred] Box-drawing delimiters are unlikely to appear in document
-/// text, so the model can tell where one file ends and cite it by its
-/// relative path.
 pub fn pack_corpus(corpus: &[Document]) -> String {
     let mut output = String::new();
 
@@ -105,11 +94,6 @@ pub fn pack_corpus(corpus: &[Document]) -> String {
 }
 
 /// Parse the LLM response into structured answers.
-///
-/// [inferred] Matches sections by their `## Q<n>:` number rather than
-/// position, so a skipped or reordered answer does not shift the rest.
-/// Every question gets an answer: a missing section becomes a GAP with no
-/// citations, and a parse miss is warned about instead of failing the run.
 fn parse_llm_answers(response: &str, questions: &[String]) -> Vec<Answer> {
     let mut answers = Vec::new();
 
@@ -175,9 +159,6 @@ fn parse_llm_answers(response: &str, questions: &[String]) -> Vec<Answer> {
 }
 
 /// Value after the first line starting with `field`, or empty.
-///
-/// [inferred] Bold markers are stripped before matching because models
-/// often write `**Answer:**` even when asked for the plain label.
 fn extract_field(section: &str, field: &str) -> String {
     for line in section.lines() {
         let trimmed = crate::markdown::strip_field_markers(line);
