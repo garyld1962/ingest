@@ -1,0 +1,82 @@
+{
+  "id": "ingest-code-typescript-m2--20261130T075532Z/plan-alignment/r1",
+  "absence_claims": [
+    {
+      "claim": "No commit after 5e85350 touches the golden file, the C# fixtures or the golden test; the documentation pass left them alone.",
+      "surface": "git log e914400..HEAD -- tests/fixtures/code tests/golden_csharp_ids.rs"
+    },
+    {
+      "claim": "No change other than pub(super) visibility on text, compact, join and normalize_scope and their Documentation Comments.",
+      "surface": "src/code/syntax.rs diff"
+    },
+    {
+      "claim": "No remaining use of the old PROTOCOL_VERSION name, and no [inferred] text in src or helpers.",
+      "surface": "src (grep)"
+    },
+    {
+      "claim": "No file under these paths changed.",
+      "surface": "git diff --name-only e914400 -- helpers tests/real_documents.rs tests/unit_tests.rs tests/fixtures/corpus src/extract src/strategy src/store src/llm"
+    },
+    {
+      "claim": "No change to the tree-sitter or tree-sitter-c-sharp pins; the only added line is tree-sitter-typescript = \"=0.23.2\".",
+      "surface": "Cargo.toml diff"
+    }
+  ],
+  "components": [
+    "Cargo manifest and lockfile",
+    "Code syntax and indexing source (src/code)",
+    "ingest-code CLI binary",
+    "Code integration test suite and fixtures",
+    "Verification scripts",
+    "Documentation (decisions and PRD)"
+  ],
+  "considered_rejected": [
+    "Cargo.lock: lock-file change that follows the planned tree-sitter-typescript dependency",
+    "src/bin/ingest-code.rs run(): the FindSymbol, Outline, Search, Context and References match arms are only re-wrapped across lines, with the same calls and arguments; treated as formatter-only",
+    "docs/postmortems/index.json: two run entries appended by the postmortem step of the workflow; run bookkeeping of the same kind as the excluded docs/runs/**, not product work",
+    "docs/plans/ingest-code-typescript-m2.md acceptance-line edits: the plan file is excluded from review",
+    "Documentation Comments and module docs added across src/, tests/ and scripts/ (including commit d7fb651): planned work under the Documentation closed decision",
+    "#[serde(default)] on the new IndexSettings and IndexState maps: needed so an index written with schema 1 parses and is then rebuilt, which Task 7's old_schema_or_parser_version_invalidates requires",
+    "helper_request, own_files and request in src/code/semantic.rs: helper_request is the request builder that Task 8's test helper_request_carries_only_its_language_and_protocol_one needs",
+    "Snapshot.language_analyses, analyses, tagged_analyses, tagged, path_language and LanguageEntry in src/code/query.rs: the per-Language capability map and envelope-side wrapper types Task 9 asks for",
+    "decorated_start in src/code/syntax_ts.rs and the test ts_jsdoc_attaches_above_decorated_members: a refinement of Task 5's rule that a /** */ block directly above a declaration is its documentation; it does not contradict any task text",
+    "Per-Language error wording in semantic.rs invoke() and the freshness reason naming the Language: part of Task 8's per-Language helper routing and freshness reporting",
+    "state[\"semantics\"] to state[\"semantic_analyses\"][\"csharp\"] in scripts/verify-stateless-navigation.py: follows the stored shape Task 8 changed and is needed for the script to read version 2 state",
+    "Extra tests ts_nested_function_is_not_a_symbol, ts_type_literal_method_is_not_a_symbol, ts_object_literal_method_is_not_a_symbol, csharp_under_typescript_output_directories_stays_tracked and ts_callees_by_symbol_id_stay_in_their_own_module: not separate findings; each only pins a behaviour change that is reported below under its source change",
+    "Golden fixtures covering only /// and /** */ comments, overloads with ref, partial types, generics, explicit interface member, operators, static constructor, a broken file and a large method: all the constructs Task 2 lists were found, so no Task 2 finding"
+  ],
+  "findings": [
+    "F-27",
+    "F-28",
+    "F-29",
+    "F-30"
+  ],
+  "inspected": [
+    "docs/plans/ingest-code-typescript-m2.md (read in full, as the reference)",
+    "git diff 76622eac..HEAD for Cargo.toml and Cargo.lock",
+    "git diff 76622eac..HEAD for src/code/mod.rs, model.rs, scan.rs, syntax.rs, index.rs, semantic.rs, query.rs",
+    "src/code/syntax_ts.rs (read in full)",
+    "git diff 76622eac..HEAD for src/bin/ingest-code.rs",
+    "scripts/check-doc-citations.py (read in full; --self-test and --base e914400 src both run, both exit 0)",
+    "git diff 76622eac..HEAD for scripts/verify-stateless-navigation.py",
+    "git diff 76622eac..HEAD for docs/prds/ingest-code-typescript/PRD.md",
+    "git diff 76622eac..HEAD for docs/postmortems/index.json",
+    "Test function names in tests/code_ts_syntax.rs, tests/code_index.rs, tests/code_cli.rs, tests/code_semantic.rs (names compared with the plan's lists; bodies not read)",
+    "tests/fixtures/code/csharp/*.cs (grep for the constructs Task 2 lists) and tests/fixtures/code/csharp-golden-ids.json (jq checks from Task 2)",
+    "tests/golden_csharp_ids.rs (grep for the entry point, chunk limits and write switch)",
+    "git log e914400..HEAD for tests/fixtures/code and tests/golden_csharp_ids.rs (one commit, 5e85350)",
+    "Cheap Task 9 and Task 10 greps: no bare PROTOCOL_VERSION in src, no network crates in src/code or the CLI, no [inferred] in src or helpers, no change under helpers or the document-extraction paths"
+  ],
+  "not_verified": [
+    "cargo build, cargo test, cargo fmt --check, cargo clippy, dotnet build and dotnet test acceptance commands: none were run in this check",
+    "Bodies of the tests the plan names: only their presence by name was checked, not that each asserts what its task describes",
+    "ingest-code index --help output for --csharp-helper, --ts-helper and --ts-project: the flags were read in the source, the binary was not run",
+    "tests/code_syntax.rs: it is not in the diff, so it was not opened",
+    "docs/decisions/** content (Task 3): excluded from review; only the three file names in the diff stat were seen",
+    "Whether the reformatted match arms in src/bin/ingest-code.rs run() are byte-for-byte what rustfmt produces: judged from the diff, not by running the formatter",
+    "Whether every Symbol kind in Task 5 is produced for real TypeScript input: read from the kind() mapping, not exercised"
+  ],
+  "outcome": "Needs changes",
+  "round": 1,
+  "stage": "Plan alignment"
+}

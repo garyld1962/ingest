@@ -92,5 +92,39 @@
         "confidence": "medium"
       }
     ]
+  },
+  {
+    "run": "ingest-code-typescript-m2--20261130T075532Z",
+    "run_folder": "docs/runs/ingest-code-typescript-m2--20261130T075532Z/",
+    "plan_slug": "ingest-code-typescript-m2",
+    "verdict": null,
+    "gate_state": "exhausted-in-plan-alignment",
+    "trigger": "terminal-state-not-success",
+    "recommendations": [
+      {
+        "id": "R-001",
+        "target": "execute-plan-skill",
+        "type": "add-gate",
+        "summary": "When a review fix changes behaviour a task specifies, end the run Approval required with the change stated as a question, not as a later alignment Finding",
+        "actionable": false,
+        "confidence": "high"
+      },
+      {
+        "id": "R-002",
+        "target": "execute-plan-skill",
+        "type": "improve-prompt",
+        "summary": "Forbid fix agents from editing the requirements source to settle an alignment Finding",
+        "actionable": true,
+        "confidence": "high"
+      },
+      {
+        "id": "R-003",
+        "target": "execute-prd-skill",
+        "type": "improve-prompt",
+        "summary": "A plan that adds a default skip rule must say whether it applies to every Language, with the effect on existing Languages stated",
+        "actionable": true,
+        "confidence": "medium"
+      }
+    ]
   }
 ]
