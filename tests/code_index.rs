@@ -355,40 +355,47 @@ async fn generated_and_vendor_typescript_is_skipped_by_default() {
     }
 }
 
-/// Checks that the `dist`, `build` and `coverage` directory skips hold for
-/// both Languages: C# Source Files and C# project inputs under them are absent
-/// by default, an edit to one does not mark the Snapshot stale, and
-/// `include_generated` brings them back.
+/// C# source and project inputs under `dist`, `build` and `coverage` stay in
+/// the Snapshot by default, and only the TypeScript files there are left out.
 /// See docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md.
 #[tokio::test]
-async fn csharp_under_dist_build_and_coverage_is_skipped_by_default() {
+async fn csharp_under_typescript_output_directories_stays_tracked() {
     let root = tempdir().unwrap();
     let write = |path: &str, text: &str| {
         let file = root.path().join(path);
         fs::create_dir_all(file.parent().unwrap()).unwrap();
         fs::write(file, text).unwrap();
     };
-    write("Main.cs", "class Main {}");
     write("build/Build.cs", "class Build {}");
     write("build/_build.csproj", "<Project />");
     write("build/Common.props", "<Project />");
+    write("build/Common.targets", "<Project />");
     write("dist/Tool.cs", "class Tool {}");
-    write("src/coverage/Report.cs", "class Report {}");
+    write("coverage/Report.cs", "class Report {}");
+    write("build/out.ts", "export const x = 1;\n");
+    write("build/package.json", "{}");
+    write("dist/tsconfig.json", "{}");
     let (state, _) = update_index(root.path(), IndexSettings::default(), false)
         .await
         .unwrap();
     let files = CodeStore::read(root.path()).unwrap().files().unwrap();
     let indexed: Vec<_> = files.keys().map(String::as_str).collect();
-    assert_eq!(indexed, ["Main.cs"]);
-    for path in ["build/_build.csproj", "build/Common.props"] {
+    assert_eq!(
+        indexed,
+        ["build/Build.cs", "coverage/Report.cs", "dist/Tool.cs"]
+    );
+    for path in [
+        "build/_build.csproj",
+        "build/Common.props",
+        "build/Common.targets",
+    ] {
+        assert!(state.input_hashes.contains_key(path), "{path}");
+    }
+    for path in ["build/out.ts", "build/package.json", "dist/tsconfig.json"] {
         assert!(!state.input_hashes.contains_key(path), "{path}");
     }
     write("build/Common.props", "<Project><PropertyGroup /></Project>");
-    assert!(!freshness(root.path(), &state).stale);
-    let included = indexed_paths(root.path(), true).await;
-    for path in ["build/Build.cs", "dist/Tool.cs", "src/coverage/Report.cs"] {
-        assert!(included.contains(&path.to_string()), "{path}");
-    }
+    assert!(freshness(root.path(), &state).stale);
 }
 
 /// Checks that a Source File under a directory named `packages` is indexed
