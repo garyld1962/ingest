@@ -22,5 +22,29 @@
     "supersedes": null,
     "superseded_by": null,
     "path": "docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md"
+  },
+  {
+    "id": "20261130-0001",
+    "files": ["src/code/query.rs", "src/code/model.rs", "scripts/verify-stateless-navigation.py"],
+    "tags": ["response-envelope", "language", "api-contract"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-typescript-m2/0001-envelope-entry-language.md"
+  },
+  {
+    "id": "20261130-0002",
+    "files": ["src/code/syntax_ts.rs", "src/code/syntax.rs", "src/code/mod.rs"],
+    "tags": ["syntax", "tree-sitter", "module-layout"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-typescript-m2/0002-typescript-extractor-location.md"
+  },
+  {
+    "id": "20261130-0003",
+    "files": ["src/code/scan.rs"],
+    "tags": ["scanner", "generated-files", "include-generated"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md"
   }
 ]
