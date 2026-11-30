@@ -1,9 +1,6 @@
 //! `ingest` command-line entry point for the document pipeline.
 //!
-//! [inferred] The binary only parses arguments and wires the library
-//! together: walking, strategy choice, embedding and output all live in the
-//! `ingest` library so tests can call them directly. Serves FR-1
-//! (document-pipeline behaviour this work keeps unchanged) and FR-2.
+//! Serves FR-1 (document-pipeline behaviour this work keeps unchanged) and FR-2.
 
 use anyhow::Result;
 use clap::{Parser, Subcommand, ValueEnum};
@@ -33,12 +30,7 @@ struct Cli {
 
 /// The `ingest` subcommands.
 ///
-/// [inferred] `init` and `embed` share [`run_embed`]; `init` only fixes the
-/// database location by convention so `query` can find it. The `///` comments
-/// on variants and fields are the CLI help text and stay unchanged. clap
-/// applies this enum's doc comment to the parent command, so the explicit
-/// `about`/`long_about` below repeats the text pinned on [`Cli`] and keeps
-/// `ingest --help` as it was. Serves FR-1 and FR-2.
+/// Serves FR-1 and FR-2.
 #[derive(Subcommand)]
 #[command(
     about = "Aggregate file corpus for LLM consumption with provenance tracking",
@@ -165,10 +157,7 @@ enum Commands {
 
 /// The `--strategy` values for `ingest run`.
 ///
-/// [inferred] Kept separate from `strategy::StrategyKind` because `auto` is
-/// a CLI choice that resolves to a real strategy before execution. Each
-/// variant sets `help = None` so its comment stays out of `--help`. Serves
-/// FR-1 and FR-2.
+/// Serves FR-1 and FR-2.
 #[derive(Clone, ValueEnum)]
 enum Strategy {
     /// Pick by corpus size with `strategy::auto_select`.
@@ -187,9 +176,7 @@ enum Strategy {
 
 /// The `--format` values for reports.
 ///
-/// [inferred] An enum rather than a free string so clap rejects an unknown
-/// format before any file is read. Each variant sets `help = None` so its
-/// comment stays out of `--help`. Serves FR-1 and FR-2.
+/// Serves FR-1 and FR-2.
 #[derive(Clone, ValueEnum)]
 enum OutputFormat {
     /// Human-readable report from `output::to_markdown`.
@@ -202,14 +189,6 @@ enum OutputFormat {
 
 /// Embed new and changed files under `location` into the database at
 /// `db_path`, shared by `ingest init` and `ingest embed`.
-///
-/// [inferred] Incremental by default: the saved Merkle tree decides which
-/// files are new, modified or deleted, and an unchanged root hash skips
-/// all work. Modified and deleted files lose their old chunks before new
-/// ones are written. `--rebuild` clears the store first, which is the only
-/// way to change embedding model, since [`store::Database::check_model_match`]
-/// refuses a mismatch otherwise. The Merkle tree is saved only after
-/// embedding succeeds, so a failed run is retried in full next time.
 async fn run_embed(
     location: &std::path::Path,
     db_path: &std::path::Path,
@@ -344,11 +323,6 @@ async fn run_embed(
 }
 
 /// Parse the CLI, load config from the environment and run one subcommand.
-///
-/// [inferred] Config loads before dispatch, so a `github` provider with no
-/// token fails even for `pack` and `stats`, which make no model calls. The
-/// `stats` strategy recommendation uses fixed 80,000 and 500,000 token
-/// thresholds rather than `MAX_CONTEXT_TOKENS`.
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();

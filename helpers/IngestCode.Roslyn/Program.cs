@@ -27,12 +27,6 @@ public static class Program
     /// The JSON settings shared by request parsing and response writing: snake_case property names,
     /// matched case-sensitively.
     /// </summary>
-    /// <remarks>
-    /// [inferred] Case-sensitive matching keeps a field whose name differs only in case from
-    /// binding to a property. Such a field is ignored and its property keeps the default value;
-    /// the serializer does not reject it. The tests reuse these options so they parse exactly
-    /// what the Rust side receives.
-    /// </remarks>
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -137,8 +131,6 @@ public sealed record ByteRange(int StartByte, int EndByte, int StartLine, int En
     /// <c>\r</c> belongs to that line. The caller owns byte-order-mark handling: when
     /// <paramref name="source"/> keeps the U+FEFF character that Roslyn's text drops, the caller
     /// shifts the span one UTF-16 unit right, and the mark then counts as its 3 UTF-8 bytes.
-    /// [inferred] Recounting from the start of the text for each point costs time linear in the
-    /// offset; ranges are few enough per file that this stays simpler than a line table.
     /// </remarks>
     /// <param name="source">The text the span indexes, as UTF-16.</param>
     /// <param name="span">The UTF-16 span to convert.</param>
@@ -181,9 +173,8 @@ public sealed record AnalysisDiagnostic(string? Path, ByteRange? Range, string S
 /// <paramref name="Resolved"/> means the compiler bound the site to one static symbol. It does not
 /// require that symbol to be indexed: a call to a framework or package method is fully understood,
 /// and such an edge carries a target name, no <paramref name="TargetId"/> and the reason
-/// "Resolved external or unindexed target". [inferred] Counting these as unresolved would keep every
-/// project that calls the base class library <c>incomplete</c> forever and hide the real binding
-/// failures among them. Serves FR-9.
+/// "Resolved external or unindexed target".
+/// Serves FR-9.
 /// </remarks>
 /// <param name="Kind"><c>call</c>, <c>reference</c> or <c>implementation</c>.</param>
 /// <param name="SourceId">The Symbol id of the innermost indexed declaration containing the site, or null at file scope.</param>
@@ -250,7 +241,6 @@ public sealed class Analysis
     /// The helper's version, part of the helper fingerprint; changing it invalidates cached semantic
     /// results.
     /// </summary>
-    /// <remarks>[inferred] The suffix tracks the Roslyn package version the helper is built against.</remarks>
     public string HelperVersion { get; init; } = "roslyn-helper-v2/5.0.0";
 
     /// <summary>Every C# Project loaded, with its build settings and completeness.</summary>
@@ -279,8 +269,7 @@ public static class Analyzer
 {
     /// <summary>A syntax Symbol bound to its Roslyn symbol and declaration node.</summary>
     /// <remarks>
-    /// [inferred] Keeps the source text so later passes can compute byte ranges without rereading
-    /// the file. Serves FR-9.
+    /// Serves FR-9.
     /// </remarks>
     /// <param name="Symbol">The declared Roslyn symbol.</param>
     /// <param name="Node">The declaration syntax node.</param>
@@ -293,8 +282,7 @@ public static class Analyzer
 
     /// <summary>A requested Source File that was loaded, hash-checked and bound.</summary>
     /// <remarks>
-    /// [inferred] Every file is bound before any Relationship is resolved, so the syntax root and
-    /// semantic model are kept here for the second pass over call and reference sites. Serves FR-9.
+    /// Serves FR-9.
     /// </remarks>
     /// <param name="Document">The Roslyn document.</param>
     /// <param name="Root">The document's syntax root.</param>
@@ -429,11 +417,6 @@ public static class Analyzer
         var declarationMap = indexedDeclarations.GroupBy(d => BindingKey(d.Symbol))
             .ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
         /// <summary>Returns the indexed Symbol id for a bound symbol, preferring a declaration in the same project.</summary>
-        /// <remarks>
-        /// [inferred] A shared source file compiled into several projects yields one declaration per
-        /// project; preferring the caller's project keeps the edge inside the build that bound it.
-        /// Returns null for an external or unindexed symbol.
-        /// </remarks>
         string? TargetId(ISymbol symbol, string project) => declarationMap.TryGetValue(BindingKey(symbol), out var declarations)
             ? (declarations.FirstOrDefault(d => d.Project == project) ?? declarations[0]).Id : null;
         foreach (var document in documents)
@@ -551,11 +534,6 @@ public static class Analyzer
     }
 
     /// <summary>Finds every <c>.csproj</c> under <paramref name="root"/> when the request names no project.</summary>
-    /// <remarks>
-    /// [inferred] Skips hidden, build-output, vendor and package directories and does not follow
-    /// symbolic links or junctions, so discovery cannot leave the repository or load generated or
-    /// third-party projects.
-    /// </remarks>
     /// <param name="root">The directory to search.</param>
     /// <returns>Absolute project paths, lazily, in directory enumeration order.</returns>
     private static IEnumerable<string> FindProjects(string root)
@@ -571,20 +549,13 @@ public static class Analyzer
     }
 
     /// <summary>Returns true when <paramref name="path"/> lies strictly inside <paramref name="root"/>.</summary>
-    /// <remarks>
-    /// [inferred] Compares against the root plus a trailing separator, so a sibling such as
-    /// <c>/repo-other</c> does not count as inside <c>/repo</c>; the comparison is ordinal.
-    /// </remarks>
     /// <param name="root">The absolute repository root.</param>
     /// <param name="path">The path to test; it is made absolute first.</param>
     /// <returns>True when the path is inside the root.</returns>
     private static bool IsInside(string root, string path) => Path.GetFullPath(path).StartsWith(root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal);
 
     /// <summary>Returns <paramref name="path"/> relative to <paramref name="root"/> with forward slashes.</summary>
-    /// <remarks>[inferred] Forward slashes make paths match the Rust index on every platform.</remarks>
-    /// <param name="root">The absolute repository root.</param>
-    /// <param name="path">The path to express relative to the root.</param>
-    /// <returns>The repository-relative path.</returns>
+    /// <remarks>
     private static string Relative(string root, string path) => Path.GetRelativePath(root, path).Replace('\\', '/');
 
     /// <summary>Returns true for the declaration nodes that can carry a syntax Symbol.</summary>
@@ -594,11 +565,6 @@ public static class Analyzer
         or PropertyDeclarationSyntax or IndexerDeclarationSyntax or DelegateDeclarationSyntax;
 
     /// <summary>Returns true when a syntax Symbol's kind agrees with a Roslyn declaration node.</summary>
-    /// <remarks>
-    /// [inferred] More than one syntax Symbol can share a start byte; checking the kind keeps a
-    /// Symbol from binding to a node of another kind.
-    /// Unknown kinds are treated as type-like declarations.
-    /// </remarks>
     /// <param name="kind">The syntax Symbol kind.</param>
     /// <param name="node">The Roslyn declaration node.</param>
     /// <returns>True when the kind and node agree.</returns>
@@ -616,9 +582,7 @@ public static class Analyzer
     /// <remarks>
     /// Uses the original definition, and for a reduced extension method the unreduced one, so a
     /// generic instantiation or extension call maps to the declaration it came from. Falls back to the
-    /// fully qualified name when Roslyn has no documentation-comment id. [inferred] The
-    /// documentation-comment id is chosen because it encodes overload parameter types and is stable
-    /// across compilations.
+    /// fully qualified name when Roslyn has no documentation-comment id.
     /// </remarks>
     /// <param name="symbol">The symbol to identify.</param>
     /// <returns>The documentation-comment id or fully qualified name.</returns>
@@ -630,10 +594,6 @@ public static class Analyzer
     }
 
     /// <summary>Returns the key that joins a bound symbol to the indexed declarations of the same symbol.</summary>
-    /// <remarks>
-    /// [inferred] Prefixes the containing assembly identity so two projects that declare the same
-    /// fully qualified member stay distinct; the NUL separator cannot occur in either part.
-    /// </remarks>
     /// <param name="symbol">The symbol to key.</param>
     /// <returns>The assembly identity and semantic id, separated by NUL.</returns>
     private static string BindingKey(ISymbol symbol) => $"{symbol.ContainingAssembly?.Identity}\0{SemanticId(symbol)}";
@@ -664,7 +624,7 @@ public static class Analyzer
     /// <remarks>
     /// Uses <c>TargetFramework</c>, or else the first entry of <c>TargetFrameworks</c>. A project file
     /// that is not valid XML yields null rather than failing the analysis, because the framework is
-    /// descriptive metadata. [inferred] Properties set by imports or conditions are not evaluated.
+    /// descriptive metadata.
     /// </remarks>
     /// <param name="project">The project file path, or null.</param>
     /// <returns>The framework moniker, or null when none could be read.</returns>

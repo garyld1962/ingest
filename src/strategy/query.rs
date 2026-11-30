@@ -1,9 +1,6 @@
 //! Question answering over an embedded database.
 //!
-//! [inferred] Shared by the RAG strategy and `ingest query`, so both
-//! retrieve and cite the same way. Retrieval can also run alone for agents
-//! that do their own synthesis. Serves FR-1 (document-pipeline behaviour
-//! this work keeps unchanged) and FR-2.
+//! Serves FR-1 (document-pipeline behaviour this work keeps unchanged) and FR-2.
 
 use crate::llm::{EmbeddingProvider, LlmProvider};
 use crate::provenance::{Answer, Citation, Confidence};
@@ -12,9 +9,6 @@ use crate::tokens;
 use anyhow::Result;
 
 /// Token budget for the retrieved chunks placed in one answer prompt.
-///
-/// [inferred] Small enough for modest local models, leaving room for the
-/// question and the answer.
 const MAX_RETRIEVAL_CONTEXT_TOKENS: usize = 6000;
 
 /// Run retrieval for a batch of questions without invoking any LLM.
@@ -23,10 +17,6 @@ const MAX_RETRIEVAL_CONTEXT_TOKENS: usize = 6000;
 ///
 /// Intended for agent-driven workflows where the caller handles synthesis
 /// on their own side.
-///
-/// [inferred] All questions are embedded in one batch call; an embedding
-/// or lookup error fails the whole call, since there is no answer to fall
-/// back to.
 pub async fn retrieve_only(
     db: &Database,
     embedder: &dyn EmbeddingProvider,
@@ -49,10 +39,6 @@ pub async fn retrieve_only(
 /// Answer questions against an existing embedded database.
 /// All questions are embedded in a single batched call up front;
 /// per-question synthesis failures are isolated.
-///
-/// [inferred] A failure becomes a GAP answer carrying the error in
-/// `verification_note`, so one bad question never hides the others and
-/// the result always has one answer per question.
 pub async fn answer_questions(
     db: &Database,
     embedder: &dyn EmbeddingProvider,
@@ -106,13 +92,6 @@ pub async fn answer_questions(
 
 /// Retrieve chunks for one question, build a prompt within
 /// [`MAX_RETRIEVAL_CONTEXT_TOKENS`] and parse the model's answer.
-///
-/// [inferred] Chunks are added in similarity order until the next one
-/// would exceed the budget, so the best evidence comes first. If the top
-/// chunk alone exceeds the budget, the prompt carries no context. The
-/// quoted evidence, or the answer when there is none, is what citations
-/// hash. If no `ANSWER:` line parses, the raw response is kept as the
-/// answer so nothing the model said is lost.
 async fn answer_one_question(
     db: &Database,
     llm: &dyn LlmProvider,
@@ -219,8 +198,6 @@ EVIDENCE: [brief direct quote from the source documents that supports your answe
 }
 
 /// Value after the first line starting with `prefix`, or empty.
-///
-/// [inferred] Strips bold markers first, as models often bold the labels.
 fn extract_line_value(text: &str, prefix: &str) -> String {
     for line in text.lines() {
         let trimmed = crate::markdown::strip_field_markers(line);

@@ -1,21 +1,14 @@
 //! Runtime configuration for the document pipeline, read from environment
 //! variables.
 //!
-//! [inferred] Configuration comes only from the environment, with local
-//! Ollama defaults, so `ingest` runs with no config file and no network
-//! account. The one hard failure is a `github` provider without a token,
-//! because that combination can only fail later with a less useful error.
-//! Serves FR-1 (document-pipeline behaviour this work keeps unchanged) and
-//! FR-2.
+//! Serves FR-1 (document-pipeline behaviour this work keeps unchanged) and FR-2.
 
 use anyhow::Result;
 use std::collections::HashMap;
 
 /// Provider, endpoint, model and budget settings for one `ingest` run.
 ///
-/// [inferred] Every field is resolved once at load time so the strategies
-/// never read the environment themselves, which keeps them testable through
-/// [`Config::from_map`]. Serves FR-1 and FR-2.
+/// Serves FR-1 and FR-2.
 #[derive(Debug)]
 pub struct Config {
     /// Embedding backend name: `ollama` (default) or `github`.
@@ -43,20 +36,12 @@ pub struct Config {
 
 impl Config {
     /// Load config from real environment variables.
-    ///
-    /// [inferred] A thin wrapper over [`Config::load_from`] so the parsing
-    /// rules live in one place.
     pub fn load() -> Result<Self> {
         Self::load_from(|key| std::env::var(key))
     }
 
     /// Load config from an arbitrary key→value lookup function.
     /// Enables testing without mutating process-global env vars.
-    ///
-    /// [inferred] An invalid `MAX_CONTEXT_TOKENS` warns and falls back to
-    /// the default instead of failing, while a `github` provider without
-    /// `GITHUB_TOKEN` fails at once, because a missing token can never
-    /// succeed and a bad budget still leaves a usable run.
     pub fn load_from<F>(get: F) -> Result<Self>
     where
         F: Fn(&str) -> std::result::Result<String, std::env::VarError>,
@@ -128,9 +113,6 @@ impl Config {
     }
 
     /// Build a Config from a HashMap (convenience for tests).
-    ///
-    /// [inferred] A missing key maps to `VarError::NotPresent`, so a map
-    /// behaves exactly like an environment without that variable.
     pub fn from_map(map: &HashMap<String, String>) -> Result<Self> {
         Self::load_from(|key| map.get(key).cloned().ok_or(std::env::VarError::NotPresent))
     }

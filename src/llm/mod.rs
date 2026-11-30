@@ -1,13 +1,8 @@
 //! LLM and embedding provider abstraction, with the Ollama client.
 //!
-//! [inferred] Strategies depend only on the two traits here, so the
-//! backend (local Ollama or GitHub Models) is a configuration choice and
-//! tests run against scripted mocks with no network. Serves FR-1
-//! (document-pipeline behaviour this work keeps unchanged) and FR-2.
+//! Serves FR-1 (document-pipeline behaviour this work keeps unchanged) and FR-2.
 
-/// [inferred] GitHub Models backend for both provider traits, selected when
-/// the configured provider is `"github"`; it needs a token, so it is kept
-/// apart from the token-free Ollama client in this file. Serves FR-1 and FR-2.
+/// Serves FR-1 and FR-2.
 pub mod github;
 pub mod mock;
 
@@ -27,9 +22,6 @@ const INITIAL_BACKOFF_MS: u64 = 500;
 
 /// A backend that turns text into embedding vectors.
 ///
-/// [inferred] A trait object rather than a generic, so the provider is
-/// chosen at runtime from [`Config`] and tests can swap in the mocks.
-/// `Send + Sync` lets strategies share one provider across async tasks.
 /// Serves FR-1 and FR-2.
 #[async_trait]
 pub trait EmbeddingProvider: Send + Sync {
@@ -42,9 +34,7 @@ pub trait EmbeddingProvider: Send + Sync {
 
 /// A backend that completes a prompt with generated text.
 ///
-/// [inferred] Takes a whole prompt and returns a whole answer, with no
-/// streaming, because every strategy parses the full response. Serves
-/// FR-1 and FR-2.
+/// Serves FR-1 and FR-2.
 #[async_trait]
 pub trait LlmProvider: Send + Sync {
     /// Generate a completion for `prompt`.
@@ -56,11 +46,6 @@ pub trait LlmProvider: Send + Sync {
 // ---- Factory ----
 
 /// Build the embedding and chat providers named in the config.
-///
-/// [inferred] Each role is chosen separately so embeddings and chat can
-/// come from different backends. Any name other than `github` means Ollama,
-/// so a typo silently selects the local default. Fails only when the
-/// GitHub client cannot be built.
 pub fn create_providers(
     cfg: &Config,
 ) -> Result<(Box<dyn EmbeddingProvider>, Box<dyn LlmProvider>)> {
@@ -82,9 +67,7 @@ pub fn create_providers(
 /// Client for a local or remote Ollama server, serving both provider
 /// traits.
 ///
-/// [inferred] One client implements both roles because Ollama serves chat
-/// and embeddings from the same API, though the two may use different
-/// URLs. Serves FR-1 and FR-2.
+/// Serves FR-1 and FR-2.
 pub struct OllamaClient {
     /// Shared HTTP client with a long timeout for large prompts.
     http: reqwest::Client,
@@ -100,8 +83,6 @@ pub struct OllamaClient {
 
 /// Request body for Ollama `/api/generate`.
 ///
-/// [inferred] Mirrors the Ollama wire format; only the fields this crate
-/// sets are modelled.
 /// Serves FR-1 and FR-2.
 #[derive(Serialize, Clone)]
 struct OllamaGenerateRequest {
@@ -117,7 +98,6 @@ struct OllamaGenerateRequest {
 
 /// Sampling options for Ollama generation.
 ///
-/// [inferred] Kept to the two settings that matter for factual extraction.
 /// Serves FR-1 and FR-2.
 #[derive(Serialize, Clone)]
 struct OllamaGenerateOptions {
@@ -129,8 +109,7 @@ struct OllamaGenerateOptions {
 
 /// Response body from Ollama `/api/generate` with streaming off.
 ///
-/// [inferred] Only the generated text is modelled; serde ignores the other
-/// fields Ollama returns. Serves FR-1 and FR-2.
+/// Serves FR-1 and FR-2.
 #[derive(Deserialize)]
 struct OllamaGenerateResponse {
     /// The generated text.
@@ -139,8 +118,7 @@ struct OllamaGenerateResponse {
 
 /// Request body for Ollama `/api/embed`.
 ///
-/// [inferred] `input` is a list so one request embeds a whole batch. Serves
-/// FR-1 and FR-2.
+/// Serves FR-1 and FR-2.
 #[derive(Serialize, Clone)]
 struct OllamaEmbedRequest {
     /// Embedding model name.
@@ -151,8 +129,7 @@ struct OllamaEmbedRequest {
 
 /// Response body from Ollama `/api/embed`.
 ///
-/// [inferred] Only the vectors are modelled; serde ignores the other fields
-/// Ollama returns. Serves FR-1 and FR-2.
+/// Serves FR-1 and FR-2.
 #[derive(Deserialize)]
 struct OllamaEmbedResponse {
     /// One vector per input text, in input order.
@@ -161,10 +138,6 @@ struct OllamaEmbedResponse {
 
 impl OllamaClient {
     /// Build a client from the config's Ollama URLs and model names.
-    ///
-    /// [inferred] Uses a 5-minute timeout because local models can take
-    /// minutes on a large prompt. If the builder fails it falls back to a
-    /// default client rather than returning an error.
     pub fn new(cfg: &Config) -> Self {
         Self {
             http: reqwest::Client::builder()
@@ -179,11 +152,6 @@ impl OllamaClient {
     }
 
     /// POST JSON with exponential backoff retry on transient failures.
-    ///
-    /// [inferred] Retries network errors and 5xx responses, which are often
-    /// a model still loading, but fails at once on 4xx because a bad
-    /// request will not improve. The last error is returned after
-    /// [`MAX_RETRIES`] attempts.
     async fn request_with_retry<Req, Resp>(&self, url: &str, body: &Req) -> Result<Resp>
     where
         Req: Serialize,

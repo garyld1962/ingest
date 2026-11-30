@@ -5,10 +5,7 @@
 //! - script a specific call to fail (for partial-failure testing)
 //! - rely on stable embeddings derived from input hashes
 //!
-//! [inferred] The mocks live in the library rather than under `tests/` so
-//! integration tests can drive the real strategies through the provider
-//! traits with no LLM, key or network. Serves FR-1 (document-pipeline
-//! behaviour this work keeps unchanged) and FR-2.
+//! Serves FR-1 (document-pipeline behaviour this work keeps unchanged) and FR-2.
 
 use async_trait::async_trait;
 use sha2::{Digest, Sha256};
@@ -20,8 +17,6 @@ use crate::llm::{EmbeddingProvider, LlmProvider};
 /// the caller can inspect them after the mock has been consumed by a trait
 /// object.
 ///
-/// [inferred] Each entry holds the texts passed to one call, so tests can
-/// check both the batching and the total work.
 /// Serves FR-1 and FR-2.
 #[derive(Default, Clone)]
 pub struct EmbedCallLog(Arc<Mutex<Vec<Vec<String>>>>);
@@ -52,8 +47,6 @@ impl EmbedCallLog {
 
 /// Records of each `generate` call's prompt, shared like [`EmbedCallLog`].
 ///
-/// [inferred] Shared through `Arc<Mutex<_>>` so the test keeps a handle
-/// after the mock moves into a `Box<dyn LlmProvider>`.
 /// Serves FR-1 and FR-2.
 #[derive(Default, Clone)]
 pub struct LlmCallLog(Arc<Mutex<Vec<String>>>);
@@ -76,8 +69,6 @@ impl LlmCallLog {
 /// Mock embedding provider. Returns deterministic unit-normalised vectors
 /// derived from a SHA-256 of each input.
 ///
-/// [inferred] Equal texts get equal vectors, so similarity search over mock
-/// embeddings is repeatable across runs.
 /// Serves FR-1 and FR-2.
 pub struct MockEmbedder {
     /// Model name reported by `model_name`.
@@ -145,8 +136,6 @@ impl EmbeddingProvider for MockEmbedder {
 /// Mock LLM provider. Returns a canned response; can be scripted to fail
 /// on specific call indices for partial-failure testing.
 ///
-/// [inferred] Returns the same text for every prompt, so a test controls the
-/// parsed answer exactly and checks the prompts through the log.
 /// Serves FR-1 and FR-2.
 pub struct MockLlm {
     /// Model name reported by `model_name`.
@@ -207,9 +196,6 @@ impl LlmProvider for MockLlm {
 }
 
 /// A unit-length vector of length `dim` derived from the SHA-256 of `text`.
-///
-/// [inferred] Hash bytes repeat every 32 positions, which is fine for tests
-/// that need stable, distinct vectors rather than meaningful ones.
 fn deterministic_vector(text: &str, dim: usize) -> Vec<f32> {
     let mut hasher = Sha256::new();
     hasher.update(text.as_bytes());

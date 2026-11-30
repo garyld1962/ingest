@@ -37,18 +37,10 @@ use std::collections::BTreeMap;
 use tree_sitter::{Node, Parser};
 
 /// Returns the exact source bytes a node spans, borrowed from `source`.
-///
-/// [inferred] Borrowing keeps names and signatures byte-identical to the
-/// file and avoids a copy for every lookup.
 fn text<'a>(node: Node<'_>, source: &'a str) -> &'a str {
     &source[node.byte_range()]
 }
 /// Returns the first named child of `node` with the given Tree-sitter kind.
-///
-/// [inferred] Some grammar nodes, such as `type_parameter_list` and
-/// `explicit_interface_specifier`, are reached by kind rather than by field
-/// name. The result is bound before returning so the cursor's borrow ends
-/// first.
 fn child<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
     let mut cursor = node.walk();
     let found = node.named_children(&mut cursor).find(|n| n.kind() == kind);
@@ -56,12 +48,6 @@ fn child<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
 }
 /// Maps a Tree-sitter declaration kind to the Symbol kind stored in the
 /// index, or `None` when the node is not a declaration that becomes a Symbol.
-///
-/// [inferred] Both operator grammar kinds map to `operator` because callers
-/// look operators up as one kind; the conversion keyword still reaches the
-/// logical identity through the operator signature in
-/// [`Extractor::visit`]. Fields and enum values are not Symbols; they are
-/// kept in their type's context Chunks instead.
 fn kind(node: Node<'_>) -> Option<&'static str> {
     Some(match node.kind() {
         "class_declaration" => "class",
@@ -177,8 +163,6 @@ pub fn parse_csharp(path: &str, source: &str, max_bytes: usize) -> Result<Parsed
 
 /// The state of one walk over one file's syntax tree.
 ///
-/// [inferred] Grouping the source, path, budget and output lets the
-/// recursive walk add records without threading them through every call.
 /// Serves FR-9.
 struct Extractor<'a> {
     /// The file's full text; every range and Chunk slices into it.
@@ -213,14 +197,6 @@ impl Extractor<'_> {
     /// documentation and bodies are left out so editing them keeps the
     /// identity. Overloads differ in their parameter key, so they stay
     /// distinct.
-    ///
-    /// [inferred] Generic parameter names in parameter types are replaced by
-    /// position, `!!<i>` for the declaration's own and `!<depth>:<i>` for an
-    /// enclosing type's, so renaming `T` to `TItem` does not change identity.
-    /// The `id` hashes the path, the logical id and the occurrence count, so
-    /// it is stable while declarations keep their order and differs for each
-    /// location of a partial declaration. NUL separators keep one field from
-    /// running into the next.
     ///
     /// Call, `new` and target-typed `new` expressions become unresolved call
     /// Relationships with the raw target text, because syntax alone cannot
@@ -455,11 +431,6 @@ impl Extractor<'_> {
     /// line; blank lines may separate that block from the declaration. When
     /// code shares the declaration's line before `start`, or no comment is
     /// found, it returns `(start, "")`.
-    ///
-    /// [inferred] Requiring `///` lines to touch the declaration keeps an
-    /// unrelated comment from being attached after a blank line. The text is
-    /// returned unchanged, comment markers included, so the documentation is
-    /// a verbatim slice of the file like every other stored string.
     fn documentation(&self, start: usize) -> (usize, String) {
         // Attach only contiguous XML doc lines immediately above the first attribute/modifier.
         let line_start = self.source[..start].rfind('\n').map_or(0, |p| p + 1);
@@ -496,13 +467,6 @@ impl Extractor<'_> {
     /// so it always equals the file's bytes over the Chunk's range. The id
     /// hashes the path, the owning Symbol id, the byte range and the strategy,
     /// separated by NUL bytes.
-    ///
-    /// [inferred] Hashing those fields makes the id stable when the same bytes
-    /// are indexed again, distinct for every split of one Symbol, and new
-    /// whenever the range moves. The id identifies a position (path, Symbol,
-    /// range and strategy), not content: an edit that keeps those four the
-    /// same keeps the id while the text changes. Callers detect changed text
-    /// by comparing [`ParsedFile::content_hash`], not the Chunk id.
     fn chunk(&self, start: usize, end: usize, symbol_id: Option<&str>, strategy: &str) -> Chunk {
         Chunk {
             id: hash_bytes(
@@ -529,10 +493,6 @@ impl Extractor<'_> {
     /// to a UTF-8 character boundary so no character is cut in half.
     /// `syntax_error_fallback` keeps its label on every piece so callers can
     /// always tell fallback text apart.
-    ///
-    /// [inferred] A `max_bytes` of at least 4, checked in [`parse_csharp`],
-    /// means moving back to a character boundary never reaches `start`, so
-    /// each pass makes progress.
     fn add_chunks(
         &mut self,
         mut start: usize,
@@ -618,7 +578,7 @@ fn collect_members<'tree>(node: Node<'tree>, out: &mut Vec<Node<'tree>>) {
 /// ``Outer`2.Inner``.
 ///
 /// The logical identity depends on generic arity, not on the names chosen for
-/// type parameters. [inferred] The backtick form matches .NET metadata names.
+/// type parameters.
 fn normalize_scope(scope: &str) -> String {
     let mut result = String::new();
     let mut depth = 0usize;
@@ -647,11 +607,6 @@ fn normalize_scope(scope: &str) -> String {
 /// Builds the identity key for a parameter type: whitespace is dropped and
 /// each identifier found in `generics` is replaced by its positional
 /// placeholder.
-///
-/// [inferred] A type is split into words (letters, digits, `_` and the `@`
-/// verbatim prefix) and punctuation, so `List<T>` and `List< T >` give the same
-/// key and only whole identifiers are replaced. Type aliases and qualified
-/// spellings are not resolved; that is why syntax identities are provisional.
 fn normalize_type(ty: &str, generics: &BTreeMap<String, String>) -> String {
     let mut result = String::new();
     let mut word = String::new();
