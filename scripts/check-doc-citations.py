@@ -280,9 +280,12 @@ def self_test():
     lines = SELF_TEST_SOURCE.split("\n")
 
     def line_of(text):
+        """Return the one-based number of the sample line equal to ``text``."""
         return lines.index(text) + 1
 
     def span(name):
+        """Return the line numbers of the sample item called ``name``, from
+        the first line of its attributes and comment to its last line."""
         item = next(item for item in find_items(SELF_TEST_SOURCE) if item["name"] == name)
         return set(range(item["first"], item["last"] + 1))
 

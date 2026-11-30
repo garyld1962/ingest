@@ -235,6 +235,9 @@ async fn indexed_paths(root: &std::path::Path, include_generated: bool) -> Vec<S
         .collect()
 }
 
+/// Checks that `.cs` files index as `csharp` and `.ts`, `.tsx`, `.mts` and
+/// `.cts` files as `typescript`, that a `.js` file is neither indexed nor
+/// tracked as an input, and that no stored record names the `tsx` grammar.
 #[tokio::test]
 async fn languages_are_assigned_by_extension() {
     let root = tempdir().unwrap();
@@ -267,6 +270,8 @@ async fn languages_are_assigned_by_extension() {
     }
 }
 
+/// Checks that a C# file and a TSX file are stored in the one `index.sqlite`,
+/// in the same `files` table.
 #[tokio::test]
 async fn mixed_repository_shares_one_code_index() {
     let root = tempdir().unwrap();
@@ -301,6 +306,8 @@ async fn mixed_repository_shares_one_code_index() {
     assert_eq!(languages, [Language::Csharp, Language::Typescript]);
 }
 
+/// Checks that renaming `a.ts` to `a.tsx` deletes the old row and parses the
+/// new path instead of reusing the stored file.
 #[tokio::test]
 async fn renaming_ts_to_tsx_reparses() {
     let root = tempdir().unwrap();
@@ -316,6 +323,10 @@ async fn renaming_ts_to_tsx_reparses() {
     assert_eq!((stats.deleted, stats.parsed, stats.reused), (1, 1, 0));
 }
 
+/// Checks that TypeScript under `node_modules`, `dist`, `build` and `coverage`
+/// and `*.d.ts` files are skipped by default and indexed with
+/// `include_generated`, while files in hidden directories and `.js` files are
+/// absent in both modes.
 #[tokio::test]
 async fn generated_and_vendor_typescript_is_skipped_by_default() {
     let root = tempdir().unwrap();
@@ -387,6 +398,8 @@ async fn csharp_under_typescript_output_directories_stays_tracked() {
     assert!(freshness(root.path(), &state).stale);
 }
 
+/// Checks that a Source File under a directory named `packages` is indexed
+/// with the default settings.
 #[tokio::test]
 async fn packages_directory_is_indexed_by_default() {
     let root = tempdir().unwrap();
@@ -402,6 +415,9 @@ async fn packages_directory_is_indexed_by_default() {
     );
 }
 
+/// Checks that `tsconfig.json`, `tsconfig.build.json`, `package.json`,
+/// `pnpm-lock.yaml` and `package-lock.json` are tracked inputs, and that a
+/// change to any one of them marks the Snapshot stale and names that input.
 #[tokio::test]
 async fn typescript_inputs_mark_snapshot_stale() {
     let root = tempdir().unwrap();
@@ -429,6 +445,8 @@ async fn typescript_inputs_mark_snapshot_stale() {
     }
 }
 
+/// Checks that reindexing an edited TypeScript file leaves one `files` row for
+/// its path, holding the new content hash.
 #[tokio::test]
 async fn changed_file_replaces_its_row() {
     let root = tempdir().unwrap();
@@ -452,6 +470,9 @@ async fn changed_file_replaces_its_row() {
     assert_eq!(rows, [state.input_hashes["a.ts"].clone()]);
 }
 
+/// Checks that a stored index stamped with schema version 1, or with the
+/// parser version from before TypeScript, reads as stale and is fully rebuilt
+/// by the next update.
 #[tokio::test]
 async fn old_schema_or_parser_version_invalidates() {
     let root = tempdir().unwrap();
@@ -483,6 +504,8 @@ async fn old_schema_or_parser_version_invalidates() {
     }
 }
 
+/// Checks that an empty repository, a C#-only one and a TypeScript-only one
+/// each index and load as a fresh Snapshot.
 #[tokio::test]
 async fn empty_and_single_language_repositories_index() {
     for files in [

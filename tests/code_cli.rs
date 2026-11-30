@@ -15,6 +15,10 @@ fn run(root: &Path, args: &[&str]) -> Value {
     );
     serde_json::from_slice(&out.stdout).unwrap()
 }
+/// Indexes two C# files through the CLI and checks the JSON answers of
+/// `find-method`, `find-symbol`, `outline`, `search` and `context`, the
+/// `disabled` semantic status under `capabilities.languages.csharp`, and that
+/// an edited file reads as stale until the next `index`.
 #[test]
 fn lookup_outline_search_context_and_staleness_are_json() {
     let root = tempdir().unwrap();
@@ -78,6 +82,9 @@ fn lookup_outline_search_context_and_staleness_are_json() {
     run(root.path(), &["index"]);
     assert_eq!(run(root.path(), &["find-method", "M"])["data"]["total"], 0);
 }
+/// Checks that a missing index and an unknown command each print a JSON error
+/// object, and that `callees` on a syntax-only index returns an unresolved
+/// call with the C# `call_graph` capability false.
 #[test]
 fn errors_are_structured_and_lookup_needs_no_provider() {
     let root = tempdir().unwrap();
@@ -215,6 +222,8 @@ fn metadata_selection_happens_before_the_repository_sample_limit() {
     );
 }
 
+/// Checks that `index` given both `--helper` and `--csharp-helper` exits with
+/// code 2, prints an `INVALID_ARGUMENT` error and creates no index.
 #[test]
 fn helper_and_csharp_helper_together_is_an_argument_error() {
     let root = tempdir().unwrap();
@@ -231,6 +240,8 @@ fn helper_and_csharp_helper_together_is_an_argument_error() {
     assert!(!root.path().join(".ingest-code").exists());
 }
 
+/// Checks that `--helper` and `--csharp-helper` store the same settings, with
+/// the path under `helpers.csharp`.
 #[test]
 fn helper_flag_is_an_alias_for_csharp_helper() {
     let root = tempdir().unwrap();
@@ -245,6 +256,9 @@ fn helper_flag_is_an_alias_for_csharp_helper() {
     assert_eq!(named["helpers"]["csharp"], helper);
 }
 
+/// Checks that `--ts-helper` and `--ts-project` are stored under
+/// `helpers.typescript` and `projects.typescript` in the settings that
+/// `status` prints.
 #[test]
 fn ts_helper_and_ts_project_flags_are_stored() {
     let root = tempdir().unwrap();
@@ -306,6 +320,8 @@ fn language_of(path: &str) -> &'static str {
     }
 }
 
+/// Checks that `protocol_version` is 2 in both error responses and in the
+/// response of each command run on a mixed repository.
 #[test]
 fn every_response_carries_envelope_version_2() {
     let empty = tempdir().unwrap();
@@ -328,6 +344,10 @@ fn every_response_carries_envelope_version_2() {
     }
 }
 
+/// Checks that `capabilities.languages` has one entry per Language with Source
+/// Files, each `disabled` with no helper version and every edge flag false,
+/// that a C#-only repository has no `typescript` entry, and that the version 1
+/// top-level semantic fields are gone.
 #[test]
 fn capabilities_report_each_language_present() {
     let root = tempdir().unwrap();
@@ -360,6 +380,9 @@ fn capabilities_report_each_language_present() {
     }
 }
 
+/// Checks that every entry of `diagnostics` and `unresolved_relationships`
+/// carries the `language` of its path, and that both lists hold entries of
+/// both Languages.
 #[test]
 fn shared_lists_carry_language_on_every_entry() {
     let root = tempdir().unwrap();
@@ -380,6 +403,8 @@ fn shared_lists_carry_language_on_every_entry() {
     }
 }
 
+/// Checks that `status` prints `data.analysis` keyed by Language, with a
+/// `disabled` block and its totals for `csharp` and `typescript`.
 #[test]
 fn status_reports_one_analysis_block_per_language() {
     let root = tempdir().unwrap();
@@ -392,6 +417,8 @@ fn status_reports_one_analysis_block_per_language() {
     assert!(analysis["csharp"]["declarations_total"].is_u64());
 }
 
+/// Checks that `search`, `outline` and `find-symbol` on a mixed repository
+/// each return items from both Languages.
 #[test]
 fn lookup_commands_return_both_languages() {
     let root = tempdir().unwrap();
@@ -447,6 +474,9 @@ fn languages_in(
         .collect()
 }
 
+/// Runs `index`, `status`, `outline`, `search`, `find-symbol` and `context` on
+/// a mixed repository with the provider variables removed, and checks that
+/// each succeeds and covers both Languages.
 #[test]
 fn mixed_syntax_navigation_needs_no_provider_or_key() {
     let root = tempdir().unwrap();

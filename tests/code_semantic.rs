@@ -6,6 +6,9 @@ use ingest::code::{
 use std::{collections::BTreeMap, fs, path::PathBuf, process::Command};
 use tempfile::tempdir;
 
+/// Checks that a missing C# helper and an invalid one each leave the C#
+/// analysis `unavailable` while syntax lookup still answers, and that a change
+/// to the helper file marks the Snapshot stale.
 #[tokio::test]
 async fn missing_and_invalid_helpers_leave_syntax_lookup_usable() {
     let root = tempdir().unwrap();
@@ -49,6 +52,10 @@ async fn missing_and_invalid_helpers_leave_syntax_lookup_usable() {
     assert!(freshness(root.path(), &state).stale);
 }
 
+/// Runs the real Roslyn helper, when `INGEST_CODE_ROSLYN_HELPER` is set, and
+/// checks that a cross-file call resolves, that an unchanged repository keeps
+/// its analysis, that an edit or a deletion refreshes it, and that a timeout
+/// reads as `unavailable` with syntax lookup intact.
 #[tokio::test]
 async fn real_helper_refreshes_cross_file_edges_and_survives_incomplete_projects() {
     let Some(helper) = std::env::var_os("INGEST_CODE_ROSLYN_HELPER") else {
@@ -201,6 +208,10 @@ fn semantic_protocol_rejects_unknown_versions_and_incorrect_ranges() {
     assert!(validate_response(&response, std::slice::from_ref(&file)).is_err());
 }
 
+/// Runs the real Roslyn helper, when `INGEST_CODE_ROSLYN_HELPER` is set, and
+/// checks that the built-in `nameof` is not reported as a call while a user
+/// method named `nameof` is, and that `implementations` follows an override
+/// chain.
 #[tokio::test]
 async fn real_helper_distinguishes_nameof_calls_and_follows_override_chains() {
     let Some(helper) = std::env::var_os("INGEST_CODE_ROSLYN_HELPER") else {
@@ -289,6 +300,9 @@ fn mixed_repository() -> tempfile::TempDir {
     root
 }
 
+/// Checks that semantic indexing with no TypeScript helper configured stores
+/// the TypeScript analysis as `unavailable` with one warning, and that syntax
+/// lookup answers for both Languages.
 #[tokio::test]
 async fn typescript_helper_missing_reads_unavailable_and_syntax_lookup_works() {
     let root = mixed_repository();
@@ -306,6 +320,9 @@ async fn typescript_helper_missing_reads_unavailable_and_syntax_lookup_works() {
     assert_eq!(snap.find("run", false, None, None, 10, 0).total, 1);
 }
 
+/// Checks that two missing helpers give each Language its own `unavailable`
+/// analysis and diagnostic origin and, when `INGEST_CODE_ROSLYN_HELPER` is
+/// set, that the C# analysis runs while the TypeScript helper is missing.
 #[tokio::test]
 async fn one_language_failing_leaves_the_other_unchanged() {
     let root = mixed_repository();
@@ -371,6 +388,8 @@ async fn one_language_failing_leaves_the_other_unchanged() {
     );
 }
 
+/// Checks that a C#-only repository stores a C# analysis and no TypeScript
+/// one, with and without `semantic`.
 #[tokio::test]
 async fn language_without_source_files_has_no_analysis() {
     let root = tempdir().unwrap();
@@ -386,6 +405,8 @@ async fn language_without_source_files_has_no_analysis() {
     }
 }
 
+/// Checks that each Language's helper request carries protocol version 1, that
+/// Language's project and only that Language's files.
 #[test]
 fn helper_request_carries_only_its_language_and_protocol_one() {
     use ingest::code::{
@@ -421,6 +442,9 @@ fn helper_request_carries_only_its_language_and_protocol_one() {
     }
 }
 
+/// Checks that `validate_response` accepts a valid TypeScript range and
+/// rejects one that ends past the file and one that ends inside a multi-byte
+/// character.
 #[test]
 fn out_of_bounds_and_split_character_ranges_are_rejected() {
     use ingest::code::{
