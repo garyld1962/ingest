@@ -185,7 +185,12 @@ new and comes from the interview.
   the **Source File**'s bytes over its **Source Range** (F7, F9), with no
   Markdown normalization. The extractor selects the TSX grammar for `.tsx`
   and the TypeScript grammar otherwise; that choice **shall not** appear in
-  any stored record, setting, flag or output. *(alethic)*
+  any stored record, setting, flag or output. A relationship query
+  (`references`, `callers`, `callees`, `implementations`) **shall** widen a
+  selected TypeScript **Symbol** by logical identity only to **Symbols** in
+  the same **Source File**, because the identity carries no path and two
+  modules can each declare the same top-level name; the C# widening across
+  **Source Files** is unchanged. *(alethic)*
 
 ### Milestone 3: TypeScript Semantic Helper and proof
 
@@ -352,6 +357,7 @@ Product-level only; engineering decisions live in ./AERS.md.
 | JavaScript | .js and .jsx are outside the UoD | Typed source first, matching `savviety-instinct`; can be added later without revising anything |
 | C# identities | Unchanged. TypeScript logical identities carry a `typescript` salt and no parameter key | Existing C# ids stay valid, the two languages cannot collide, and TypeScript overloads group as FR-4 requires |
 | Local declarations | A TypeScript declaration inside a function, method, function-valued binding, type literal, object literal or class expression gets no Symbol | A local name has no named scope of its own. Filed under the surrounding scope, an inner `helper` shares a logical identity with an unrelated top-level `helper` and the two read as overloads. The C# extractor adds no Symbol for a local function either |
+| Logical-identity widening | A relationship query widens a selected TypeScript Symbol by logical identity only inside that Symbol's own Source File. The C# widening still crosses Source Files | A TypeScript logical identity has no path and each module has its own top-level scope, so two modules that both declare `helper` share an identity without being one declaration. Overload signatures and their implementation sit in one Source File, so they still group. C# partial declarations span Source Files. Decision Record 20261130-0004 |
 | Cache identity | (path, content hash); grammar is not in the key | The extension selects the grammar and the extension is part of the path, so a parse cannot be reused across grammars. The composite parser version guards changes to grammars or to the extension mapping |
 | Semantic state | One Semantic Helper and at most one Semantic Analysis per Language | A mixed repository can have one language fully analysed and the other unavailable |
 | Status | A value recomputed per Language on every index update, with the four existing meanings; no restricted transitions | It is what the code does for C#, and it makes the lifecycle total |
