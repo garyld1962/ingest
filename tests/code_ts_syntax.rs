@@ -337,3 +337,99 @@ fn ts_file_without_declarations_is_valid() {
     let joined: String = file.chunks.iter().map(|c| c.text.as_str()).collect();
     assert_eq!(joined, source);
 }
+
+/// Returns the `(qualified name, kind)` of every Symbol, in source order.
+fn names(file: &ParsedFile) -> Vec<(&str, &str)> {
+    file.symbols
+        .iter()
+        .map(|s| (s.qualified_name.as_str(), s.kind.as_str()))
+        .collect()
+}
+
+/// A function or class declared inside a function, method, arrow field or
+/// function-valued binding gets no Symbol, so it cannot share a logical
+/// identity with a top-level declaration of the same name. Its calls belong
+/// to the enclosing Symbol and its bytes stay in that Symbol's Chunk.
+#[test]
+fn ts_nested_function_is_not_a_symbol() {
+    let source = "\
+function helper() {}
+function outer() {
+  function helper() { inside(); }
+  class Local { run() {} }
+}
+class Widget {
+  render() { function handleClick() {} }
+  onClick = () => { function handleClick() {} };
+}
+export const Component = () => { function handleClick() {} };
+";
+    let file = parse_typescript("src/nested.ts", source, 4096).unwrap();
+    assert_eq!(
+        names(&file),
+        [
+            ("helper", "function"),
+            ("outer", "function"),
+            ("Widget", "class"),
+            ("Widget.render", "method"),
+            ("Widget.onClick", "arrow_field"),
+            ("Component", "const_function"),
+        ]
+    );
+    let outer = named(&file, "outer")[0];
+    let call = &file.relationships[0];
+    assert_eq!(call.target_name, "inside");
+    assert_eq!(call.source_id.as_deref(), Some(outer.id.as_str()));
+    let chunks: Vec<_> = file
+        .chunks
+        .iter()
+        .filter(|c| c.text.contains("inside()"))
+        .collect();
+    assert_eq!(chunks.len(), 1);
+    assert_eq!(chunks[0].symbol_id.as_deref(), Some(outer.id.as_str()));
+}
+
+/// A method signature in a type literal gets no Symbol, wherever the literal
+/// sits, so `run` of one type alias is never merged with `run` of another.
+/// An interface's own members are still Symbols.
+#[test]
+fn ts_type_literal_method_is_not_a_symbol() {
+    let source = "\
+type A = { run(): void };
+type B = { run(): void };
+let loose: { run(): void };
+interface Shape { area(): number; nested: { run(): void }; }
+";
+    let file = parse_typescript("src/literal.ts", source, 4096).unwrap();
+    assert_eq!(
+        names(&file),
+        [
+            ("A", "type_alias"),
+            ("B", "type_alias"),
+            ("Shape", "interface"),
+            ("Shape.area", "method"),
+        ]
+    );
+}
+
+/// A method in an object literal or a class expression gets no Symbol, and
+/// neither does a function declared inside a callback, so none of them lands
+/// in the scope that happens to surround the expression.
+#[test]
+fn ts_object_literal_method_is_not_a_symbol() {
+    let source = "\
+const a = { run() {} };
+const b = { run() {} };
+const Anonymous = class { run() {} };
+namespace App {
+  export const handlers = { run() {} };
+  export function start() {}
+}
+describe(() => { function helper() {} });
+";
+    let file = parse_typescript("src/object.ts", source, 4096).unwrap();
+    assert_eq!(
+        names(&file),
+        [("App", "namespace"), ("App.start", "function")]
+    );
+}

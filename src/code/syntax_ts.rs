@@ -17,6 +17,17 @@
 //! function). The last two get kinds of their own so a caller can tell a
 //! binding from a declaration with the same name.
 //!
+//! A declaration becomes a Symbol only where its name is reachable through
+//! named scopes: at the top level, or as a member of a namespace, class,
+//! abstract class or interface that is itself a Symbol. A declaration inside
+//! a function, method or function-valued binding, or inside a type literal,
+//! object literal or class expression, is local and gets no Symbol, the same
+//! way the C# extractor passes over local functions. When a Symbol encloses
+//! it, its bytes stay in that Symbol's Chunks and its calls belong to that
+//! Symbol. Without this rule an inner `helper` would take the qualified name
+//! and `logical_id` of an unrelated top-level `helper`, and the two would
+//! read as overloads.
+//!
 //! The `logical_id` hashes the literal `typescript`, the kind and the
 //! normalized scope and name with generic arity, and has no parameter key
 //! (ontology F6). Overload signatures and their implementation therefore share
@@ -97,7 +108,7 @@ pub fn parse_typescript(path: &str, source: &str, max_bytes: usize) -> Result<Pa
         },
         occurrences: BTreeMap::new(),
     };
-    extractor.visit(tree.root_node(), "", &[], None);
+    extractor.visit(tree.root_node(), "", &[], None, false);
     if tree.root_node().has_error() {
         extractor.file.diagnostics.push(Diagnostic {
             path: Some(path.into()),
@@ -173,6 +184,27 @@ fn is_container(k: &str) -> bool {
     matches!(k, "class" | "abstract_class" | "interface" | "namespace")
 }
 
+/// Returns true for node kinds that are not Symbols themselves but whose
+/// contents are local: object literals, type literals, class expressions and
+/// function expressions.
+///
+/// [`Extractor::visit`] adds no Symbol for a declaration inside one of these.
+/// A name declared there cannot be reached through a named scope, so giving
+/// it one would file it under whatever scope happens to surround the
+/// expression, such as a method `run` of `const a = { run() {} }` at the top
+/// level.
+fn is_local_scope(node_kind: &str) -> bool {
+    matches!(
+        node_kind,
+        "object"
+            | "object_type"
+            | "class"
+            | "arrow_function"
+            | "function_expression"
+            | "generator_function"
+    )
+}
+
 /// Returns true for Symbol kinds that get a `type_header` Chunk and
 /// `type_context` Chunks instead of one Chunk over their whole body.
 ///
@@ -211,6 +243,16 @@ impl Extractor<'_> {
     /// Symbol, used as the source of call Relationships. Each call takes
     /// copies so a sibling never sees scope pushed by an earlier sibling.
     ///
+    /// `local` is true when `node` sits inside a Symbol that is not a
+    /// container, or inside one of the expressions [`is_local_scope`] names.
+    /// A declaration found there adds no Symbol and no Chunks of its own, and
+    /// its calls keep the enclosing `owner`. Once set, `local` stays set for
+    /// every descendant, so a class declared inside a function contributes
+    /// neither itself nor its methods. The alternative was to add the
+    /// enclosing Symbol's name to the scope (`outer.helper`), which leaves
+    /// declarations inside anonymous expressions with no name to add and
+    /// repeats the outer Symbol's bytes in a second `symbol` Chunk.
+    ///
     /// A type's `type_context` Chunks are added after its children are
     /// visited, because the gaps between members are taken from the Source
     /// Ranges of the Symbols those children added. That finds members wrapped
@@ -222,7 +264,9 @@ impl Extractor<'_> {
         scope: &str,
         enclosing: &[EnclosingContext],
         owner: Option<&str>,
+        local: bool,
     ) {
+        let mut local = local || is_local_scope(node.kind());
         let mut scope = scope.to_string();
         let mut enclosing = enclosing.to_vec();
         let mut owner = owner.map(str::to_string);
@@ -232,7 +276,7 @@ impl Extractor<'_> {
             self.file.imports.extend(self.file.chunks.drain(first..));
         }
         let mut context = None;
-        if let Some(k) = kind(node, self.source) {
+        if let Some(k) = kind(node, self.source).filter(|_| !local) {
             let added = self.add_symbol(node, k, &scope, &enclosing);
             if is_container(k) {
                 scope = added.qualified_name;
@@ -242,6 +286,8 @@ impl Extractor<'_> {
                     signature: added.signature,
                     range: SourceRange::new(self.source, node.start_byte(), node.end_byte()),
                 });
+            } else {
+                local = true;
             }
             if let Some(body_start) = added.body_start.filter(|_| has_header(k)) {
                 context = Some((
@@ -273,7 +319,7 @@ impl Extractor<'_> {
         }
         let mut cursor = node.walk();
         for n in node.named_children(&mut cursor) {
-            self.visit(n, &scope, &enclosing, owner.as_deref());
+            self.visit(n, &scope, &enclosing, owner.as_deref(), local);
         }
         if let Some((id, body_start, end, first, boundaries)) = context {
             self.add_context(&id, body_start, end, first, &boundaries);
@@ -285,8 +331,9 @@ impl Extractor<'_> {
     /// on, which are the declarations inside the body and have Chunks of
     /// their own.
     ///
-    /// A Symbol nested in another Symbol's range, such as a function declared
-    /// inside a method, is skipped by keeping `gap` at the furthest end seen.
+    /// Symbols whose ranges overlap, such as two `const_function` bindings of
+    /// one `const` statement, which each cover the whole statement, are
+    /// skipped once by keeping `gap` at the furthest end seen.
     fn add_context(
         &mut self,
         id: &str,
