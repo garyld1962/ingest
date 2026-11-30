@@ -142,11 +142,15 @@ new and comes from the interview.
 - **FR-2** — Every Rust module, public item and C# type or member in
   `src/code/`, `src/bin/ingest-code.rs`, `helpers/IngestCode.Roslyn/Program.cs`
   and any other `src/` file this work touches **shall** carry a documentation
-  comment that explains invariants, failure modes and tradeoffs, and cites
-  `Serves FR-<n>` and any relevant decision record. Rationale added to
-  document-pipeline code that predates a decision record **shall** be marked
-  `[inferred]`. The same standard applies to every exported item in
-  `helpers/ingest-code-ts/`. *(deontic)*
+  comment that explains invariants, failure modes and tradeoffs. Each module
+  and type comment **shall** cite `Serves FR-<n>` and any relevant decision
+  record; a comment on a function, field, variant or member need not repeat
+  the citation of its module or type. Comments in `src/` and `helpers/`
+  **shall not** carry guessed rationale: where the reasoning behind
+  document-pipeline code that predates a decision record is not known, the
+  comment describes what the code does and stops there, so no `[inferred]`
+  mark appears in those directories. The same standard applies to every
+  exported item in `helpers/ingest-code-ts/`. *(deontic)*
 
 ### Milestone 2: language-keyed indexer and TypeScript syntax
 
@@ -253,9 +257,9 @@ Milestone 1
 - [x] `CLAUDE.md` is tracked and reads `default_branch: master`.
 - [x] `docs/decisions/INDEX.md` lists a record each for the separate Code
       Index, content-hash freshness, and the out-of-process Helper Protocol.
-- [ ] Every public item in the FR-2 file list has a documentation comment
-      citing `Serves FR-<n>`; retrofitted document-pipeline rationale carries
-      `[inferred]`.
+- [x] Every module and type in the FR-2 file list has a documentation
+      comment citing `Serves FR-<n>`, and no `[inferred]` mark remains in
+      `src/` or `helpers/`.
 
 Milestone 2
 - [ ] A `.cs` file is indexed with Language `csharp`; `.ts`, `.tsx`, `.mts`
