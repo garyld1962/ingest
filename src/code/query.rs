@@ -505,6 +505,13 @@ impl Snapshot {
     /// The selection is widened to every Symbol sharing a logical id (partial
     /// declarations) and every declaration sharing a project and semantic id, so
     /// a query on one part of a type finds edges recorded against another part.
+    /// For a TypeScript Symbol the logical-id widening stays inside that
+    /// Symbol's own Source File. A TypeScript logical id has no path and each
+    /// module has its own top-level scope, so two modules that both declare
+    /// `helper` share a logical id without being one declaration; widening
+    /// across files would return one module's edges for the other. Overload
+    /// signatures and their implementation sit in one file, so they still
+    /// group. The C# widening is unchanged.
     /// `direction` is one of `references`, `callers`, `callees` or
     /// `implementations`; anything else is an error. For `implementations`,
     /// resolved implementation edges are followed to a fixed point so overrides
@@ -520,10 +527,22 @@ impl Snapshot {
     ) -> Result<Page<Relationship>> {
         let matching = self.matches(selector, false, None, None);
         let logical_ids: BTreeSet<_> = matching.iter().map(|s| &s.logical_id).collect();
+        let typescript = Language::Typescript.as_str();
+        let typescript_locations: BTreeSet<_> = matching
+            .iter()
+            .filter(|s| s.language == typescript)
+            .map(|s| (&s.path, &s.logical_id))
+            .collect();
         let mut ids: BTreeSet<_> = self
             .symbols()
             .into_iter()
-            .filter(|s| logical_ids.contains(&s.logical_id))
+            .filter(|s| {
+                if s.language == typescript {
+                    typescript_locations.contains(&(&s.path, &s.logical_id))
+                } else {
+                    logical_ids.contains(&s.logical_id)
+                }
+            })
             .map(|s| s.id.as_str())
             .collect();
         let semantic_ids: BTreeSet<_> = self

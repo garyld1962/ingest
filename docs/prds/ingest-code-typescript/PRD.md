@@ -110,7 +110,7 @@ Later:
 | Languages | C# only; `Symbol.language` is always `csharp` (`src/code/syntax.rs`) | `csharp` and `typescript` | addition |
 | File selection | `.cs` files plus C# project inputs (`src/code/scan.rs:69-70`) | Adds .ts, .tsx, .mts, .cts and TypeScript project inputs | addition |
 | C# identities | Symbol id, logical identity and Chunk id formulas (`src/code/syntax.rs:216-218,354-362`) | Unchanged, byte for byte | none |
-| TypeScript logical identity | Does not exist | SHA-256("typescript", kind, scope and name with generic arity); overload signatures grouped with their implementation | addition |
+| TypeScript logical identity | Does not exist | SHA-256("typescript", kind, scope and name with generic arity); overload signatures grouped with their implementation. The identity has no path, so two modules that declare the same name share it; relationship queries widen a TypeScript Symbol by logical identity within its own Source File only | addition |
 | Parsed-file cache | Reuse keyed on (path, content hash), guarded by one `PARSER_VERSION` (`src/code/index.rs:20-47`) | Same key; `PARSER_VERSION` becomes composite and names both grammar crates and both extractors | addition |
 | Semantic state | One helper path, one helper fingerprint and one Semantic Analysis per index (`src/code/model.rs:110,175-176`) | One of each per Language | addition to the domain; the stored Index State changes shape, covered by a schema version change |
 | Helper Protocol | Version 1 (`src/code/semantic.rs:37-49`) | Version 1, unchanged; a second helper implements it | none |

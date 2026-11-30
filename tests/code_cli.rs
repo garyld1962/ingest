@@ -488,3 +488,37 @@ fn mixed_syntax_navigation_needs_no_provider_or_key() {
         both
     );
 }
+/// Two modules that each declare a top-level `helper` share one TypeScript
+/// logical identity, because that identity has no path. A relationship query
+/// by one module's exact Symbol id must still return that module's calls
+/// only. Serves FR-4 and FR-9.
+#[test]
+fn ts_callees_by_symbol_id_stay_in_their_own_module() {
+    let root = tempdir().unwrap();
+    fs::write(
+        root.path().join("a.ts"),
+        "export function helper(): void { fromA(); }\n",
+    )
+    .unwrap();
+    fs::write(
+        root.path().join("b.ts"),
+        "export function helper(): void { fromB(); }\n",
+    )
+    .unwrap();
+    run(root.path(), &["index"]);
+    let found = run(root.path(), &["find-symbol", "helper"]);
+    let symbols = found["data"]["items"].as_array().unwrap();
+    assert_eq!(symbols.len(), 2);
+    assert_eq!(symbols[0]["logical_id"], symbols[1]["logical_id"]);
+    for symbol in symbols {
+        let path = symbol["path"].as_str().unwrap();
+        let calls = run(root.path(), &["callees", symbol["id"].as_str().unwrap()]);
+        let paths: Vec<_> = calls["data"]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c["path"].as_str().unwrap())
+            .collect();
+        assert_eq!(paths, [path], "callees of helper in {path}");
+    }
+}
