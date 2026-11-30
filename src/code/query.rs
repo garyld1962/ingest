@@ -138,6 +138,11 @@ impl Snapshot {
     }
     /// Builds the envelope for both scopes.
     ///
+    /// Projects, semantic declarations and diagnostics come from every
+    /// Language's Semantic Analysis. The capability fields still describe one
+    /// analysis, [`Snapshot::csharp_analysis`], because the Response Envelope
+    /// keeps its version 1 shape until it gains per-Language capabilities.
+    ///
     /// The selection is found by walking the serialized `data` for `path` and id
     /// keys (see [`collect_selected`]) rather than asking each command to report
     /// it, so every command gets consistent scoping for free. Declaration paths
@@ -148,15 +153,16 @@ impl Snapshot {
     /// when analysis is `complete` or `incomplete` and found at least one
     /// project.
     fn response_with_scope<T: Serialize>(&self, data: T, repository: bool) -> Response<T> {
-        let semantic = &self.state.semantics;
+        let semantic = self.csharp_analysis();
         let available = matches!(semantic.status.as_str(), "complete" | "incomplete")
             && !semantic.projects.is_empty();
+        let projects: Vec<_> = self.analyses().flat_map(|a| a.projects.clone()).collect();
         let mut diagnostics: Vec<_> = self
             .files
             .values()
             .flat_map(|f| f.diagnostics.clone())
             .collect();
-        diagnostics.extend(semantic.diagnostics.clone());
+        diagnostics.extend(self.analyses().flat_map(|a| a.diagnostics.clone()));
         let diagnostics_total = diagnostics.len();
         let mut diagnostics_by_severity = BTreeMap::new();
         for diagnostic in &diagnostics {
@@ -183,8 +189,7 @@ impl Snapshot {
         diagnostics.retain(|d| {
             repository
                 || d.path.as_ref().is_none_or(|path| {
-                    selected_paths.contains(path)
-                        || semantic.projects.iter().any(|p| p.path == *path)
+                    selected_paths.contains(path) || projects.iter().any(|p| p.path == *path)
                 })
         });
         let diagnostics_selected_total = diagnostics.len();
@@ -223,13 +228,34 @@ impl Snapshot {
                     "Semantic edges describe the loaded framework/configuration; reflection, dynamic dispatch and inactive branches may be unresolved".into(),
                     "Stale results describe the indexed source snapshot, not current files".into(),
                     "Freshness covers tracked repository inputs; external imports/dependencies and SDK contents may require a rebuild".into()] },
-            projects: semantic.projects.clone(), semantic_declarations: semantic.declarations.iter()
-                .filter(|d| selected_ids.contains(&d.symbol_id)).cloned().collect(),
+            semantic_declarations: self.analyses().flat_map(|a| &a.declarations)
+                .filter(|d| selected_ids.contains(&d.symbol_id)).cloned().collect(), projects,
             diagnostics: diagnostics.into_iter().take(100).collect(), diagnostics_total,
             diagnostics_selected_total, diagnostics_by_severity,
             unresolved_relationships: unresolved.into_iter().take(100).collect(),
             unresolved_relationships_total: total, unresolved_relationships_selected_total,
             metadata_scope: if repository { "repository" } else { "selection" }, data }
+    }
+    /// Every stored Semantic Analysis, in [`Language`] order.
+    fn analyses(&self) -> impl Iterator<Item = &SemanticAnalysis> {
+        self.state.semantic_analyses.values()
+    }
+    /// The `csharp` Semantic Analysis, or a `disabled` one when the snapshot
+    /// has no C# Source Files.
+    ///
+    /// The version 1 Response Envelope and the `status` command report a
+    /// single analysis, and until the envelope is keyed by Language that one
+    /// is C#, as the plan's Task 8 states. Serves FR-10.
+    pub fn csharp_analysis(&self) -> SemanticAnalysis {
+        self.state
+            .semantic_analyses
+            .get(&Language::Csharp)
+            .cloned()
+            .unwrap_or_else(|| SemanticAnalysis {
+                protocol_version: PROTOCOL_VERSION,
+                status: "disabled".into(),
+                ..Default::default()
+            })
     }
     /// Every Symbol in the snapshot, in path order then file order.
     pub fn symbols(&self) -> Vec<&Symbol> {
@@ -242,7 +268,8 @@ impl Snapshot {
     /// avoids returning a near miss as if it were the requested declaration.
     /// `methods_only` keeps methods, constructors and operators. `path` and
     /// `signature` narrow overloads and partial declarations; `signature` matches
-    /// either the syntax or the semantic signature.
+    /// either the syntax or the semantic signature. Semantic ids and signatures
+    /// are looked up in every Language's analysis. Serves FR-3 and FR-9.
     pub fn matches(
         &self,
         selector: &str,
@@ -254,10 +281,8 @@ impl Snapshot {
             .into_iter()
             .filter(|s| {
                 let semantic = self
-                    .state
-                    .semantics
-                    .declarations
-                    .iter()
+                    .analyses()
+                    .flat_map(|a| &a.declarations)
                     .find(|d| d.symbol_id == s.id);
                 (selector == s.name
                     || selector == s.qualified_name
@@ -367,14 +392,16 @@ impl Snapshot {
     /// start, and is dropped where the helper marked that range as not a call,
     /// so a degraded index still answers call queries without duplicating or
     /// contradicting semantic results. The output is sorted by path, start byte,
-    /// kind and target id.
+    /// kind and target id. Semantic edges and non-call ranges come from every
+    /// Language's analysis. Serves FR-3 and FR-9.
     pub fn relationships(&self) -> Vec<Relationship> {
-        let mut edges = self.state.semantics.relationships.clone();
+        let mut edges: Vec<_> = self
+            .analyses()
+            .flat_map(|a| a.relationships.clone())
+            .collect();
         let non_calls: BTreeSet<_> = self
-            .state
-            .semantics
-            .non_call_ranges
-            .iter()
+            .analyses()
+            .flat_map(|a| &a.non_call_ranges)
             .map(|r| (r.path.as_str(), r.range.start_byte))
             .collect();
         let mut analyzed_calls: BTreeSet<_> = edges
@@ -411,6 +438,8 @@ impl Snapshot {
     /// `implementations`; anything else is an error. For `implementations`,
     /// resolved implementation edges are followed to a fixed point so overrides
     /// of overrides are included, and each edge keeps its direct target.
+    /// Semantic declarations come from every Language's analysis. Serves FR-3
+    /// and FR-9.
     pub fn related(
         &self,
         selector: &str,
@@ -427,18 +456,14 @@ impl Snapshot {
             .map(|s| s.id.as_str())
             .collect();
         let semantic_ids: BTreeSet<_> = self
-            .state
-            .semantics
-            .declarations
-            .iter()
+            .analyses()
+            .flat_map(|a| &a.declarations)
             .filter(|d| ids.contains(d.symbol_id.as_str()))
             .map(|d| (&d.project, &d.semantic_id))
             .collect();
         ids.extend(
-            self.state
-                .semantics
-                .declarations
-                .iter()
+            self.analyses()
+                .flat_map(|a| &a.declarations)
                 .filter(|d| semantic_ids.contains(&(&d.project, &d.semantic_id)))
                 .map(|d| d.symbol_id.as_str()),
         );

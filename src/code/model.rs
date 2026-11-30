@@ -73,6 +73,14 @@ impl Language {
         }
         matches!(ext, "ts" | "tsx" | "mts" | "cts").then_some(Self::Typescript)
     }
+    /// Returns the lowercase name the Language is stored and printed under,
+    /// `csharp` or `typescript`, for messages built outside serde. Serves FR-3.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Csharp => "csharp",
+            Self::Typescript => "typescript",
+        }
+    }
 }
 
 /// End offsets are exclusive. Lines are one-based; columns count UTF-8 bytes.
@@ -284,38 +292,48 @@ pub struct ParsedFile {
 /// Options that change what the index contains.
 ///
 /// Stored in [`IndexState`]; any change between runs forces a full rebuild,
-/// because reused file rows would otherwise reflect the old options.
-/// Serves FR-2 and FR-9.
+/// because reused file rows would otherwise reflect the old options. Helper
+/// paths and projects are keyed by [`Language`], because each Language has its
+/// own helper and project file; `configuration` and `target_framework` are
+/// MSBuild options and apply to C# only. The two maps default to empty when
+/// read, so the metadata of an index written before they existed still
+/// parses, and its older [`SCHEMA_VERSION`] then forces a rebuild instead of
+/// an "Invalid index metadata" error. Serves FR-2, FR-3 and FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct IndexSettings {
     /// Largest chunk in bytes before a declaration is split.
     pub max_chunk_bytes: usize,
     /// Whether generated files are indexed.
     pub include_generated: bool,
-    /// Whether to run the semantic helper.
+    /// Whether to run the semantic helpers.
     pub semantic: bool,
-    /// Path of the semantic helper, when one is configured.
-    pub helper: Option<String>,
-    /// Project or solution the helper loads, when one is chosen.
-    pub project: Option<String>,
-    /// Build configuration the helper analyzes, for example `Debug`.
+    /// Path of each Language's semantic helper; a Language without an entry
+    /// has no helper configured.
+    #[serde(default)]
+    pub helpers: BTreeMap<Language, String>,
+    /// Project the helper of each Language loads: a C# project or solution,
+    /// or a TypeScript `tsconfig.json`. A Language without an entry lets its
+    /// helper choose.
+    #[serde(default)]
+    pub projects: BTreeMap<Language, String>,
+    /// Build configuration the C# helper analyzes, for example `Debug`.
     pub configuration: String,
-    /// Target framework the helper analyzes, when one is chosen.
+    /// Target framework the C# helper analyzes, when one is chosen.
     pub target_framework: Option<String>,
-    /// Seconds before the helper is stopped and its analysis reported
+    /// Seconds before a helper is stopped and its analysis reported
     /// `unavailable`.
     pub semantic_timeout_seconds: u64,
 }
 impl Default for IndexSettings {
-    /// Syntax only, 8 KiB chunks, generated files excluded, `Debug`
-    /// configuration and a 120-second helper timeout.
+    /// Syntax only, 8 KiB chunks, generated files excluded, no helpers,
+    /// `Debug` configuration and a 120-second helper timeout.
     fn default() -> Self {
         Self {
             max_chunk_bytes: 8192,
             include_generated: false,
             semantic: false,
-            helper: None,
-            project: None,
+            helpers: BTreeMap::new(),
+            projects: BTreeMap::new(),
             configuration: "Debug".into(),
             target_framework: None,
             semantic_timeout_seconds: 120,
@@ -396,9 +414,11 @@ pub struct SemanticDeclaration {
 ///
 /// Describes exactly the file rows committed with it. The version stamps,
 /// settings and root decide whether the next run can reuse rows; the input
-/// hashes and helper fingerprint decide whether the snapshot is fresh. See
+/// hashes and helper fingerprints decide whether the snapshot is fresh. See
 /// docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
-/// Serves FR-2 and FR-9.
+/// Helper fingerprints and Semantic Analysis are keyed by [`Language`], so one
+/// Language's helper can fail or change without touching the other's result.
+/// Serves FR-2, FR-3 and FR-9.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexState {
     /// [`SCHEMA_VERSION`] that wrote this index.
@@ -417,10 +437,14 @@ pub struct IndexState {
     pub input_hashes: BTreeMap<String, String>,
     /// Settings the index was built with.
     pub settings: IndexSettings,
-    /// Fingerprint of the helper used, when one was configured.
-    pub helper_hash: Option<String>,
-    /// Semantic analysis stored with the snapshot.
-    pub semantics: SemanticAnalysis,
+    /// Fingerprint of each configured helper whose files could be read at
+    /// index time; a configured helper without an entry was unreadable.
+    #[serde(default)]
+    pub helper_hashes: BTreeMap<Language, String>,
+    /// Semantic Analysis stored with the snapshot, one entry for each
+    /// Language that has Source Files in it.
+    #[serde(default)]
+    pub semantic_analyses: BTreeMap<Language, SemanticAnalysis>,
 }
 /// Counts from one index run, reported to the caller.
 ///

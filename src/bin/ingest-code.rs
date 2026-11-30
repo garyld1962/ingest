@@ -19,7 +19,11 @@
 //! Serves FR-9 and FR-10.
 use anyhow::Result;
 use clap::{Args, Parser, Subcommand};
-use ingest::code::{index::update_index, model::IndexSettings, query::Snapshot};
+use ingest::code::{
+    index::update_index,
+    model::{IndexSettings, Language},
+    query::Snapshot,
+};
 use serde::Serialize;
 use std::path::PathBuf;
 
@@ -52,6 +56,12 @@ struct Cli {
 #[derive(Subcommand)]
 enum Commands {
     /// Scans C# files and transactionally updates `.ingest-code/index.sqlite`.
+    ///
+    /// Each Language has its own helper flag. `--helper` is kept as the older
+    /// spelling of `--csharp-helper`; giving both is an argument error rather
+    /// than one silently winning. `--project`, `--configuration` and
+    /// `--target-framework` stay C# options, and `--ts-project` names the
+    /// TypeScript project. Serves FR-3 and FR-9.
     #[command(
         about = "Scan C# files and transactionally update .ingest-code/index.sqlite",
         long_about = None
@@ -77,12 +87,21 @@ enum Commands {
             long_help = None
         )]
         semantic: bool,
-        /// Path to `IngestCode.Roslyn.dll`, required for semantic analysis.
-        #[arg(long, help = None, long_help = None)]
+        /// Path to `IngestCode.Roslyn.dll`; the same as `--csharp-helper`.
+        #[arg(long, conflicts_with = "csharp_helper", help = None, long_help = None)]
         helper: Option<PathBuf>,
-        /// Project or solution path relative to the repository.
+        /// Path to `IngestCode.Roslyn.dll`, required for C# semantic analysis.
+        #[arg(long, help = None, long_help = None)]
+        csharp_helper: Option<PathBuf>,
+        /// Path to the TypeScript helper entry file, run with `node`.
+        #[arg(long, help = None, long_help = None)]
+        ts_helper: Option<PathBuf>,
+        /// C# project or solution path relative to the repository.
         #[arg(long, help = None, long_help = None)]
         project: Option<String>,
+        /// TypeScript project (`tsconfig.json`) path relative to the repository.
+        #[arg(long, help = None, long_help = None)]
+        ts_project: Option<String>,
         /// MSBuild configuration passed to the helper.
         #[arg(long, default_value = "Debug", help = None, long_help = None)]
         configuration: String,
@@ -252,15 +271,18 @@ async fn main() {
 ///
 /// `index` is handled first because it is the only command that may run
 /// without an existing index. After indexing it reloads the snapshot read-only
-/// and prints that, so the response reflects exactly what was committed. The
+/// and prints that, so the response reflects exactly what was committed. Each
 /// helper path is canonicalized here so the stored settings, and therefore the
-/// cache key, do not depend on the working directory. Every other command
-/// loads one snapshot, whose freshness check runs before the query.
+/// cache key, do not depend on the working directory, and the helpers and
+/// projects are stored keyed by Language. Every other command loads one
+/// snapshot, whose freshness check runs before the query. Until the Response
+/// Envelope is keyed by Language, `status` reports the C# analysis as its one
+/// `analysis` block.
 ///
 /// # Errors
 ///
 /// Returns an error when indexing fails, no index exists, or a query fails.
-/// Serves FR-9 and FR-10.
+/// Serves FR-3, FR-9 and FR-10.
 async fn run(cli: Cli) -> Result<()> {
     if let Commands::Index {
         location,
@@ -269,20 +291,37 @@ async fn run(cli: Cli) -> Result<()> {
         include_generated,
         semantic,
         helper,
+        csharp_helper,
+        ts_helper,
         project,
+        ts_project,
         configuration,
         target_framework,
         semantic_timeout_seconds,
     } = cli.command
     {
         let root = location.unwrap_or(cli.root);
-        let helper = helper.map(|p| p.canonicalize().unwrap_or(p).to_string_lossy().to_string());
+        let canonical = |p: PathBuf| p.canonicalize().unwrap_or(p).to_string_lossy().to_string();
+        let helpers = [
+            (Language::Csharp, csharp_helper.or(helper)),
+            (Language::Typescript, ts_helper),
+        ]
+        .into_iter()
+        .filter_map(|(language, p)| Some((language, canonical(p?))))
+        .collect();
+        let projects = [
+            (Language::Csharp, project),
+            (Language::Typescript, ts_project),
+        ]
+        .into_iter()
+        .filter_map(|(language, p)| Some((language, p?)))
+        .collect();
         let settings = IndexSettings {
             max_chunk_bytes,
             include_generated,
             semantic,
-            helper,
-            project,
+            helpers,
+            projects,
             configuration,
             target_framework,
             semantic_timeout_seconds,
@@ -293,21 +332,65 @@ async fn run(cli: Cli) -> Result<()> {
     }
     let snapshot = Snapshot::load(&cli.root)?;
     match cli.command {
-        Commands::Status => print(&snapshot.repository_response(serde_json::json!({
-            "files":snapshot.files.len(), "symbols":snapshot.symbols().len(), "settings":snapshot.state.settings,
-            "analysis": { "status":snapshot.state.semantics.status, "helper_version":snapshot.state.semantics.helper_version,
-                "declarations_total":snapshot.state.semantics.declarations.len(),
-                "relationships_total":snapshot.state.semantics.relationships.len(),
-                "non_call_ranges_total":snapshot.state.semantics.non_call_ranges.len() }
-        }))),
-        Commands::FindSymbol(ref l) | Commands::FindMethod(ref l) => print(&snapshot.response(snapshot.find(&l.symbol, matches!(cli.command, Commands::FindMethod(_)), l.path.as_deref(), l.signature.as_deref(), l.page.limit, l.page.offset))),
-        Commands::Outline { path, page } => print(&snapshot.response(snapshot.outline(path.as_deref(), page.limit, page.offset))),
-        Commands::Search { query, path, page } => print(&snapshot.response(snapshot.search(&query, path.as_deref(), page.limit, page.offset)?)),
-        Commands::Context { symbol, path, signature, budget, related } => print(&snapshot.response(snapshot.context(&symbol, path.as_deref(), signature.as_deref(), budget, related)?)),
-        Commands::References(ref r) | Commands::Callers(ref r) | Commands::Callees(ref r) | Commands::Implementations(ref r) => {
-            let direction = match cli.command { Commands::References(_) => "references", Commands::Callers(_) => "callers", Commands::Callees(_) => "callees", _ => "implementations" };
-            print(&snapshot.response(snapshot.related(&r.symbol, direction, r.page.limit, r.page.offset)?))
-        },
+        Commands::Status => {
+            let analysis = snapshot.csharp_analysis();
+            print(&snapshot.repository_response(serde_json::json!({
+                "files":snapshot.files.len(), "symbols":snapshot.symbols().len(), "settings":snapshot.state.settings,
+                "analysis": { "status":analysis.status, "helper_version":analysis.helper_version,
+                    "declarations_total":analysis.declarations.len(),
+                    "relationships_total":analysis.relationships.len(),
+                    "non_call_ranges_total":analysis.non_call_ranges.len() }
+            })))
+        }
+        Commands::FindSymbol(ref l) | Commands::FindMethod(ref l) => {
+            print(&snapshot.response(snapshot.find(
+                &l.symbol,
+                matches!(cli.command, Commands::FindMethod(_)),
+                l.path.as_deref(),
+                l.signature.as_deref(),
+                l.page.limit,
+                l.page.offset,
+            )))
+        }
+        Commands::Outline { path, page } => {
+            print(&snapshot.response(snapshot.outline(path.as_deref(), page.limit, page.offset)))
+        }
+        Commands::Search { query, path, page } => print(&snapshot.response(snapshot.search(
+            &query,
+            path.as_deref(),
+            page.limit,
+            page.offset,
+        )?)),
+        Commands::Context {
+            symbol,
+            path,
+            signature,
+            budget,
+            related,
+        } => print(&snapshot.response(snapshot.context(
+            &symbol,
+            path.as_deref(),
+            signature.as_deref(),
+            budget,
+            related,
+        )?)),
+        Commands::References(ref r)
+        | Commands::Callers(ref r)
+        | Commands::Callees(ref r)
+        | Commands::Implementations(ref r) => {
+            let direction = match cli.command {
+                Commands::References(_) => "references",
+                Commands::Callers(_) => "callers",
+                Commands::Callees(_) => "callees",
+                _ => "implementations",
+            };
+            print(&snapshot.response(snapshot.related(
+                &r.symbol,
+                direction,
+                r.page.limit,
+                r.page.offset,
+            )?))
+        }
         Commands::Index { .. } => unreachable!(),
     }
 }

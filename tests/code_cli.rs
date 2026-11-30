@@ -208,3 +208,57 @@ fn metadata_selection_happens_before_the_repository_sample_limit() {
         "Wanted"
     );
 }
+
+#[test]
+fn helper_and_csharp_helper_together_is_an_argument_error() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class C {}").unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_ingest-code"))
+        .arg("--root")
+        .arg(root.path())
+        .args(["index", "--helper", "a.dll", "--csharp-helper", "b.dll"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(value["error"]["code"], "INVALID_ARGUMENT");
+    assert!(!root.path().join(".ingest-code").exists());
+}
+
+#[test]
+fn helper_flag_is_an_alias_for_csharp_helper() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class C {}").unwrap();
+    let helper = root.path().join("missing").join("IngestCode.Roslyn.dll");
+    let helper = helper.to_str().unwrap();
+    run(root.path(), &["index", "--helper", helper]);
+    let alias = run(root.path(), &["status"])["data"]["settings"].clone();
+    run(root.path(), &["index", "--csharp-helper", helper]);
+    let named = run(root.path(), &["status"])["data"]["settings"].clone();
+    assert_eq!(alias, named);
+    assert_eq!(named["helpers"]["csharp"], helper);
+}
+
+#[test]
+fn ts_helper_and_ts_project_flags_are_stored() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("a.ts"), "export const a = 1;\n").unwrap();
+    fs::write(root.path().join("tsconfig.json"), "{}").unwrap();
+    let tools = tempdir().unwrap();
+    let helper = tools.path().canonicalize().unwrap().join("helper.mjs");
+    fs::write(&helper, "").unwrap();
+    let helper = helper.to_str().unwrap();
+    run(
+        root.path(),
+        &[
+            "index",
+            "--ts-helper",
+            helper,
+            "--ts-project",
+            "tsconfig.json",
+        ],
+    );
+    let settings = &run(root.path(), &["status"])["data"]["settings"];
+    assert_eq!(settings["helpers"]["typescript"], helper);
+    assert_eq!(settings["projects"]["typescript"], "tsconfig.json");
+}

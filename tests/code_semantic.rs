@@ -1,9 +1,9 @@
 use ingest::code::{
     index::{freshness, update_index},
-    model::IndexSettings,
+    model::{IndexSettings, Language},
     query::Snapshot,
 };
-use std::{fs, path::PathBuf, process::Command};
+use std::{collections::BTreeMap, fs, path::PathBuf, process::Command};
 use tempfile::tempdir;
 
 #[tokio::test]
@@ -16,12 +16,20 @@ async fn missing_and_invalid_helpers_leave_syntax_lookup_usable() {
     .unwrap();
     let settings = IndexSettings {
         semantic: true,
-        helper: Some(root.path().join("missing.dll").to_string_lossy().into()),
+        helpers: BTreeMap::from([(
+            Language::Csharp,
+            root.path().join("missing.dll").to_string_lossy().into(),
+        )]),
         ..Default::default()
     };
     let (state, _) = update_index(root.path(), settings, false).await.unwrap();
-    assert_eq!(state.semantics.status, "unavailable");
-    assert!(!state.semantics.diagnostics.is_empty());
+    assert_eq!(
+        state.semantic_analyses[&Language::Csharp].status,
+        "unavailable"
+    );
+    assert!(!state.semantic_analyses[&Language::Csharp]
+        .diagnostics
+        .is_empty());
     let snap = Snapshot::load(root.path()).unwrap();
     assert_eq!(snap.find("M", true, None, None, 10, 0).total, 1);
     assert!(!snap.response(()).capabilities.call_graph);
@@ -29,11 +37,14 @@ async fn missing_and_invalid_helpers_leave_syntax_lookup_usable() {
     fs::write(&helper, "not a .NET assembly").unwrap();
     let settings = IndexSettings {
         semantic: true,
-        helper: Some(helper.to_string_lossy().into()),
+        helpers: BTreeMap::from([(Language::Csharp, helper.to_string_lossy().into())]),
         ..Default::default()
     };
     let (state, _) = update_index(root.path(), settings, false).await.unwrap();
-    assert_eq!(state.semantics.status, "unavailable");
+    assert_eq!(
+        state.semantic_analyses[&Language::Csharp].status,
+        "unavailable"
+    );
     fs::write(&helper, "changed").unwrap();
     assert!(freshness(root.path(), &state).stale);
 }
@@ -68,7 +79,7 @@ async fn real_helper_refreshes_cross_file_edges_and_survives_incomplete_projects
     );
     let settings = IndexSettings {
         semantic: true,
-        helper: Some(helper.to_string_lossy().into()),
+        helpers: BTreeMap::from([(Language::Csharp, helper.to_string_lossy().into())]),
         ..Default::default()
     };
     let (state, stats) = update_index(root.path(), settings.clone(), false)
@@ -76,9 +87,10 @@ async fn real_helper_refreshes_cross_file_edges_and_survives_incomplete_projects
         .unwrap();
     assert!(stats.semantic_refreshed);
     assert_eq!(
-        state.semantics.status, "complete",
+        state.semantic_analyses[&Language::Csharp].status,
+        "complete",
         "{:?}",
-        state.semantics.diagnostics
+        state.semantic_analyses[&Language::Csharp].diagnostics
     );
     let snap = Snapshot::load(root.path()).unwrap();
     let calls = snap.related("Caller", "callees", 50, 0).unwrap();
@@ -106,7 +118,10 @@ async fn real_helper_refreshes_cross_file_edges_and_survives_incomplete_projects
         .unwrap();
     assert_eq!((stats.parsed, stats.reused), (1, 1));
     assert!(stats.semantic_refreshed);
-    assert_eq!(state.semantics.status, "incomplete");
+    assert_eq!(
+        state.semantic_analyses[&Language::Csharp].status,
+        "incomplete"
+    );
     let snap = Snapshot::load(root.path()).unwrap();
     let calls = snap.related("Caller", "callees", 50, 0).unwrap();
     assert_eq!(calls.total, 1);
@@ -128,8 +143,13 @@ async fn real_helper_refreshes_cross_file_edges_and_survives_incomplete_projects
     )
     .await
     .unwrap();
-    assert_eq!(state.semantics.status, "unavailable");
-    assert!(state.semantics.diagnostics[0].message.contains("timed out"));
+    assert_eq!(
+        state.semantic_analyses[&Language::Csharp].status,
+        "unavailable"
+    );
+    assert!(state.semantic_analyses[&Language::Csharp].diagnostics[0]
+        .message
+        .contains("timed out"));
     assert_eq!(
         Snapshot::load(root.path())
             .unwrap()
@@ -208,13 +228,14 @@ async fn real_helper_distinguishes_nameof_calls_and_follows_override_chains() {
         root.path(),
         IndexSettings {
             semantic: true,
-            helper: Some(
+            helpers: BTreeMap::from([(
+                Language::Csharp,
                 PathBuf::from(helper)
                     .canonicalize()
                     .unwrap()
                     .to_string_lossy()
                     .into(),
-            ),
+            )]),
             ..Default::default()
         },
         false,
@@ -222,9 +243,10 @@ async fn real_helper_distinguishes_nameof_calls_and_follows_override_chains() {
     .await
     .unwrap();
     assert_eq!(
-        state.semantics.status, "complete",
+        state.semantic_analyses[&Language::Csharp].status,
+        "complete",
         "{:?}",
-        state.semantics.diagnostics
+        state.semantic_analyses[&Language::Csharp].diagnostics
     );
     let snap = Snapshot::load(root.path()).unwrap();
     assert_eq!(snap.related("Label", "callees", 50, 0).unwrap().total, 0);
@@ -257,4 +279,191 @@ async fn real_helper_distinguishes_nameof_calls_and_follows_override_chains() {
         .collect();
     assert!(names.iter().any(|n| n.starts_with("Middle")));
     assert!(names.iter().any(|n| n.starts_with("Leaf")));
+}
+
+/// Writes a C# file and a TypeScript file into a new repository.
+fn mixed_repository() -> tempfile::TempDir {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class C { void M() {} }").unwrap();
+    fs::write(root.path().join("b.ts"), "export function run() {}\n").unwrap();
+    root
+}
+
+#[tokio::test]
+async fn typescript_helper_missing_reads_unavailable_and_syntax_lookup_works() {
+    let root = mixed_repository();
+    let settings = IndexSettings {
+        semantic: true,
+        ..Default::default()
+    };
+    let (state, _) = update_index(root.path(), settings, false).await.unwrap();
+    let typescript = &state.semantic_analyses[&Language::Typescript];
+    assert_eq!(typescript.status, "unavailable");
+    assert_eq!(typescript.diagnostics.len(), 1);
+    assert_eq!(typescript.diagnostics[0].severity, "warning");
+    let snap = Snapshot::load(root.path()).unwrap();
+    assert_eq!(snap.find("M", true, None, None, 10, 0).total, 1);
+    assert_eq!(snap.find("run", false, None, None, 10, 0).total, 1);
+}
+
+#[tokio::test]
+async fn one_language_failing_leaves_the_other_unchanged() {
+    let root = mixed_repository();
+    let missing = |name: &str| root.path().join(name).to_string_lossy().to_string();
+    let settings = IndexSettings {
+        semantic: true,
+        helpers: BTreeMap::from([
+            (Language::Csharp, missing("missing.dll")),
+            (Language::Typescript, missing("missing.mjs")),
+        ]),
+        ..Default::default()
+    };
+    let (state, _) = update_index(root.path(), settings, false).await.unwrap();
+    let csharp = &state.semantic_analyses[&Language::Csharp];
+    let typescript = &state.semantic_analyses[&Language::Typescript];
+    assert_eq!(csharp.status, "unavailable");
+    assert_eq!(typescript.status, "unavailable");
+    assert_eq!(
+        (csharp.diagnostics.len(), typescript.diagnostics.len()),
+        (1, 1)
+    );
+    assert_ne!(
+        csharp.diagnostics[0].origin,
+        typescript.diagnostics[0].origin
+    );
+    let Some(helper) = std::env::var_os("INGEST_CODE_ROSLYN_HELPER") else {
+        eprintln!("Set INGEST_CODE_ROSLYN_HELPER to run the optional real-.NET bridge check");
+        return;
+    };
+    fs::write(root.path().join("Sample.csproj"), "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>").unwrap();
+    let empty_source = tempdir().unwrap();
+    let restore = Command::new("dotnet")
+        .args(["restore", "Sample.csproj", "--source"])
+        .arg(empty_source.path())
+        .arg("-p:NuGetAudit=false")
+        .current_dir(root.path())
+        .output()
+        .unwrap();
+    assert!(
+        restore.status.success(),
+        "{}",
+        String::from_utf8_lossy(&restore.stdout)
+    );
+    let helper = PathBuf::from(helper).canonicalize().unwrap();
+    let settings = IndexSettings {
+        semantic: true,
+        helpers: BTreeMap::from([
+            (Language::Csharp, helper.to_string_lossy().into()),
+            (Language::Typescript, missing("missing.mjs")),
+        ]),
+        ..Default::default()
+    };
+    let (state, _) = update_index(root.path(), settings, false).await.unwrap();
+    let csharp = &state.semantic_analyses[&Language::Csharp];
+    assert!(
+        matches!(csharp.status.as_str(), "complete" | "incomplete"),
+        "{:?}",
+        csharp.diagnostics
+    );
+    assert_eq!(
+        state.semantic_analyses[&Language::Typescript].status,
+        "unavailable"
+    );
+}
+
+#[tokio::test]
+async fn language_without_source_files_has_no_analysis() {
+    let root = tempdir().unwrap();
+    fs::write(root.path().join("A.cs"), "class C { void M() {} }").unwrap();
+    for semantic in [false, true] {
+        let settings = IndexSettings {
+            semantic,
+            ..Default::default()
+        };
+        let (state, _) = update_index(root.path(), settings, false).await.unwrap();
+        assert!(state.semantic_analyses.contains_key(&Language::Csharp));
+        assert!(!state.semantic_analyses.contains_key(&Language::Typescript));
+    }
+}
+
+#[test]
+fn helper_request_carries_only_its_language_and_protocol_one() {
+    use ingest::code::{
+        semantic::helper_request, syntax::parse_csharp, syntax_ts::parse_typescript,
+    };
+    let files = [
+        parse_csharp("A.cs", "class C { void M() {} }", 256).unwrap(),
+        parse_typescript("b.ts", "export function run() {}\n", 256).unwrap(),
+        parse_typescript("c.tsx", "export function View() {}\n", 256).unwrap(),
+    ];
+    let settings = IndexSettings {
+        projects: BTreeMap::from([
+            (Language::Csharp, "App.csproj".to_string()),
+            (Language::Typescript, "tsconfig.json".to_string()),
+        ]),
+        ..Default::default()
+    };
+    let root = tempdir().unwrap();
+    for (language, project, paths) in [
+        (Language::Csharp, "App.csproj", vec!["A.cs"]),
+        (Language::Typescript, "tsconfig.json", vec!["b.ts", "c.tsx"]),
+    ] {
+        let request = helper_request(root.path(), &settings, language, &files);
+        assert_eq!(request["protocol_version"], 1);
+        assert_eq!(request["project"], project);
+        let listed: Vec<_> = request["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| f["path"].as_str().unwrap())
+            .collect();
+        assert_eq!(listed, paths);
+    }
+}
+
+#[test]
+fn out_of_bounds_and_split_character_ranges_are_rejected() {
+    use ingest::code::{
+        model::{Relationship, SemanticAnalysis, SourceRange},
+        semantic::validate_response,
+        syntax_ts::parse_typescript,
+    };
+    let source = "const s = \"é\";\nfunction f() { g(); }\n";
+    let file = parse_typescript("a.ts", source, 256).unwrap();
+    let start = source.find("g()").unwrap();
+    let edge = |range: SourceRange| Relationship {
+        kind: "call".into(),
+        source_id: None,
+        target_id: None,
+        target_name: "g".into(),
+        path: "a.ts".into(),
+        range,
+        resolved: false,
+        reason: None,
+        project: None,
+    };
+    let response = |range: SourceRange| SemanticAnalysis {
+        protocol_version: 1,
+        status: "incomplete".into(),
+        relationships: vec![edge(range)],
+        ..Default::default()
+    };
+    let files = std::slice::from_ref(&file);
+    let valid = SourceRange::new(source, start, start + 3);
+    assert!(validate_response(&response(valid.clone()), files).is_ok());
+    let beyond = SourceRange {
+        end_byte: source.len() + 1,
+        ..valid.clone()
+    };
+    assert!(validate_response(&response(beyond), files).is_err());
+    let accent = source.find('é').unwrap();
+    let split = SourceRange {
+        start_byte: 0,
+        end_byte: accent + 1,
+        start_line: 1,
+        end_line: 1,
+        start_column: 0,
+        end_column: accent + 1,
+    };
+    assert!(validate_response(&response(split), files).is_err());
 }

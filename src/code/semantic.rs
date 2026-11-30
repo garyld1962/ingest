@@ -1,10 +1,13 @@
 //! Versioned adapter boundary; syntax indexing does not depend on .NET availability.
 //!
-//! Semantic analysis runs in a separate helper process (`IngestCode.Roslyn`)
-//! that reads one JSON request with a `protocol_version` on stdin and writes
-//! one JSON response on stdout. Keeping the compiler out of process means
-//! syntax lookup needs no .NET runtime, and a helper problem can only reduce
-//! semantic coverage. See
+//! Semantic analysis runs in a separate helper process per [`Language`]: the C#
+//! helper (`IngestCode.Roslyn`) is started with `dotnet <dll>` and the
+//! TypeScript helper with `node <path>`. Each reads one JSON request with a
+//! `protocol_version` on stdin and writes one JSON response on stdout, and
+//! each run is sent only its own Language's Source Files. Keeping the
+//! compilers out of process means syntax lookup needs no .NET or Node.js
+//! runtime, and a helper problem can only reduce that Language's semantic
+//! coverage. See
 //! docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
 //!
 //! Failure modes: a missing helper, launch failure, timeout, non-zero exit,
@@ -18,12 +21,26 @@
 //! stderr at 1 MiB. Helper stderr is drained but never shown, because it can
 //! contain the analysed repository's MSBuild output.
 //!
-//! Serves FR-9 and FR-10.
+//! Serves FR-3, FR-9 and FR-10.
 use super::model::*;
 use serde::Serialize;
 use std::path::Path;
 use std::process::Stdio;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+/// Fingerprints the helper of `language` at `helper`.
+///
+/// C# uses [`helper_fingerprint`]. TypeScript hashes the helper entry file
+/// only, as the plan's TypeScript fingerprint decision states; Milestone 3 may
+/// widen it. Returns `None` when the files cannot be read. Serves FR-10.
+pub fn language_fingerprint(language: Language, helper: &str) -> Option<String> {
+    match language {
+        Language::Csharp => helper_fingerprint(helper),
+        Language::Typescript => Some(crate::extract::cache::hash_bytes(
+            &std::fs::read(helper).ok()?,
+        )),
+    }
+}
 
 /// Track the helper, Roslyn dependencies and available SDKs, not just the entry DLL.
 ///
@@ -80,12 +97,15 @@ struct Request<'a> {
     protocol_version: u32,
     /// Canonical repository root the helper loads projects from.
     root: String,
-    /// Project or solution path relative to `root`, or `None` to let the
-    /// helper discover C# projects.
-    project: &'a Option<String>,
-    /// MSBuild configuration, such as `Debug`.
+    /// Project path relative to `root` for this request's Language (a C#
+    /// project or solution, or a `tsconfig.json`), or `None` to let the
+    /// helper discover projects.
+    project: Option<&'a String>,
+    /// MSBuild configuration, such as `Debug`. Sent unchanged to the
+    /// TypeScript helper, which ignores it.
     configuration: &'a str,
-    /// One target framework to select in a multi-target project.
+    /// One target framework to select in a multi-target project. Sent
+    /// unchanged to the TypeScript helper, which ignores it.
     target_framework: &'a Option<String>,
     /// The indexed files and the syntax symbols the helper may bind to.
     files: Vec<FileRequest<'a>>,
@@ -105,70 +125,47 @@ struct FileRequest<'a> {
     symbols: &'a [Symbol],
 }
 
-/// Runs semantic analysis and always returns a result, never an error.
+/// Builds the Helper Protocol request for the helper of `language` from the
+/// Source Files in `files` that belong to that Language.
 ///
-/// Any failure in [`invoke`] becomes status `unavailable` with one warning
-/// diagnostic that carries the cause. Semantic analysis is optional
-/// enrichment, so a missing toolchain, a timeout or a broken helper must not
-/// cost the user the syntax index they asked for. The index layer also
-/// retries an `unavailable` result on the next update. See
-/// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
-/// Serves FR-9 and FR-10.
-pub async fn analyze(
+/// Files of another Language are left out here rather than by the caller, so
+/// a helper can never be sent a file it cannot bind. The request carries
+/// [`PROTOCOL_VERSION`] and the project configured for `language`.
+/// Serves FR-3 and FR-9.
+pub fn helper_request(
     root: &Path,
     settings: &IndexSettings,
+    language: Language,
     files: &[ParsedFile],
-) -> SemanticAnalysis {
-    match invoke(root, settings, files).await {
-        Ok(s) => s,
-        Err(e) => SemanticAnalysis {
-            protocol_version: PROTOCOL_VERSION,
-            status: "unavailable".into(),
-            diagnostics: vec![Diagnostic {
-                path: None,
-                range: None,
-                severity: "warning".into(),
-                message: format!("Semantic analysis unavailable: {e:#}"),
-                origin: "roslyn-adapter".into(),
-            }],
-            ..Default::default()
-        },
-    }
+) -> serde_json::Value {
+    serde_json::to_value(request(
+        root,
+        settings,
+        language,
+        &own_files(language, files),
+    ))
+    .expect("a request of strings and numbers always serializes")
 }
-/// Launches the helper with `dotnet`, exchanges one request and response,
-/// and validates the result.
-///
-/// stdin, stdout and stderr are serviced concurrently, because writing the
-/// whole request before reading would deadlock once the helper fills a pipe
-/// buffer. stdout is read up to one byte past 64 MiB so an oversized response
-/// is detected without reading the rest of it, and stderr is bounded at
-/// 1 MiB and discarded. The whole exchange runs under
-/// [`IndexSettings::semantic_timeout_seconds`]; on timeout the process is
-/// killed, and `kill_on_drop` covers every other early return.
-///
-/// # Errors
-///
-/// Returns an error when no helper is configured or found, `dotnet` cannot be
-/// launched, the exchange times out, the helper exits non-zero, or the
-/// response is too large, not valid JSON, or fails [`validate_response`].
-/// [`analyze`] turns every such error into `unavailable`. Serves FR-9.
-async fn invoke(
+/// Returns copies of the files in `files` whose path belongs to `language`.
+fn own_files(language: Language, files: &[ParsedFile]) -> Vec<ParsedFile> {
+    files
+        .iter()
+        .filter(|f| Language::from_path(&f.path) == Some(language))
+        .cloned()
+        .collect()
+}
+/// Builds the [`Request`] for `language` over `files`, which are already
+/// limited to that Language.
+fn request<'a>(
     root: &Path,
-    settings: &IndexSettings,
-    files: &[ParsedFile],
-) -> anyhow::Result<SemanticAnalysis> {
-    use anyhow::{bail, ensure, Context};
-    let helper = settings
-        .helper
-        .as_ref()
-        .context("Pass --helper <IngestCode.Roslyn.dll> for semantic analysis")?;
-    let helper = Path::new(helper)
-        .canonicalize()
-        .context("Cannot locate Roslyn helper")?;
-    let request = serde_json::to_vec(&Request {
+    settings: &'a IndexSettings,
+    language: Language,
+    files: &'a [ParsedFile],
+) -> Request<'a> {
+    Request {
         protocol_version: PROTOCOL_VERSION,
         root: root.to_string_lossy().into(),
-        project: &settings.project,
+        project: settings.projects.get(&language),
         configuration: &settings.configuration,
         target_framework: &settings.target_framework,
         files: files
@@ -179,8 +176,93 @@ async fn invoke(
                 symbols: &f.symbols,
             })
             .collect(),
-    })?;
-    let mut command = tokio::process::Command::new("dotnet");
+    }
+}
+
+/// Runs the semantic analysis of `language` over that Language's files in
+/// `files` and always returns a result, never an error.
+///
+/// Any failure in [`invoke`] becomes status `unavailable` with one warning
+/// diagnostic that carries the cause. Semantic analysis is optional
+/// enrichment, so a missing toolchain, a timeout or a broken helper must not
+/// cost the user the syntax index they asked for, and one Language's failure
+/// does not touch the other's analysis. The diagnostic's `origin` is
+/// `roslyn-adapter` for C# and `typescript-adapter` for TypeScript, so a
+/// caller can tell which helper failed. The index layer also retries an
+/// `unavailable` result on the next update. See
+/// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
+/// Serves FR-3, FR-9 and FR-10.
+pub async fn analyze(
+    root: &Path,
+    settings: &IndexSettings,
+    language: Language,
+    files: &[ParsedFile],
+) -> SemanticAnalysis {
+    match invoke(root, settings, language, files).await {
+        Ok(s) => s,
+        Err(e) => SemanticAnalysis {
+            protocol_version: PROTOCOL_VERSION,
+            status: "unavailable".into(),
+            diagnostics: vec![Diagnostic {
+                path: None,
+                range: None,
+                severity: "warning".into(),
+                message: format!("Semantic analysis unavailable: {e:#}"),
+                origin: match language {
+                    Language::Csharp => "roslyn-adapter",
+                    Language::Typescript => "typescript-adapter",
+                }
+                .into(),
+            }],
+            ..Default::default()
+        },
+    }
+}
+/// Launches the helper of `language`, exchanges one request and response,
+/// and validates the result.
+///
+/// The C# helper is started as `dotnet <dll>` and the TypeScript helper as
+/// `node <path>`; both get the same exchange and limits below. stdin, stdout
+/// and stderr are serviced concurrently, because writing the
+/// whole request before reading would deadlock once the helper fills a pipe
+/// buffer. stdout is read up to one byte past 64 MiB so an oversized response
+/// is detected without reading the rest of it, and stderr is bounded at
+/// 1 MiB and discarded. The whole exchange runs under
+/// [`IndexSettings::semantic_timeout_seconds`]; on timeout the process is
+/// killed, and `kill_on_drop` covers every other early return. The response
+/// is validated against that Language's files only.
+///
+/// # Errors
+///
+/// Returns an error when no helper is configured or found, the runtime cannot
+/// be launched, the exchange times out, the helper exits non-zero, or the
+/// response is too large, not valid JSON, or fails [`validate_response`].
+/// [`analyze`] turns every such error into `unavailable`. Serves FR-3 and FR-9.
+async fn invoke(
+    root: &Path,
+    settings: &IndexSettings,
+    language: Language,
+    files: &[ParsedFile],
+) -> anyhow::Result<SemanticAnalysis> {
+    use anyhow::{bail, ensure, Context};
+    let (runtime, flag, name) = match language {
+        Language::Csharp => (
+            "dotnet",
+            "--csharp-helper <IngestCode.Roslyn.dll>",
+            "Roslyn",
+        ),
+        Language::Typescript => ("node", "--ts-helper <helper.mjs>", "TypeScript"),
+    };
+    let helper = settings
+        .helpers
+        .get(&language)
+        .with_context(|| format!("Pass {flag} for semantic analysis"))?;
+    let helper = Path::new(helper)
+        .canonicalize()
+        .with_context(|| format!("Cannot locate {name} helper"))?;
+    let files = own_files(language, files);
+    let request = serde_json::to_vec(&request(root, settings, language, &files))?;
+    let mut command = tokio::process::Command::new(runtime);
     command
         .arg(helper)
         .current_dir(root)
@@ -188,7 +270,9 @@ async fn invoke(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-    let mut process = command.spawn().context("Cannot launch dotnet")?;
+    let mut process = command
+        .spawn()
+        .with_context(|| format!("Cannot launch {runtime}"))?;
     let mut input = process.stdin.take().unwrap();
     let stdout = process.stdout.take().unwrap();
     let stderr = process.stderr.take().unwrap();
@@ -223,10 +307,10 @@ async fn invoke(
         );
         let exit = process.wait().await?;
         // Never replay helper stderr: it can contain repository MSBuild output.
-        ensure!(exit.success(), "Roslyn helper exited with {exit}");
-        let response: SemanticAnalysis =
-            serde_json::from_slice(&output).context("Invalid Roslyn JSON response")?;
-        validate_response(&response, files)?;
+        ensure!(exit.success(), "{name} helper exited with {exit}");
+        let response: SemanticAnalysis = serde_json::from_slice(&output)
+            .with_context(|| format!("Invalid {name} JSON response"))?;
+        validate_response(&response, &files)?;
         Ok(response)
     };
     match tokio::time::timeout(
@@ -239,7 +323,7 @@ async fn invoke(
         Err(_) => {
             let _ = process.kill().await;
             bail!(
-                "Roslyn analysis timed out after {} seconds",
+                "{name} analysis timed out after {} seconds",
                 settings.semantic_timeout_seconds
             );
         }
