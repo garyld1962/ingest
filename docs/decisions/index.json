@@ -54,5 +54,13 @@
     "supersedes": null,
     "superseded_by": null,
     "path": "docs/decisions/ingest-code-typescript-m2/0004-typescript-logical-id-widening.md"
+  },
+  {
+    "id": "20261130-0005",
+    "files": ["src/code/syntax_ts.rs", "tests/code_ts_syntax.rs", "docs/prds/ingest-code-typescript/PRD.md"],
+    "tags": ["syntax", "symbols", "logical-identity", "typescript"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-typescript-m2/0005-typescript-local-declarations-get-no-symbol.md"
   }
 ]
