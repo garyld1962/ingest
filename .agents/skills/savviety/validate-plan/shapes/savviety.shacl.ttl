@@ -1,0 +1,61 @@
+@prefix sv: <https://savviety.dev/ontology/v5#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Require a receipt even for an empty graph.
+sv:GraphShape a sh:NodeShape ;
+    sh:targetNode sv:RunReceipt ;
+    sh:property [ sh:path [ sh:inversePath <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> ] ;
+        sh:minCount 1 ; sh:message "The graph must include a RunReceipt." ] .
+
+sv:ReceiptShape a sh:NodeShape ;
+    sh:targetClass sv:RunReceipt ; sh:severity sh:Violation ;
+    sh:property [ sh:path sv:schemaVersion ; sh:hasValue 5 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sv:runId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "\\S" ] ;
+    sh:property [ sh:path sv:terminalState ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ("Success" "Blocked" "Clean no-op" "Approval required" "Exhausted" "No progress") ] .
+
+sv:AcceptedShape a sh:NodeShape ;
+    sh:targetClass sv:SignOffRound ; sh:severity sh:Violation ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sv:approval ; sh:hasValue "ACCEPTED" ] ] ]
+            [ sh:property [ sh:path sv:pendingDecision ; sh:maxCount 0 ] ;
+              sh:property [ sh:path sv:incompleteTask ; sh:node sv:Waived ] ;
+              sh:property [ sh:path sv:defect ; sh:class sv:Defect ; sh:node sv:AllowedDefect ] ;
+              sh:property [ sh:path sv:requiredCheck ; sh:minCount 1 ; sh:class sv:Check ;
+                            sh:node sv:PassedCheck ] ] ) ;
+    sh:message "ACCEPTED requires passed Checks, no pending decisions and waivers for incomplete Tasks and outstanding critical or high Defects." .
+
+sv:Waived sh:property [ sh:path sv:waived ; sh:hasValue true ; sh:maxCount 1 ] .
+sv:AllowedDefect sh:or ( sv:Waived
+    [ sh:property [ sh:path sv:severity ; sh:minCount 1 ; sh:in ("medium" "low") ] ]
+    [ sh:property [ sh:path sv:resolved ; sh:hasValue true ; sh:maxCount 1 ] ] ) .
+sv:PassedCheck sh:property [ sh:path sv:result ; sh:hasValue "Passed" ; sh:maxCount 1 ] .
+
+sv:TaskShape a sh:NodeShape ;
+    sh:targetClass sv:Task ; sh:severity sh:Violation ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sv:status ; sh:hasValue "Done" ] ] ]
+            [ sh:property [ sh:path sv:commit ; sh:minCount 1 ; sh:class sv:Commit ; sh:node sv:CommitShape ] ;
+              sh:property [ sh:path sv:taskCheck ; sh:minCount 1 ; sh:class sv:TaskCheck ; sh:node sv:TaskCheckShape ] ] ) ;
+    sh:message "A Done Task needs a commit SHA and recorded Task Check result." .
+sv:CommitShape sh:property [ sh:path sv:sha ; sh:minCount 1 ; sh:pattern "^([0-9a-f]{40}|[0-9a-f]{64})$" ] .
+sv:TaskCheckShape sh:property [ sh:path sv:result ; sh:minCount 1 ; sh:in ("Passed" "Failed") ] .
+
+sv:FindingShape a sh:NodeShape ;
+    sh:targetClass sv:Finding ; sh:severity sh:Violation ;
+    sh:property [ sh:path sv:reviewReport ; sh:minCount 1 ; sh:class sv:ReviewReport ] ;
+    sh:property [ sh:path sv:severity ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ("critical" "high" "medium" "low") ] .
+
+sv:DeferredShape a sh:NodeShape ;
+    sh:targetSubjectsOf sv:status, sv:disposition ; sh:severity sh:Violation ;
+    sh:or ( [ sh:not [ sh:property [ sh:path [ sh:alternativePath (sv:status sv:disposition) ] ;
+                                      sh:hasValue "Deferred" ] ] ]
+            [ sh:property [ sh:path sv:reentryCondition ; sh:datatype xsd:string ; sh:minCount 1 ; sh:pattern "\\S" ] ] ) ;
+    sh:message "Deferred items need a reentryCondition." .
+
+# F9 and F18 are policy. Missing explanations do not change hard conformance.
+sv:ReviewPolicy a sh:PropertyShape ;
+    sh:targetClass sv:ReviewReport ; sh:path sv:inspected ; sh:minCount 1 ;
+    sh:severity sh:Warning ; sh:message "Describe what the reviewer inspected." .
+sv:DecisionPolicy a sh:PropertyShape ;
+    sh:targetClass sv:DecisionRecord ; sh:path sv:reasoning ; sh:minCount 1 ;
+    sh:severity sh:Warning ; sh:message "Record why the engineer made this decision." .

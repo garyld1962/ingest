@@ -1,0 +1,21 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@vocab": "https://savviety.dev/ontology/v5#",
+    "sv": "https://savviety.dev/ontology/v5#",
+    "SpecPackage": "sv:SpecPackage",
+    "Requirement": "sv:Requirement",
+    "OntologyEntity": "sv:OntologyEntity",
+    "Task": "sv:Task",
+    "Commit": "sv:Commit",
+    "Check": "sv:Check",
+    "TaskCheck": "sv:TaskCheck",
+    "ReviewReport": "sv:ReviewReport",
+    "Finding": "sv:Finding",
+    "Defect": "sv:Defect",
+    "TrackedIssue": "sv:TrackedIssue",
+    "DecisionRecord": "sv:DecisionRecord",
+    "SignOffRound": "sv:SignOffRound",
+    "RunReceipt": "sv:RunReceipt"
+  }
+}

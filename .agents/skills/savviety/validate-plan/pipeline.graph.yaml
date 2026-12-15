@@ -1,0 +1,328 @@
+# Edges describe control flow. A list starts parallel reviews. Retry limits apply per assignment.
+# The blocked path freezes on restart. Only successful runs continue to release sign-off.
+nodes:
+  - id: spec_package
+    phase: specification
+    kind: human_gate
+    role: Product Owner
+    script_or_skill: prd-create
+    inputs: [intent]
+    outputs: [spec package]
+    max_attempts: 1
+    edges: {on_pass: [prd_validation]}
+  - id: prd_validation
+    phase: specification
+    kind: bounded_agent
+    role: Reviewer
+    script_or_skill: run.py
+    inputs: [spec package]
+    outputs: [readiness]
+    max_attempts: 1
+    stage: PRD validation
+    edges: {on_pass: [planning], on_fail: [blocked], on_question: [spec_package]}
+  - id: planning
+    phase: planning
+    kind: human_gate
+    role: Lead Engineer
+    script_or_skill: validate_plan.py
+    inputs: [validated PRD]
+    outputs: [execution plan]
+    max_attempts: 1
+    stage: Planning
+    edges: {on_pass: [preflight], on_fail: [blocked]}
+  - id: preflight
+    phase: planning
+    kind: bounded_agent
+    role: Host Session
+    script_or_skill: execute-plan
+    inputs: [plan, checkout]
+    outputs: [launch settings]
+    max_attempts: 1
+    edges: {on_pass: [contract_lint], on_fail: [blocked], on_question: [planning]}
+  - id: contract_lint
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Reviewer
+    script_or_skill: run.py
+    inputs: [contracts]
+    outputs: [lint report]
+    max_attempts: 1
+    edges: {on_pass: [task_execute], on_fail: [blocked], on_skip: [task_execute]}
+  - id: task_execute
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Implementer
+    script_or_skill: run_prompts.py
+    inputs: [task, contracts]
+    outputs: [patch or question]
+    max_attempts: 3
+    stage: Implementation
+    edges: {on_pass: [write_scope_gate], on_fail: [task_execute], on_exhausted: [blocked], on_question: [report_triage], on_skip: [checkpoint_checks]}
+  - id: report_triage
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Triage Judge
+    script_or_skill: run.py
+    inputs: [question, spec]
+    outputs: [answer or parked task]
+    max_attempts: 2
+    edges: {on_pass: [task_execute], on_fail: [task_execute], on_question: [task_execute]}
+  - id: write_scope_gate
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: scope_check.py
+    inputs: [diff, write_scope]
+    outputs: [scope result]
+    max_attempts: 3
+    edges: {on_pass: [task_check], on_fail: [task_execute], on_exhausted: [blocked]}
+  - id: task_check
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: verify.py
+    inputs: [task, commit]
+    outputs: [check evidence]
+    max_attempts: 3
+    edges: {on_pass: [record_task], on_fail: [task_execute], on_exhausted: [blocked]}
+  - id: record_task
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: ledger.py
+    inputs: [passing evidence]
+    outputs: [ledger entry]
+    max_attempts: 1
+    edges: {on_pass: [milestone_review], on_fail: [task_execute], on_exhausted: [blocked]}
+  - id: milestone_review
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Reviewer
+    script_or_skill: run_review.py
+    inputs: [milestone diff]
+    outputs: [review reports]
+    max_attempts: 2
+    stage: Milestone review
+    edges: {on_pass: [task_execute], on_fail: [blocked], on_skip: [task_execute]}
+  - id: checkpoint_checks
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: verify.py
+    inputs: [plan, candidate]
+    outputs: [required checks]
+    max_attempts: 3
+    edges: {on_pass: [checkpoint_invariants, domain_review], on_fail: [checkpoint_fix], on_exhausted: [blocked]}
+  - id: checkpoint_fix
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Fixer
+    script_or_skill: run.py
+    inputs: [failed check]
+    outputs: [repair]
+    max_attempts: 2
+    edges: {on_pass: [checkpoint_checks], on_fail: [blocked]}
+  - id: checkpoint_invariants
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Reviewer
+    script_or_skill: run.py
+    inputs: [candidate]
+    outputs: [end-to-end review report]
+    max_attempts: 2
+    stage: Checkpoint
+    edges: {on_pass: [adversarial_review], on_fail: [blocked]}
+  - id: domain_review
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Reviewer
+    script_or_skill: run_domain_review.py
+    inputs: [diff, domain rules]
+    outputs: [domain reports]
+    max_attempts: 2
+    stage: Domain review
+    edges: {on_pass: [adversarial_review], on_fail: [blocked]}
+  - id: adversarial_review
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: run.py
+    inputs: [vendor settings]
+    outputs: [skip reason]
+    max_attempts: 1
+    stage: Adversarial review
+    edges: {on_skip: [doc_pass]}
+  - id: doc_pass
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Reviewer
+    script_or_skill: run_last_stages.py
+    inputs: [changed files]
+    outputs: [documented candidate]
+    max_attempts: 1
+    stage: Documentation pass
+    edges: {on_pass: [documentation_review, plan_alignment, prd_acceptance], on_fail: [blocked], on_skip: [plan_alignment, prd_acceptance]}
+  - id: documentation_review
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Reviewer
+    script_or_skill: run_last_stages.py
+    inputs: [documented candidate]
+    outputs: [documentation report]
+    max_attempts: 2
+    edges: {on_pass: [triage_judge], on_fail: [blocked]}
+  - id: plan_alignment
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Reviewer
+    script_or_skill: run_last_stages.py
+    inputs: [plan, candidate]
+    outputs: [alignment report]
+    max_attempts: 2
+    stage: Plan alignment
+    edges: {on_pass: [triage_judge], on_fail: [blocked]}
+  - id: prd_acceptance
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Reviewer
+    script_or_skill: run_last_stages.py
+    inputs: [PRD, candidate]
+    outputs: [acceptance report]
+    max_attempts: 2
+    stage: PRD acceptance
+    edges: {on_pass: [triage_judge], on_fail: [blocked]}
+  - id: triage_judge
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Triage Judge
+    script_or_skill: run_judging.py
+    inputs: [all required reviews complete, findings]
+    outputs: [verdicts]
+    max_attempts: 2
+    edges: {on_pass: [triage_second_pass], on_fail: [triage_policy], on_skip: [final_checks]}
+  - id: triage_second_pass
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Triage Judge
+    script_or_skill: run_judging.py
+    inputs: [grouped verdicts]
+    outputs: [reconciled groups]
+    max_attempts: 2
+    edges: {on_pass: [triage_policy], on_fail: [triage_policy], on_skip: [triage_policy]}
+  - id: triage_policy
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: run_judging.py
+    inputs: [groups]
+    outputs: [defects]
+    max_attempts: 1
+    edges: {on_pass: [defect_fix_and_prove], on_skip: [final_checks]}
+  - id: defect_fix_and_prove
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Fixer
+    script_or_skill: run_fix.py
+    inputs: [eligible defect]
+    outputs: [patch, test]
+    max_attempts: 1
+    edges: {on_pass: [prove_fix], on_fail: [final_checks], on_skip: [final_checks]}
+  - id: prove_fix
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: run_fix.py
+    inputs: [patch, test]
+    outputs: [proof or rollback]
+    max_attempts: 1
+    edges: {on_pass: [defect_fix_and_prove], on_fail: [defect_fix_and_prove], on_unsafe: [blocked]}
+  - id: final_checks
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: run.py
+    inputs: [candidate]
+    outputs: [final evidence]
+    max_attempts: 1
+    edges: {on_pass: [freeze_receipt], on_fail: [rollback_fixes], on_skip: [freeze_receipt]}
+  - id: rollback_fixes
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: run.py
+    inputs: [failed evidence]
+    outputs: [restored candidate]
+    max_attempts: 1
+    edges: {on_pass: [freeze_receipt], on_fail: [blocked]}
+  - id: blocked
+    phase: build_and_verify
+    kind: human_gate
+    role: Lead Engineer
+    script_or_skill: run.py
+    inputs: [stop reason]
+    outputs: [restart request]
+    max_attempts: 1
+    edges: {on_pass: [freeze_receipt]}
+  - id: freeze_receipt
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: run_receipt.py
+    inputs: [run evidence]
+    outputs: [receipt]
+    max_attempts: 1
+    edges: {on_pass: [shacl_validate]}
+  - id: shacl_validate
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: shacl_check.py
+    inputs: [context graph]
+    outputs: [SHACL report]
+    max_attempts: 1
+    edges: {on_pass: [issue_sync], on_fail: [issue_sync]}
+  - id: issue_sync
+    phase: build_and_verify
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: issue_log.py
+    inputs: [findings]
+    outputs: [issue log]
+    max_attempts: 1
+    edges: {on_pass: [run_report], on_skip: [run_report]}
+  - id: run_report
+    phase: build_and_verify
+    kind: bounded_agent
+    role: Reviewer
+    script_or_skill: run_report.py
+    inputs: [receipt, issues]
+    outputs: [run report]
+    max_attempts: 1
+    edges: {on_pass: [lead_signoff], on_skip: [lead_signoff]}
+  - id: lead_signoff
+    phase: release_signoff
+    kind: human_gate
+    role: Lead Engineer
+    script_or_skill: dispose.py
+    inputs: [receipt, decisions, check results]
+    outputs: [signed round]
+    max_attempts: 1
+    edges: {on_pass: [release_approval], on_fail: [repair_round], on_question: [spec_package]}
+  - id: repair_round
+    phase: release_signoff
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: dispose.py
+    inputs: [changed candidate]
+    outputs: [required rechecks]
+    max_attempts: 1
+    edges: {on_pass: [lead_signoff], on_fail: [repair_round]}
+  - id: release_approval
+    phase: release_signoff
+    kind: deterministic_script
+    role: Orchestrator
+    script_or_skill: validate_receipt.py
+    inputs: [signed round]
+    outputs: [release approval]
+    max_attempts: 1
+    edges: {}
