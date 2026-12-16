@@ -1,0 +1,211 @@
+{
+  "id": "ingest-code-python--20261216T122655Z/domain-review/r1",
+  "stage": "Domain review",
+  "round": 1,
+  "outcome": "Needs changes",
+  "incomplete_reviewers": [],
+  "skipped_optional_reviewers": [],
+  "inspected": [
+    "Reviewed Python grammar dependency provenance and the offline execution boundary in AERS.",
+    "Traced checkout paths and bytes through directory filtering, UTF-8 decoding, Tree-sitter, snapshot replacement and parameterized SQLite writes.",
+    "Traced Python helper settings through fingerprinting, invocation, freshness checks and the CLI modes.",
+    "Reviewed query selection, relationship grouping, JSON responses and test fixtures for file operations, child processes and credentials.",
+    "Reviewed the 15 listed files at 217333f and compared their changes with 9e33d74b.",
+    "Checked empty inputs and four-byte UTF-8 chunk boundaries, ordering for same-start calls, and state transitions after source deletion and parser upgrades.",
+    "Traced match patterns, generic bindings, deep expressions and mixed-owner query pages against the pinned grammar and the Python requirements.",
+    "Reviewed the 12 listed files at 217333f272b12b205236940efe796fc15ec87d2e and their changes from 9e33d74b.",
+    "Compared the Python PRD with identifier generation, chunk splitting and validation in syntax.rs and syntax_ts.rs.",
+    "Checked the CodeStore state API and the intermediate test renames.",
+    "I read the listed files at 217333f272b12b205236940efe796fc15ec87d2e and compared TC-1 through TC-22 with the PRD and implementation.",
+    "I checked parser boundaries, ID vectors, mixed scanning, cache invalidation, helper isolation, relationship grouping, context and CLI errors.",
+    "Reviewed the 15 requested files at 217333f, including parser traversal, range construction, scan filters, reuse, helper dispatch, query selection, pagination and test fixtures.",
+    "Checked the pinned Tree-sitter cursor implementation and followed relationship copies through CLI response construction.",
+    "I reviewed the grammar pin and lockfile, parser version, module registration and AERS requirements.",
+    "I traced Python read and parse failures through the scanner, index update, freshness check and CLI error output.",
+    "I checked how the semantic adapter and query envelope report missing compiler support, malformed syntax, diagnostic counts and unresolved edges.",
+    "I read the CLI, syntax, index and semantic tests for these failure paths.",
+    "Reviewed the dependency pin, lockfile, AERS, Rust changes and four test suites at 217333f272b12b205236940efe796fc15ec87d2e.",
+    "Traced scan errors, Python grammar setup and recovery, helper isolation, SQLite snapshot updates, relationship queries and CLI error reporting.",
+    "I reviewed the Python grammar dependency, acceptance criteria, CLI dispatch, language classification, scan, parser, helper handling, index update and lookup changes at 217333f272b12b205236940efe796fc15ec87d2e.",
+    "I traced SQLite transaction boundaries in src/code/store.rs and reviewed fixture ownership, subprocess handling and shared state across the four changed test files.",
+    "The stated goal is \"Add offline Python definition and relationship lookup to the shared ingest-code snapshot while preserving exact source bytes and existing language behavior.\"",
+    "I traced FR-1 through FR-5 and FR-9 against the dependency pins, scanner, shared index, parser, query logic, CLI, semantic adapter dispatch and TC-1 through TC-22 at 217333f.",
+    "I checked the Python grammar productions for patterns and type parameters against Extractor.visit.",
+    "Reviewed the changes from 9e33d74bbff5f6f896bdaca138b7415c56876a6b to 217333f272b12b205236940efe796fc15ec87d2e against the Rust documentation standard.",
+    "src/bin/ingest-code.rs",
+    "src/code/index.rs",
+    "src/code/mod.rs",
+    "src/code/model.rs",
+    "src/code/query.rs",
+    "src/code/scan.rs",
+    "src/code/semantic.rs",
+    "src/code/syntax_py.rs",
+    "tests/code_cli.rs",
+    "tests/code_index.rs",
+    "tests/code_py_syntax.rs",
+    "tests/code_semantic.rs",
+    "I compared CLI switches, defaults, error handling, pagination and response fields against FR-9 and the CLI tests.",
+    "I checked public Rust exports, language serialization, source selection, parser outputs, index statistics and helper dispatch against the integration tests.",
+    "I checked the manifest and lockfile for the Python grammar dependency."
+  ],
+  "not_verified": [
+    "Static review only. I did not measure memory use or stack limits at runtime.",
+    "This was a static review. I did not execute fixtures or measure the stack limit of a particular build.",
+    "This review did not run the executable or tests.",
+    "I did not run the Rust tests or mutate the checkout during this read-only review.",
+    "I did not benchmark runtime, measure peak memory or determine the platform-specific stack limit.",
+    "I did not build the binary or run the tests during this static review.",
+    "This was a static review. I did not run the CLI, induce a stack overflow or measure memory usage.",
+    "This static review did not run concurrent indexers or simulate edits during indexing.",
+    "I did not run the binary, test suites or integration probes during this read-only review.",
+    "The requirements and decision records were outside this comment review.",
+    "I did not build downstream crates or run the integration suite."
+  ],
+  "considered_rejected": [
+    "The Python adapter diagnostic names a component, but invoke returns before looking up or launching a helper.",
+    "The scanner reads setup.py only to hash its bytes, and skips symlinks encountered during the walk.",
+    "The minimum chunk size allows every UTF-8 code point to advance the split.",
+    "The reverse lookup removes ambiguous names even when a selector matches only one of the conflicting groups.",
+    "Python bypasses call suppression, so factory()() keeps both calls.",
+    "A single syntax visitor would have to combine incompatible grammar rules for decorators, declarations and imports. Separate visitors keep those decisions local.",
+    "Pruning generated Python directories during the walk would hide eligible C# and TypeScript files in those directories.",
+    "The test renames preserve the assertions, and the extracted offline runner keeps the existing success check.",
+    "Changing parse_python to require max_bytes > 4 would fail test_tc_6_chunk_limits_and_recovery on its successful four-byte parses.",
+    "Removing Python\u2019s exemption from same-start deduplication in Snapshot.relationships would fail test_tc_21_python_reverse_queries_are_direct_and_unambiguous.",
+    "TC-13 controls for automatic retries by confirming an unchanged complete analysis is reused before each configuration edit.",
+    "TC-7 independently verifies oversized local import IDs, owners and exact byte bounds.",
+    "Python exits helper dispatch before request serialization or process I/O.",
+    "The two index scans serve the existing consistency check and Python introduces no per-edge SQL or I/O.",
+    "The scanner must retain other languages under Python output directories, so pruning whole subtrees would change coverage.",
+    "The test loops use fixed fixtures and the parser uses binary search for statement boundaries.",
+    "An operator investigating missing Python compiler results can see the unavailable status, false capability flags and the reason in the adapter warning.",
+    "An invalid UTF-8 input fails indexing with the language and relative path, and a failed rescan marks the stored snapshot stale.",
+    "The offline CLI reports failures through JSON and exit codes. The change adds no long-running service requiring alert metrics or health checks.",
+    "Invalid UTF-8 in Python source fails the initial scan before the write transaction and names the file.",
+    "Python semantic requests fail before helper path resolution and produce a tagged warning.",
+    "The existing Git and SDK probes and the test subprocess wait predate this change.",
+    "A second writer could commit between the CLI update and reload, pairing one run\u2019s statistics with another run\u2019s snapshot, but both calls and their ordering are unchanged from the base commit.",
+    "The existing write transaction spans helper calls and verification, but the new Python branch returns before helper I/O and introduces no additional await that suspends for a Python process.",
+    "TC-7 adds checks for complete local imports and retains the original five forms.",
+    "The parser stamp changes as required while the SQLite schema and helper protocol stay at versions 2 and 1.",
+    "The CLI still emits both error messages, so the error finding concerns verification only.",
+    "The four-byte minimum has an explicit UTF-8 rationale in parse_python.",
+    "The config refresh test explains how automatic retries could hide a missed change.",
+    "Test case numbers in function names and string literals are outside the comment rules.",
+    "A future Python compiler helper can use the existing per-language capabilities, analysis and resolution fields without requiring a new response envelope.",
+    "The explicit syntax-only flag preserves the existing default and conflicts with the semantic flag during argument parsing."
+  ],
+  "findings": [
+    "F-1",
+    "F-2",
+    "F-3",
+    "F-4",
+    "F-5",
+    "F-6",
+    "F-7",
+    "F-8",
+    "F-9",
+    "F-10",
+    "F-11",
+    "F-12",
+    "F-13",
+    "F-14",
+    "F-15",
+    "F-16",
+    "F-17",
+    "F-18",
+    "F-19",
+    "F-20",
+    "F-21",
+    "F-22",
+    "F-23",
+    "F-24",
+    "F-25",
+    "F-26",
+    "F-27",
+    "F-28",
+    "F-29",
+    "F-30",
+    "F-31",
+    "F-32",
+    "F-33",
+    "F-34",
+    "F-35",
+    "F-36",
+    "F-37",
+    "F-38",
+    "F-39",
+    "F-40"
+  ],
+  "absence_claims": [
+    {
+      "surface": "Python helper dispatch in src/code/semantic.rs",
+      "claim": "Neither fingerprinting nor invocation opens a configured Python helper."
+    },
+    {
+      "surface": "Python snapshot writes in src/code/store.rs",
+      "claim": "The store binds source-derived paths and serialized rows as SQL parameters."
+    },
+    {
+      "surface": "tests/code_py_syntax.rs test_tc_3_overload_ids",
+      "claim": "TC-3 cannot distinguish a file-wide counter from a counter per logical ID."
+    },
+    {
+      "surface": "tests/code_py_syntax.rs test_tc_5_byte_coordinates",
+      "claim": "TC-5 checks coordinates against the parser\u2019s own offsets without proving what the ranges select."
+    },
+    {
+      "surface": "tests/code_py_syntax.rs test_tc_10_byte_contract",
+      "claim": "TC-10 accepts missing module and type requirement citations."
+    },
+    {
+      "surface": "tests/code_index.rs test_tc_12_python_scan_filters_by_parent_and_exact_basename",
+      "claim": "TC-12 depends on a case-sensitive filesystem."
+    },
+    {
+      "surface": "tests/code_cli.rs test_tc_18_mixed_python_navigation_offline",
+      "claim": "TC-18 can pass when context drops the requested method."
+    },
+    {
+      "surface": "tests/code_cli.rs assert_offline_error",
+      "claim": "The failure checks accept CLI errors with missing or empty messages."
+    },
+    {
+      "surface": "tests/code_py_syntax.rs test_tc_5_byte_coordinates",
+      "claim": "The Python tests do not verify class chunk strategies or owners independently."
+    },
+    {
+      "surface": "tests/code_py_syntax.rs test_tc_6_chunk_limits_and_recovery",
+      "claim": "TC-6 allows a split to skip a statement ending exactly at the byte limit."
+    },
+    {
+      "surface": "Changes to Python scanning, parsing and semantic analysis",
+      "claim": "The added error and warning messages do not print source bodies or configuration contents."
+    },
+    {
+      "surface": "src/code/semantic.rs",
+      "claim": "The Python branch of invoke does not launch a subprocess."
+    },
+    {
+      "surface": "src/code/syntax_py.rs",
+      "claim": "Each parse owns its parser, tree, occurrence counts and owner map, so concurrent parses cannot change one another\u2019s symbol IDs."
+    },
+    {
+      "surface": "src/code/query.rs",
+      "claim": "Relationship grouping and candidate selection use local collections over a single borrowed snapshot and share no mutable cache."
+    },
+    {
+      "surface": "tests/code_cli.rs::assert_offline_error",
+      "claim": "The shared error assertion does not inspect error.message."
+    },
+    {
+      "surface": "src/code/syntax_py.rs",
+      "claim": "The new parser has no unexplained minimum chunk size."
+    },
+    {
+      "surface": "CLI index arguments",
+      "claim": "The change adds no required argument."
+    }
+  ],
+  "schema_version": 5
+}

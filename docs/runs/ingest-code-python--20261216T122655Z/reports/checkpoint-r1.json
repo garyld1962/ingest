@@ -1,0 +1,20 @@
+{
+  "id": "ingest-code-python--20261216T122655Z/checkpoint/r1",
+  "stage": "Checkpoint",
+  "round": 1,
+  "outcome": "Approve",
+  "incomplete_reviewers": [],
+  "skipped_optional_reviewers": [],
+  "inspected": [
+    "At 217333f, I ran ingest-code status, outline, find-symbol, callees and context on an existing snapshot that the CLI reported as fresh.",
+    "The CLI found run after a malformed Python definition in b.py and returned hello as an unresolved syntax candidate when queried by the ID of run.",
+    "The context text matched the original bytes in b.py from offset 23 through 47."
+  ],
+  "not_verified": [
+    "I used an existing Python snapshot to avoid writing other files, so this check did not exercise index creation or mixed-language behavior."
+  ],
+  "considered_rejected": [],
+  "findings": [],
+  "absence_claims": [],
+  "schema_version": 5
+}

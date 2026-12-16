@@ -1,0 +1,57 @@
+{
+  "id": "ingest-code-python--20261216T122655Z/prd-acceptance/r1",
+  "stage": "PRD acceptance",
+  "round": 1,
+  "outcome": "Needs changes",
+  "incomplete_reviewers": [],
+  "skipped_optional_reviewers": [],
+  "inspected": [
+    "Reviewed AERS.md, PRD.md and ONTOLOGY.md in docs/prds/ingest-code-python at feature branch commit 9e2d0bc.",
+    "Ran cargo build --locked --offline --bins, cargo fmt --all -- --check and cargo clippy --locked --offline --all-targets -- -D warnings with exit 0.",
+    "Built the Roslyn helper with --no-restore -warnaserror and ran the CLI and helper runtime probes with exit 0.",
+    "Ran the full Cargo suite with the Roslyn helper configured and dotnet test --no-restore with exit 0, including eight Roslyn tests and one pre-existing ignored Rust PDF test.",
+    "Compared helper files with the feature branch upstream and inspected schema 2, Response Envelope 2 and Helper Protocol 1 in src/code/model.rs.",
+    "Used Cargo and Cargo.lock, the Rust built-in test harness, the Roslyn test project and bundled SQLite, with no application port required for this CLI.",
+    "FR-1 met on the scanner, transactional snapshot and freshness cases TC-11 through TC-15.",
+    "FR-2 met on TC-10, source documentation review and Clippy.",
+    "FR-3 met on parser source, grammar pins and TC-1 through TC-3.",
+    "FR-4 met on raw UTF-8 slicing and fallback coverage cases TC-4 through TC-6.",
+    "FR-5 unmet on a pattern capture and a dotted value pattern exercised through the CLI.",
+    "FR-9 met on semantic isolation, offline navigation, v2 metadata and error behavior in TC-16 through TC-19 and TC-22.",
+    "Checked ontology identities, replacement and analysis transitions against parser, model, index and query code and the named fixture outcomes.",
+    "TC-1 met on direct module and class definitions (test_tc_1_direct_definitions).",
+    "TC-2 met on excluded conditional and local definitions (test_tc_2_omit_indirect_and_local_definitions).",
+    "TC-3 met on independent overload hashes (test_tc_3_overload_ids).",
+    "TC-4 met on stacked decorator ranges (test_tc_4_stacked_decorators).",
+    "TC-5 met on raw UTF-8 byte coordinates (test_tc_5_byte_coordinates).",
+    "TC-6 met on limit and syntax recovery behavior (test_tc_6_chunk_limits_and_recovery).",
+    "TC-7 met on separate verbatim imports, including oversized local imports (test_tc_7_imports).",
+    "TC-8 met on base, call and reference candidates in the specified fixture (test_tc_8_syntax_candidates).",
+    "TC-9 met on nested same-start calls and null module owner (test_tc_9_nested_calls).",
+    "TC-10 met on byte contract documentation and Rust API docs (test_tc_10_byte_contract, source inspection and Clippy).",
+    "TC-11 met on mixed index replacement (test_tc_11_mixed_index_replaces_renamed_and_deleted_python_rows).",
+    "TC-12 met on exact scanner selection and config-only index (test_tc_12_python_scan_filters_by_parent_and_exact_basename and test_tc_12_config_only_tree_has_no_language).",
+    "TC-13 met on config freshness, analysis refresh and reuse (both test_tc_13 tests).",
+    "TC-14 met on one-time invalidation of pre-Python parser stamp (test_tc_14_pre_python_stamp_invalidates_once).",
+    "TC-15 met on invalid UTF-8 preserves the prior snapshot (test_tc_15_invalid_python_preserves_persisted_snapshot).",
+    "TC-16 met on Python analysis follows settings and presence (test_tc_16_python_analysis_follows_settings_and_source_presence).",
+    "TC-17 met on Python helper isolation (test_tc_17_python_helper_is_never_fingerprinted_or_launched).",
+    "TC-18 met on offline mixed navigation (test_tc_18_mixed_python_navigation_offline).",
+    "TC-19 met on semantic flag and error behavior (test_tc_19_python_modes_and_index_failures).",
+    "TC-20 met on same-file overload navigation (test_tc_20_python_overload_edges_stay_in_one_file).",
+    "TC-21 met on unambiguous direct reverse queries (test_tc_21_python_reverse_queries_are_direct_and_unambiguous).",
+    "TC-22 met on flat diagnostics and relationship metadata (test_tc_22_python_metadata_is_selected_before_sampling)."
+  ],
+  "not_verified": [
+    "Python compiler bindings are deferred until a later milestone approves a Python Semantic Helper.",
+    "The ontology temporality row describes current committed snapshot replacement and requires no history retention."
+  ],
+  "considered_rejected": [
+    "The two initial sandboxed Rust helper test failures and the blocked .NET test socket did not recur when the checks ran with local process and socket access."
+  ],
+  "findings": [
+    "F-56"
+  ],
+  "absence_claims": [],
+  "schema_version": 5
+}

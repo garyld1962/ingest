@@ -1,0 +1,3408 @@
+{
+  "schema_version": 5,
+  "run_id": "ingest-code-python--20261216T122655Z",
+  "plan_slug": "ingest-code-python",
+  "plan_sha": "65d779f9e1f54b17f7c4193021e29fc3a0c90915e82ad31dee67258d54545e63",
+  "base_sha": "9e33d74bbff5f6f896bdaca138b7415c56876a6b",
+  "skills_source": {
+    "commit": "74a8be2572e097c8e0691b6344d27b47169431ee",
+    "dirty": false
+  },
+  "repo": {
+    "root_commit": "e4488ba0fc683c1f84f7c38f4f73070422d184cf",
+    "origin": "git@github.com:garyld1962/ingest.git"
+  },
+  "launch": {
+    "branch": "feat/ingest-code-python",
+    "commands": {
+      "lint": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+      "build": "cargo build --locked --bins && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+      "test": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" PATH=\"$HOME/.dotnet:$PATH\" cargo test --locked && PATH=\"$HOME/.dotnet:$PATH\" dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+      "defaultBranch": "master"
+    }
+  },
+  "outside_commits": [
+    {
+      "commit": "ae932d4893eef69fbad758464c1237b4bc0fc381",
+      "subject": "Clarify Python import ownership and test oversized local imports",
+      "files": [
+        "docs/prds/ingest-code-python/AERS.md",
+        "docs/prds/ingest-code-python/execution/tasks/01-parser.md"
+      ]
+    }
+  ],
+  "started_at": "2026-12-16T12:26:55Z",
+  "settings": {
+    "adversarial_review": "off",
+    "models": {
+      "task": {
+        "fast": "gpt-6.2-sol",
+        "deep": "gpt-6.3-astra"
+      },
+      "review": {
+        "first_round": "gpt-6.3-astra",
+        "recheck": "gpt-6.2-sol",
+        "judge": "gpt-6.2-sol",
+        "fix": "gpt-6.2-sol",
+        "report": "gpt-6.2-sol",
+        "tests": "gpt-6.2-sol",
+        "contract_lint": "gpt-6.3-astra"
+      }
+    },
+    "task_runner": "steps"
+  },
+  "stages": [
+    {
+      "name": "PRD validation",
+      "result": "Passed",
+      "notes": "Partially ready; scored by this run",
+      "recorded_at": "2026-12-16T12:27:43Z"
+    },
+    {
+      "name": "Planning",
+      "result": "Passed",
+      "recorded_at": "2026-12-16T12:27:43Z"
+    },
+    {
+      "name": "Implementation",
+      "result": "Passed",
+      "recorded_at": "2026-12-16T12:42:06Z"
+    },
+    {
+      "name": "Milestone review",
+      "result": "Skipped",
+      "skip_reason": "no milestones",
+      "recorded_at": "2026-12-16T12:42:06Z"
+    },
+    {
+      "name": "Checkpoint",
+      "result": "Passed",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/checkpoint/r1"
+      ],
+      "recorded_at": "2026-12-16T12:43:53Z"
+    },
+    {
+      "name": "Domain review",
+      "result": "Passed",
+      "domains": [
+        "concept/security",
+        "concept/correctness",
+        "concept/architecture",
+        "concept/tests",
+        "concept/performance",
+        "concept/operability",
+        "concept/resilience",
+        "concept/concurrency",
+        "concept/requirements",
+        "concept/maintainability",
+        "concept/api-contract"
+      ],
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "recorded_at": "2026-12-16T12:48:15Z"
+    },
+    {
+      "name": "Adversarial review",
+      "result": "Skipped",
+      "skip_reason": "repo setting",
+      "recorded_at": "2026-12-16T12:48:16Z"
+    },
+    {
+      "name": "Documentation pass",
+      "result": "Passed",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "recorded_at": "2026-12-16T12:52:04Z"
+    },
+    {
+      "name": "Plan alignment",
+      "result": "Passed",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/plan-alignment/r1"
+      ],
+      "recorded_at": "2026-12-16T12:52:12Z"
+    },
+    {
+      "name": "PRD acceptance",
+      "result": "Passed",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/prd-acceptance/r1"
+      ],
+      "recorded_at": "2026-12-16T12:53:07Z"
+    }
+  ],
+  "domains": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/security",
+        "rule": "unvalidated-input",
+        "target": "collect_ends"
+      },
+      "severity": "medium",
+      "summary": "A repository contributor can cause the local indexer to abort by supplying Python with a deeply nested syntax tree.",
+      "evidence": "The scanner checks UTF-8, then parse_python calls collect_ends before checking for syntax errors. Each named child adds another Rust stack frame with no depth check. Extractor.visit later recurses over the tree again. Stack exhaustion aborts the process before the CLI can return a structured error.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Check tree depth with an iterative walk before any recursive pass and return a normal indexing error when the supported limit is exceeded, or use iterative traversal throughout.",
+      "quote": "        collect_ends(child, ends);",
+      "line": 78,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "one fix closes it and F-23",
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by regression_test",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:57",
+          "src/code/syntax_py.rs:60",
+          "src/code/syntax_py.rs:78",
+          "src/code/syntax_py.rs:310",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-python-0.25.0/grammar.js:770",
+          "src/code/index.rs:122",
+          "src/bin/ingest-code.rs:268",
+          "docs/prds/ingest-code-python/PRD.md:60"
+        ]
+      },
+      "disposition": "duplicate",
+      "duplicate_of": "F-23"
+    },
+    {
+      "id": "F-2",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/security",
+        "rule": "unvalidated-input",
+        "target": "Extractor.candidate"
+      },
+      "severity": "medium",
+      "summary": "A repository contributor can exhaust indexer memory because nested Python calls repeatedly copy overlapping source text.",
+      "evidence": "Extractor.visit records every call and descends into its callee. Each candidate owns the entire callee slice, so a chain of calls retains successively larger prefixes. Their combined size grows quadratically. The chunk limit does not bound these allocations, and update_index clones each changed file.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Track cumulative target text bytes per file before copying each slice. Return a structured error if the extraction budget is exceeded so the previous snapshot stays intact.",
+      "quote": "            target_name: text(target, self.source).into(),",
+      "line": 222,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "medium or low that the spec does not state",
+      "judged": {
+        "outcome": "record",
+        "reason": "medium or low that the spec does not state",
+        "severity": "medium",
+        "checked": [
+          "src/code/syntax_py.rs:219",
+          "src/code/syntax_py.rs:222",
+          "src/code/syntax_py.rs:245",
+          "src/code/syntax_py.rs:287",
+          "src/code/syntax_py.rs:310",
+          "src/code/index.rs:125"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-3",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/correctness",
+        "rule": "silent-wrong-answer",
+        "target": "Extractor.visit"
+      },
+      "severity": "high",
+      "summary": "A match capture can appear as a reference to an unrelated definition.",
+      "evidence": "With def handle(): pass followed by match value: and an indented case handle: pass, references handle returns the capture. In tree-sitter-python 0.25.0, case_pattern contains dotted_name even for a single identifier. The visitor suppresses the dotted_name node but resets suppression at its identifier child. A case Color.RED: pattern also yields two bare names.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Verified",
+      "fix": "Distinguish capture names from dotted value patterns. Skip captures and as aliases, and emit each dotted read as a single range without visiting its components as reads.",
+      "quote": "                (kind, _) if kind.ends_with(\"_pattern\") && kind != \"as_pattern\" => true,",
+      "line": 307,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-12-16T13:15:46Z",
+          "cause": "fix committed 551de2c; proof test fails without it and passes with it"
+        }
+      ],
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by regression_test",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:250",
+          "src/code/syntax_py.rs:307",
+          "src/code/syntax_py.rs:308",
+          "src/code/syntax_py.rs:310",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-python-0.25.0/grammar.js:539",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-python-0.25.0/grammar.js:563",
+          "src/code/query.rs:527",
+          "docs/prds/ingest-code-python/PRD.md:50"
+        ]
+      }
+    },
+    {
+      "id": "F-4",
+      "fingerprint": {
+        "file": "src/code/query.rs",
+        "source": "concept/correctness",
+        "rule": "wrong-compound-condition",
+        "target": "Snapshot.response_with_scope"
+      },
+      "severity": "medium",
+      "summary": "Module-level calls disappear from selected metadata when the same page contains a call inside a function.",
+      "evidence": "For def f(): pass, f() and def g(): f() on separate lines, callers f returns both unresolved calls. The call inside g adds its ID to selected_ids. The module call has null source_id and target_id, so the ID filter drops it and unresolved_relationships_selected_total is 1. Paging to the module call alone instead selects every unresolved edge in that file.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Verified",
+      "fix": "Include the exact relationship sites returned on the page in metadata selection. Match unowned sites by path, range, kind and target spelling before sampling, and reserve the path fallback for file selections.",
+      "quote": "                    || if selected_ids.is_empty() {",
+      "line": 262,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-12-16T13:15:46Z",
+          "cause": "fix committed 1cb72ae; proof test fails without it and passes with it"
+        }
+      ],
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by regression_test",
+        "severity": "high",
+        "checked": [
+          "src/code/query.rs:258",
+          "src/code/query.rs:278",
+          "src/code/query.rs:588",
+          "src/code/query.rs:923",
+          "docs/prds/ingest-code-python/PRD.md:56",
+          "docs/prds/ingest-code-python/execution/tasks/03-navigation.md:19"
+        ]
+      }
+    },
+    {
+      "id": "F-5",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/correctness",
+        "rule": "boundary-value",
+        "target": "collect_ends"
+      },
+      "severity": "high",
+      "summary": "A deep expression can exhaust the process stack before indexing returns a result.",
+      "evidence": "A generated Python file containing x = 1 followed by 500000 repetitions of +1 has a left-nested binary_operator tree. collect_ends allocates a recursive frame with a live cursor for every level before it reaches the first leaf. This exceeds an ordinary 8 MiB stack and aborts the process before it can return a structured error. Extractor.visit repeats the same unbounded descent.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Walk the tree iteratively with a cursor or explicit stack for both passes, or enforce a safe depth bound and return a recoverable error before recursing.",
+      "quote": "        collect_ends(child, ends);",
+      "line": 78,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "one fix closes it and F-23",
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by regression_test",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:57",
+          "src/code/syntax_py.rs:60",
+          "src/code/syntax_py.rs:78",
+          "src/code/syntax_py.rs:310",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-python-0.25.0/grammar.js:770",
+          "src/code/index.rs:122",
+          "src/bin/ingest-code.rs:268",
+          "docs/prds/ingest-code-python/PRD.md:60"
+        ]
+      },
+      "disposition": "duplicate",
+      "duplicate_of": "F-23"
+    },
+    {
+      "id": "F-6",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/architecture",
+        "rule": "parallel-implementation",
+        "target": "parse_python"
+      },
+      "severity": "medium",
+      "summary": "Python adds a fourth copy of the minimum chunk size rule.",
+      "evidence": "index.rs:89, syntax.rs:113 and syntax_ts.rs:86 also enforce the four-byte minimum. A change to the limit would require updating the index and each public parser to keep direct calls consistent with indexing.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Use one shared validator at each entry point and attach the path to the Python error.",
+      "quote": "        max_bytes >= 4,",
+      "line": 28,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "no proof a fix could be held to",
+      "judged": {
+        "outcome": "record",
+        "reason": "no proof a fix could be held to",
+        "severity": "medium",
+        "checked": [
+          "src/code/syntax_py.rs:28",
+          "src/code/index.rs:77",
+          "src/code/syntax.rs:113",
+          "src/code/syntax_ts.rs:86",
+          "docs/prds/ingest-code-python/PRD.md:44"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-7",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/architecture",
+        "rule": "parallel-implementation",
+        "target": "Extractor.declarations"
+      },
+      "severity": "medium",
+      "summary": "Python repeats the language tag and declaration ID rules.",
+      "evidence": "model.rs:109 supplies the Python name used by query.rs:527, while syntax_py.rs:13 defines its own tag for hashing and stored symbols. Lines 135-138 repeat the TypeScript hash structure at syntax_ts.rs:489-492 and the per-file occurrence rule at syntax.rs:320-322. Changing how occurrences enter an ID now requires editing three visitors.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Use Language::Python.as_str() for the tag. Share the language, kind and normalized name hash with TypeScript, and share the path, logical ID and occurrence calculation across parsers. Keep name normalization and C# logical IDs local.",
+      "quote": "            let logical_id = hash_bytes(format!(\"{LANGUAGE}\\0{kind}\\0{qualified_name}\").as_bytes());",
+      "line": 135,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "no proof a fix could be held to",
+      "judged": {
+        "outcome": "record",
+        "reason": "no proof a fix could be held to",
+        "severity": "medium",
+        "checked": [
+          "src/code/syntax_py.rs:13",
+          "src/code/syntax_py.rs:135",
+          "src/code/syntax_py.rs:151",
+          "src/code/model.rs:93",
+          "src/code/query.rs:527",
+          "src/code/syntax_ts.rs:489",
+          "src/code/syntax.rs:320",
+          "docs/prds/ingest-code-python/PRD.md:31"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-8",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/architecture",
+        "rule": "parallel-implementation",
+        "target": "Extractor.chunk"
+      },
+      "severity": "medium",
+      "summary": "The Python extractor duplicates the stored chunk ID and source slicing rules.",
+      "evidence": "syntax.rs:473 and syntax_ts.rs:365 construct the same chunk from path, optional owner, byte offsets and strategy. A change to the hash inputs or handling of unowned chunks now needs three matching edits.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Move construction into a shared Chunk constructor. Call it directly for whole Python imports and for each split piece.",
+      "quote": "                    \"{}\\0{}\\0{start}\\0{end}\\0{strategy}\",",
+      "line": 180,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "no proof a fix could be held to",
+      "judged": {
+        "outcome": "record",
+        "reason": "no proof a fix could be held to",
+        "severity": "medium",
+        "checked": [
+          "src/code/syntax_py.rs:176",
+          "src/code/syntax_py.rs:180",
+          "src/code/syntax_py.rs:188",
+          "src/code/syntax_py.rs:189",
+          "src/code/syntax_py.rs:237",
+          "src/code/syntax.rs:473",
+          "src/code/syntax_ts.rs:365",
+          "docs/prds/ingest-code-python/PRD.md:44"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-9",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/architecture",
+        "rule": "parallel-implementation",
+        "target": "Extractor.chunks"
+      },
+      "severity": "medium",
+      "summary": "Python implements the same split and fallback policy a third time.",
+      "evidence": "syntax.rs:499 and syntax_ts.rs:394 also choose the last fitting syntax boundary, fall back to a UTF-8 boundary and preserve the fallback label. Python searches sorted offsets differently, but a change to the labeling or boundary rules still requires updating all three loops.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Share the split loop and labels. Let each grammar supply the fitting offset so Python can keep its sorted lookup and bypass splitting for imports.",
+      "quote": "            let limit = start.saturating_add(self.max_bytes);",
+      "line": 197,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "no proof a fix could be held to",
+      "judged": {
+        "outcome": "record",
+        "reason": "no proof a fix could be held to",
+        "severity": "medium",
+        "checked": [
+          "src/code/syntax_py.rs:194",
+          "src/code/syntax_py.rs:197",
+          "src/code/syntax_py.rs:201",
+          "src/code/syntax_py.rs:207",
+          "src/code/syntax_py.rs:237",
+          "src/code/syntax.rs:499",
+          "src/code/syntax_ts.rs:394",
+          "docs/prds/ingest-code-python/PRD.md:44"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-10",
+      "fingerprint": {
+        "file": "tests/code_index.rs",
+        "source": "concept/architecture",
+        "rule": "new-coupling",
+        "target": "set_state_field"
+      },
+      "severity": "medium",
+      "summary": "The Python index tests bypass CodeStore to change valid state.",
+      "evidence": "The helper depends on the SQLite row ID, JSON column and serialized field paths for the parser stamp and C# analysis status. The existing old_schema_or_parser_version_invalidates test changes typed IndexState fields and calls CodeStore::update. A storage layout change now requires editing tests concerned only with cache reuse.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Pass a closure that edits an IndexState to the test helper and persist it with CodeStore::update. Reserve raw SQL for tests that need malformed data or database failures.",
+      "quote": "            \"UPDATE state SET json=json_set(json, ?1, ?2) WHERE id=1\",",
+      "line": 712,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "a lower-severity gap in the tests",
+      "judged": {
+        "outcome": "record",
+        "reason": "a lower-severity gap in the tests",
+        "severity": "medium",
+        "checked": [
+          "tests/code_index.rs:483",
+          "tests/code_index.rs:492",
+          "tests/code_index.rs:708",
+          "tests/code_index.rs:752",
+          "tests/code_index.rs:782"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-11",
+      "fingerprint": {
+        "file": "tests/code_py_syntax.rs",
+        "source": "concept/tests",
+        "rule": "listed-case-unproven",
+        "target": "test_tc_3_overload_ids"
+      },
+      "severity": "medium",
+      "summary": "TC-3 cannot distinguish a file-wide counter from a counter per logical ID.",
+      "evidence": "Both declarations have the same logical ID, so numbering every declaration by file position would still yield 0 and 1. Adding an unrelated definition would then change stable IDs.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Verified",
+      "fix": "Interleave a different definition and assert independent occurrence vectors of 0, 0 and 1 for all three paths.",
+      "location": "test_tc_3_overload_ids",
+      "line": 116,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-12-16T13:15:46Z",
+          "cause": "fix committed 28907b8; proof test fails without it and passes with it"
+        }
+      ],
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by mutation_proof",
+        "severity": "high",
+        "checked": [
+          "tests/code_py_syntax.rs:110",
+          "tests/code_py_syntax.rs:116",
+          "tests/code_py_syntax.rs:120",
+          "src/code/syntax_py.rs:136",
+          "docs/prds/ingest-code-python/PRD.md:38"
+        ]
+      }
+    },
+    {
+      "id": "F-12",
+      "fingerprint": {
+        "file": "tests/code_py_syntax.rs",
+        "source": "concept/tests",
+        "rule": "listed-case-unproven",
+        "target": "test_tc_5_byte_coordinates"
+      },
+      "severity": "medium",
+      "summary": "TC-5 checks coordinates against the parser\u2019s own offsets without proving what the ranges select.",
+      "evidence": "Replacing the enclosing class range with the class header alone would still give consistent line and column values. The test also accepts a call range pointing to a different valid slice and does not require the BOM-prefixed import to be present.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Verified",
+      "fix": "Compute expected spans from the raw fixture for the class, method, enclosing class, import, chunks, call and reference. Compare both endpoints and verify the expected entries exist before checking coordinates.",
+      "location": "test_tc_5_byte_coordinates",
+      "line": 160,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-12-16T13:15:46Z",
+          "cause": "fix committed 0a85536; proof test fails without it and passes with it"
+        }
+      ],
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by mutation_proof",
+        "severity": "high",
+        "checked": [
+          "tests/code_py_syntax.rs:141",
+          "tests/code_py_syntax.rs:153",
+          "tests/code_py_syntax.rs:160",
+          "tests/code_py_syntax.rs:167",
+          "tests/code_py_syntax.rs:171",
+          "docs/prds/ingest-code-python/AERS.md:69"
+        ]
+      }
+    },
+    {
+      "id": "F-13",
+      "fingerprint": {
+        "file": "tests/code_py_syntax.rs",
+        "source": "concept/tests",
+        "rule": "listed-case-unproven",
+        "target": "test_tc_10_byte_contract"
+      },
+      "severity": "medium",
+      "summary": "TC-10 accepts missing module and type requirement citations.",
+      "evidence": "The test searches the entire file for a single Serves FR- substring. Deleting the module citation leaves the Extractor citation, and deleting the type citation leaves the module citation. A one-line module comment with no explanation also passes.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Verified",
+      "fix": "Check each documentation block separately for its own citation and check the module and parser explanations independently.",
+      "location": "test_tc_10_byte_contract",
+      "line": 318,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-12-16T13:15:46Z",
+          "cause": "fix committed 96d0032; proof test fails without it and passes with it"
+        }
+      ],
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by mutation_proof",
+        "severity": "high",
+        "checked": [
+          "tests/code_py_syntax.rs:315",
+          "src/code/syntax_py.rs:1",
+          "src/code/syntax_py.rs:16",
+          "src/code/syntax_py.rs:85",
+          "docs/prds/ingest-code-python/PRD.md:23",
+          "docs/prds/ingest-code-python/AERS.md:74"
+        ]
+      }
+    },
+    {
+      "id": "F-14",
+      "fingerprint": {
+        "file": "tests/code_index.rs",
+        "source": "concept/tests",
+        "rule": "nondeterministic-test",
+        "target": "test_tc_12_python_scan_filters_by_parent_and_exact_basename"
+      },
+      "severity": "medium",
+      "summary": "TC-12 depends on a case-sensitive filesystem.",
+      "evidence": "Setup.py and setup.py share a directory, as do generated and Generated. On a case-insensitive volume the config write can replace the source with invalid UTF-8 and the two generated paths cannot both appear in the result.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Place case variants under distinct parent paths and adjust the expected sets so every fixture exists on both filesystem types.",
+      "location": "test_tc_12_python_scan_filters_by_parent_and_exact_basename",
+      "line": 603,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "a lower-severity gap in the tests",
+      "judged": {
+        "outcome": "record",
+        "reason": "a lower-severity gap in the tests",
+        "severity": "medium",
+        "checked": [
+          "tests/code_index.rs:600",
+          "tests/code_index.rs:611",
+          "tests/code_index.rs:629",
+          "tests/code_index.rs:653",
+          "tests/code_index.rs:677"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-15",
+      "fingerprint": {
+        "file": "tests/code_cli.rs",
+        "source": "concept/tests",
+        "rule": "listed-case-unproven",
+        "target": "test_tc_18_mixed_python_navigation_offline"
+      },
+      "severity": "medium",
+      "summary": "TC-18 can pass when context drops the requested method.",
+      "evidence": "If context skips any Python declaration that exceeds the budget instead of splitting it, the import still makes items nonempty at 600 tokens and the omitted declaration satisfies the omission check. Every remaining slice and hash is valid.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Verified",
+      "fix": "Require the requested Reader.Shared chunk first, verify the full method at 8000 and a nonempty, shorter context_budget_split prefix at 600, and tie the omitted tail to that chunk.",
+      "location": "test_tc_18_mixed_python_navigation_offline",
+      "line": 638,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-12-16T13:15:46Z",
+          "cause": "fix committed 80dfc7b; proof test fails without it and passes with it"
+        }
+      ],
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by mutation_proof",
+        "severity": "high",
+        "checked": [
+          "tests/code_cli.rs:586",
+          "tests/code_cli.rs:618",
+          "tests/code_cli.rs:635",
+          "tests/code_cli.rs:646",
+          "src/code/query.rs:704",
+          "src/code/query.rs:750",
+          "docs/prds/ingest-code-python/AERS.md:82"
+        ]
+      }
+    },
+    {
+      "id": "F-16",
+      "fingerprint": {
+        "file": "tests/code_cli.rs",
+        "source": "concept/tests",
+        "rule": "unlisted-case-gap",
+        "target": "assert_offline_error"
+      },
+      "severity": "low",
+      "summary": "The failure checks accept CLI errors with missing or empty messages.",
+      "evidence": "The AERS requires a nonempty error.message. Removing message from either error object in main leaves the exit code, version and error code intact, which satisfies every assertion here.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Verified",
+      "fix": "Require error.message to be a string with nonempty trimmed text for both conflict orders and the invalid Python input.",
+      "location": "assert_offline_error",
+      "line": 696,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-12-16T13:15:46Z",
+          "cause": "fix committed c50d350; proof test fails without it and passes with it"
+        }
+      ],
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by mutation_proof",
+        "severity": "high",
+        "checked": [
+          "tests/code_cli.rs:666",
+          "tests/code_cli.rs:685",
+          "tests/code_cli.rs:689",
+          "src/bin/ingest-code.rs:259",
+          "src/bin/ingest-code.rs:266",
+          "docs/prds/ingest-code-python/AERS.md:34"
+        ]
+      }
+    },
+    {
+      "id": "F-17",
+      "fingerprint": {
+        "file": "tests/code_py_syntax.rs",
+        "source": "concept/tests",
+        "rule": "unlisted-case-gap",
+        "target": "test_tc_5_byte_coordinates"
+      },
+      "severity": "low",
+      "summary": "The Python tests do not verify class chunk strategies or owners independently.",
+      "evidence": "TC-1 concatenates chunk text and TC-5 hashes the returned strategy and owner. Labeling a class header as type_context would preserve both checks while losing the header distinction.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Add a class fixture with a field and method and assert the exact type_header, type_context and symbol slices with their expected owner IDs.",
+      "location": "test_tc_5_byte_coordinates",
+      "line": 171,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "deferred by auto_fix_severity (high): medium, spec states, proof by mutation_proof",
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "medium, spec states, proof by mutation_proof",
+        "severity": "medium",
+        "checked": [
+          "tests/code_py_syntax.rs:71",
+          "tests/code_py_syntax.rs:171",
+          "src/code/syntax_py.rs:130",
+          "src/code/syntax_py.rs:158",
+          "docs/prds/ingest-code-python/PRD.md:44"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-18",
+      "fingerprint": {
+        "file": "tests/code_py_syntax.rs",
+        "source": "concept/tests",
+        "rule": "listed-case-unproven",
+        "target": "test_tc_6_chunk_limits_and_recovery"
+      },
+      "severity": "medium",
+      "summary": "TC-6 allows a split to skip a statement ending exactly at the byte limit.",
+      "evidence": "The first asserted statement ends at byte 3 under a limit of 4. Changing the fitting condition from <= to < preserves that assertion. A statement ending exactly at byte 4 could then be labeled text_split while the text and size checks still pass.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Add a four-byte statement followed by another statement and assert that the first chunk ends at byte 4 with strategy syntax_split.",
+      "location": "test_tc_6_chunk_limits_and_recovery",
+      "line": 209,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "deferred by auto_fix_severity (high): medium, spec states, proof by mutation_proof",
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "medium, spec states, proof by mutation_proof",
+        "severity": "medium",
+        "checked": [
+          "tests/code_py_syntax.rs:189",
+          "tests/code_py_syntax.rs:205",
+          "src/code/syntax_py.rs:194",
+          "docs/prds/ingest-code-python/PRD.md:44",
+          "docs/prds/ingest-code-python/AERS.md:70"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-19",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/performance",
+        "rule": "hidden-quadratic-work",
+        "target": "Extractor.candidate"
+      },
+      "severity": "high",
+      "summary": "Computing line numbers for every Python relationship repeatedly scans the source from byte zero.",
+      "evidence": "SourceRange::new counts newlines in both prefixes for each candidate. With 10,000 lines of f(x) followed by LF, the 20,000 calls and references scan about 1 GB of prefixes for a 50 KB file. Doubling the lines quadruples the bytes scanned. Lines 139 and 188 repeat this work for declarations and chunks.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Build a line-start table once per file and binary-search it for each endpoint, preserving byte columns, BOM and CRLF offsets.",
+      "quote": "            range: SourceRange::new(self.source, site.start_byte(), site.end_byte()),",
+      "line": 225,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec silent, proof by regression_test",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:139",
+          "src/code/syntax_py.rs:188",
+          "src/code/syntax_py.rs:225",
+          "src/code/model.rs:132",
+          "src/code/model.rs:137",
+          "src/code/syntax.rs:416",
+          "src/code/syntax_ts.rs:316",
+          "docs/prds/ingest-code-python/PRD.md:42"
+        ]
+      },
+      "disposition": "needs_decision",
+      "disposition_reason": "a fix was tried and removed: the Fixer committed nothing. See its local result file."
+    },
+    {
+      "id": "F-20",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/performance",
+        "rule": "performance-other",
+        "target": "collect_ends"
+      },
+      "severity": "high",
+      "summary": "The Python tree walks can exhaust the process stack on deeply nested expressions.",
+      "evidence": "collect_ends recurses once per named child before extracting any symbols. Extractor.visit repeats the recursion at line 310. A chain of 50,000 additions creates roughly 50,000 nested binary operators even on one line. Both walks require stack space proportional to tree depth and an overflow can abort the entire index run.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Walk the tree iteratively with a TreeCursor and heap-backed traversal state. Record statement ends on exit and carry owner and read suppression on entry.",
+      "quote": "        collect_ends(child, ends);",
+      "line": 78,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "one fix closes it and F-23",
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by regression_test",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:57",
+          "src/code/syntax_py.rs:60",
+          "src/code/syntax_py.rs:78",
+          "src/code/syntax_py.rs:310",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-python-0.25.0/grammar.js:770",
+          "src/code/index.rs:122",
+          "src/bin/ingest-code.rs:268",
+          "docs/prds/ingest-code-python/PRD.md:60"
+        ]
+      },
+      "disposition": "duplicate",
+      "duplicate_of": "F-23"
+    },
+    {
+      "id": "F-21",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/performance",
+        "rule": "hot-loop-allocation",
+        "target": "Extractor.visit"
+      },
+      "severity": "medium",
+      "summary": "Both full Python traversals allocate a new Tree-sitter cursor for each node, including leaves.",
+      "evidence": "Node::walk calls ts_tree_cursor_new in Tree-sitter 0.25.10. Its initializer pushes a stack entry into an empty dynamic array and dropping the cursor frees it. Line 76 does the same in collect_ends. For 100,000 named nodes without imports this creates about 200,000 cursor allocations across two passes.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Reuse one cursor per traversal and move it between children, siblings and parents. Read the field name directly from the cursor while visiting each child.",
+      "quote": "        let mut cursor = node.walk();",
+      "line": 259,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "medium or low that the spec does not state",
+      "judged": {
+        "outcome": "record",
+        "reason": "medium or low that the spec does not state",
+        "severity": "medium",
+        "checked": [
+          "src/code/syntax_py.rs:76",
+          "src/code/syntax_py.rs:233",
+          "src/code/syntax_py.rs:243",
+          "src/code/syntax_py.rs:259",
+          "src/code/syntax_py.rs:260",
+          "src/code/syntax_py.rs:310",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-0.25.10/binding_rust/lib.rs:2080",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-0.25.10/src/tree_cursor.c:155",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-0.25.10/src/tree_cursor.c:169",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-0.25.10/src/tree_cursor.c:181"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-22",
+      "fingerprint": {
+        "file": "src/code/query.rs",
+        "source": "concept/performance",
+        "rule": "needless-materialization",
+        "target": "Snapshot.relationships"
+      },
+      "severity": "medium",
+      "summary": "Even a one-symbol lookup deep-copies every Python relationship to produce response metadata.",
+      "evidence": "extend_from_slice clones each Relationship and its owned strings. response_with_scope collects all unresolved edges before sampling 100. With one million Python edges this clones 10,000 times the sample size, and related calls relationships once more to build the page.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Use a shared ordered view of borrowed relationships for internal queries. Count matches while selecting the sample and requested page, cloning only returned edges. Preserve stable ties and the existing public owned result.",
+      "quote": "                edges.extend_from_slice(&file.relationships);",
+      "line": 484,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "medium or low that the spec does not state",
+      "judged": {
+        "outcome": "record",
+        "reason": "medium or low that the spec does not state",
+        "severity": "medium",
+        "checked": [
+          "src/bin/ingest-code.rs:357",
+          "src/code/query.rs:252",
+          "src/code/query.rs:295",
+          "src/code/query.rs:482",
+          "src/code/query.rs:567",
+          "src/code/model.rs:257"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-23",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/resilience",
+        "rule": "resilience-other",
+        "target": "collect_ends"
+      },
+      "severity": "high",
+      "summary": "A deeply nested Python expression can overflow the stack and abort indexing for every language.",
+      "evidence": "A long left-associated addition chain creates a nested binary expression for each operator. collect_ends keeps a Rust stack frame and cursor for every level before parse_python checks for syntax errors. Extractor.visit also recurses through the same tree. Stack exhaustion aborts the process before the CLI can return CODE_INDEX_ERROR.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Walk with an explicit stack, or check depth iteratively before any recursive pass and return a path-specific error when the safe depth is exceeded. Exercise a long addition chain in a subprocess test.",
+      "quote": "        collect_ends(child, ends);",
+      "line": 78,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by regression_test",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:57",
+          "src/code/syntax_py.rs:60",
+          "src/code/syntax_py.rs:78",
+          "src/code/syntax_py.rs:310",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-python-0.25.0/grammar.js:770",
+          "src/code/index.rs:122",
+          "src/bin/ingest-code.rs:268",
+          "docs/prds/ingest-code-python/PRD.md:60"
+        ]
+      },
+      "disposition": "needs_decision",
+      "disposition_reason": "a fix was tried and removed: the Fixer committed nothing. See its local result file."
+    },
+    {
+      "id": "F-24",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/resilience",
+        "rule": "resilience-other",
+        "target": "Extractor.candidate"
+      },
+      "severity": "medium",
+      "summary": "Chained calls can exhaust memory by copying the same large expression into each target name.",
+      "evidence": "For factory(...) followed by 256 additional () calls, every outer callee contains the entire first call. A 4 MiB literal in that call produces over 1 GiB of owned target strings alone. update_index then clones the parsed file before persistence. A memory-constrained process can terminate without reporting which input stopped the update.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Track cumulative target bytes with checked arithmetic before allocating each string. Return a path-specific error on excessive expansion so the transaction rolls back and successful parses retain complete callee text. Test the limit with a small configurable budget.",
+      "quote": "            target_name: text(target, self.source).into(),",
+      "line": 222,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "one fix closes it and F-2",
+      "judged": {
+        "outcome": "record",
+        "reason": "medium or low that the spec does not state",
+        "severity": "medium",
+        "checked": [
+          "src/code/syntax_py.rs:219",
+          "src/code/syntax_py.rs:222",
+          "src/code/syntax_py.rs:245",
+          "src/code/syntax_py.rs:287",
+          "src/code/syntax_py.rs:310",
+          "src/code/index.rs:125"
+        ]
+      },
+      "disposition": "duplicate",
+      "duplicate_of": "F-2"
+    },
+    {
+      "id": "F-25",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/requirements",
+        "rule": "partial-delivery",
+        "target": "Extractor.visit"
+      },
+      "severity": "high",
+      "summary": "An unindexed local class can make its enclosing function appear to implement a base class.",
+      "evidence": "FR-5 requires the derived class as source. In a file containing class Base and a function make with a local class Local(Base), declarations skips Local under FR-3. The visitor inherits make as owner and emits the implementation for every class argument list. A lookup of implementations Base therefore returns make as the source.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Verified",
+      "fix": "Needs rework. Emit implementation edges only when the enclosing class definition itself has an indexed symbol, including when wrapped in decorators. Test local and conditional classes alongside indexed ones.",
+      "quote": "                self.candidate(\"implementation\", child, child, owner);",
+      "line": 267,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        },
+        {
+          "state": "Verified",
+          "time": "2026-12-16T13:15:46Z",
+          "cause": "fix committed 7c62457; proof test fails without it and passes with it"
+        }
+      ],
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by regression_test",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:106",
+          "src/code/syntax_py.rs:141",
+          "src/code/syntax_py.rs:166",
+          "src/code/syntax_py.rs:234",
+          "src/code/syntax_py.rs:255",
+          "src/code/syntax_py.rs:267",
+          "docs/prds/ingest-code-python/PRD.md:29",
+          "docs/prds/ingest-code-python/PRD.md:50"
+        ]
+      }
+    },
+    {
+      "id": "F-26",
+      "fingerprint": {
+        "file": "tests/code_cli.rs",
+        "source": "concept/requirements",
+        "rule": "mismatched-test-strategy",
+        "target": "assert_offline_error"
+      },
+      "severity": "medium",
+      "summary": "The CLI failure tests accept a missing or empty error message.",
+      "evidence": "The AERS public interface requires verifying a nonempty error.message on JSON errors. The shared assertion checks the exit code, protocol version and error.code for both flag conflicts and invalid UTF-8. Removing the message from either response would still pass.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Needs rework. Assert that error.message is a nonempty string in assert_offline_error.",
+      "location": "assert_offline_error",
+      "line": 696,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "one fix closes it and F-16",
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by mutation_proof",
+        "severity": "high",
+        "checked": [
+          "tests/code_cli.rs:666",
+          "tests/code_cli.rs:685",
+          "tests/code_cli.rs:689",
+          "src/bin/ingest-code.rs:259",
+          "src/bin/ingest-code.rs:266",
+          "docs/prds/ingest-code-python/AERS.md:34"
+        ]
+      },
+      "disposition": "duplicate",
+      "duplicate_of": "F-16"
+    },
+    {
+      "id": "F-27",
+      "fingerprint": {
+        "file": "src/bin/ingest-code.rs",
+        "source": "concept/maintainability",
+        "rule": "plan-reference-in-comment",
+        "target": "src/bin/ingest-code.rs"
+      },
+      "severity": "medium",
+      "summary": "Comments on changed code include plan numbers.",
+      "evidence": "Commands at line 55, its Index variant at 66 and run at 292 carry FR numbers.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the plan numbers from these comments and keep the technical explanations.",
+      "quote": "    /// TypeScript project. Serves FR-3 and FR-9.",
+      "line": 66,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/bin/ingest-code.rs:55",
+          "src/bin/ingest-code.rs:58",
+          "src/bin/ingest-code.rs:285",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The Index and run comments no longer cite requirement IDs. The remaining Commands citation follows FR-2.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-28",
+      "fingerprint": {
+        "file": "src/code/index.rs",
+        "source": "concept/maintainability",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/index.rs"
+      },
+      "severity": "medium",
+      "summary": "Comments on changed code include plan numbers.",
+      "evidence": "The module at line 33 and update_index at 82 cite FR-3, FR-9 and FR-10.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the plan numbers from these comments and keep the technical explanations.",
+      "quote": "/// written, or inputs changed during indexing. Serves FR-3, FR-9 and FR-10.",
+      "line": 82,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/index.rs:27",
+          "src/code/index.rs:70",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The update_index doc no longer cites requirement IDs. The module citation follows FR-2.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-29",
+      "fingerprint": {
+        "file": "src/code/model.rs",
+        "source": "concept/maintainability",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/model.rs"
+      },
+      "severity": "medium",
+      "summary": "Comments on changed code include plan numbers.",
+      "evidence": "PARSER_VERSION at 37, Language at 64, Language.from_path at 90 and Language.as_str at 104 cite FR-3.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the plan numbers from these comments and keep the technical explanations.",
+      "quote": "    /// for messages built outside serde. Serves FR-3.",
+      "line": 104,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/model.rs:29",
+          "src/code/model.rs:56",
+          "src/code/model.rs:77",
+          "src/code/model.rs:92",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "Only the Language type still has the cited requirement number among these locations, as FR-2 requires.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-30",
+      "fingerprint": {
+        "file": "src/code/scan.rs",
+        "source": "concept/maintainability",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/scan.rs"
+      },
+      "severity": "medium",
+      "summary": "Comments on changed code include plan numbers.",
+      "evidence": "The module at 36 and scan at 71 cite FR-3 and FR-9. Scan at 49 cites FR-3.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the plan numbers from these comments and keep the technical explanations.",
+      "quote": "/// Serves FR-3 and FR-9.",
+      "line": 71,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/scan.rs:31",
+          "src/code/scan.rs:44",
+          "src/code/scan.rs:53",
+          "src/code/scan.rs:64",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The module and Scan type cite requirement IDs as FR-2 directs. The scan function documentation has no FR citation.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-31",
+      "fingerprint": {
+        "file": "src/code/semantic.rs",
+        "source": "concept/maintainability",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/semantic.rs"
+      },
+      "severity": "medium",
+      "summary": "Comments on changed code include plan numbers.",
+      "evidence": "The module at 24, language_fingerprint at 34 and 36, analyze at 196 and invoke at 243 cite a milestone or FR numbers.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the plan numbers from these comments and keep the technical explanations.",
+      "quote": "/// Returns `None` when the files cannot be read. Serves FR-10.",
+      "line": 36,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/semantic.rs:22",
+          "src/code/semantic.rs:29",
+          "src/code/semantic.rs:178",
+          "src/code/semantic.rs:211",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The module has the required FR citations. The current language_fingerprint, analyze, and invoke comments contain no milestone or FR numbers.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-32",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "concept/maintainability",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/syntax_py.rs"
+      },
+      "severity": "medium",
+      "summary": "Comments on changed code include plan numbers.",
+      "evidence": "The module at line 2 cites FR-4 and Extractor at 86 cites FR-3. tests/code_py_syntax.rs:318 explicitly requires the text \"Serves FR-\" in this file.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Resolve the conflict with the source-text assertion before removing both FR tags. Keep the reasons for preserving byte offsets and stable IDs.",
+      "quote": "//! CRLF would shift every subsequent lookup in the stored source. Serves FR-4.",
+      "line": 2,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/syntax_py.rs:2",
+          "src/code/syntax_py.rs:86",
+          "tests/code_py_syntax.rs:318",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The comments cite FR-4 and FR-3, which the PRD explicitly requires on modules and types. The source-text assertion checks for that marker.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-33",
+      "fingerprint": {
+        "file": "src/code/query.rs",
+        "source": "concept/maintainability",
+        "rule": "restating-doc-comment",
+        "target": "src/code/query.rs"
+      },
+      "severity": "medium",
+      "summary": "The comment repeats which declarations the loop visits.",
+      "evidence": "Snapshot.related builds symbols from self.symbols() at 524 and loops over that collection at 531. The comment leaves out why an unmatched declaration matters.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the comment or explain how a second same-name group makes a bare reference ambiguous even for a qualified selector.",
+      "quote": "        // Check every declaration, including groups the selector did not match.",
+      "line": 530,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/query.rs:524",
+          "src/code/query.rs:530",
+          "src/code/query.rs:535"
+        ]
+      },
+      "disposition_reason": "The current comment explains why the scan includes declarations outside the selector match. A second logical group in the same file makes the name ambiguous even for an exact ID.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-34",
+      "fingerprint": {
+        "file": "src/code/model.rs",
+        "source": "concept/maintainability",
+        "rule": "restating-doc-comment",
+        "target": "src/code/model.rs"
+      },
+      "severity": "medium",
+      "summary": "The language conversion comments repeat the return values.",
+      "evidence": "Language.as_str lists all three lowercase names directly at 106\u2013109. Language.from_path at 85\u201390 describes the Option and extension matches visible at 91\u2013100.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Keep the reason for the C# case exception and the setup.py exception. Drop the summaries of the match arms.",
+      "quote": "    /// Returns the lowercase name the Language is stored and printed under,",
+      "line": 103,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/model.rs:68",
+          "src/code/model.rs:77",
+          "src/code/model.rs:85",
+          "src/code/model.rs:92"
+        ]
+      },
+      "disposition_reason": "The as_str comment gives the reason for matching serde's spelling, and from_path no longer documents the Option. Its remaining suffix policy is addressed in F-47.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-35",
+      "fingerprint": {
+        "file": "src/code/index.rs",
+        "source": "concept/maintainability",
+        "rule": "restating-doc-comment",
+        "target": "src/code/index.rs"
+      },
+      "severity": "medium",
+      "summary": "The parser list repeats the language dispatch.",
+      "evidence": "The update_index comment at 51\u201353 lists the three parsers already paired with their languages by the match at 129\u2013135. The list adds nothing to the preceding explanation of cache invalidation.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the parser list and preserve the rename example.",
+      "quote": "/// file is parsed by [`parse_csharp`], [`parse_python`] or [`parse_typescript`] according to its",
+      "line": 52,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/index.rs:36",
+          "src/code/index.rs:41",
+          "src/code/index.rs:46",
+          "src/code/index.rs:117"
+        ]
+      },
+      "disposition_reason": "The current comment explains invalidation and the rename case. The parser list is gone.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-36",
+      "fingerprint": {
+        "file": "src/code/semantic.rs",
+        "source": "concept/maintainability",
+        "rule": "restating-doc-comment",
+        "target": "src/code/semantic.rs"
+      },
+      "severity": "medium",
+      "summary": "The helper comments repeat their signatures.",
+      "evidence": "language_fingerprint at 31 repeats both argument names. The opening of invoke at 224\u2013225 lists the steps shown by the command, exchange and validation calls. The later pipe deadlock explanation gives the reason for concurrent I/O.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the opening summaries and keep the explanations of the Python exception and pipe handling.",
+      "quote": "/// Fingerprints the helper of `language` at `helper`.",
+      "line": 31,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/semantic.rs:29",
+          "src/code/semantic.rs:31",
+          "src/code/semantic.rs:211",
+          "src/code/semantic.rs:224"
+        ]
+      },
+      "disposition_reason": "The fingerprint comment explains which file is hashed and when a fingerprint is absent. The invoke comment documents runtimes, pipe handling, limits and failure cases that the signature does not convey.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-37",
+      "fingerprint": {
+        "file": "src/bin/ingest-code.rs",
+        "source": "concept/maintainability",
+        "rule": "restating-doc-comment",
+        "target": "src/bin/ingest-code.rs"
+      },
+      "severity": "medium",
+      "summary": "The Index summary duplicates its explicit help text.",
+      "evidence": "Commands.Index at 58\u201359 repeats the source languages and database path in the command attribute at 68. It gives no reason for updating them together.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Drop the duplicated summary and retain the helper compatibility explanation.",
+      "quote": "    /// Scans C#, TypeScript and Python Source Files and transactionally updates",
+      "line": 58,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/bin/ingest-code.rs:58",
+          "src/bin/ingest-code.rs:64"
+        ]
+      },
+      "disposition_reason": "The current Index comment explains Python and helper flag compatibility. The explicit command help describes the indexing operation and database path.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-38",
+      "fingerprint": {
+        "file": "tests/code_cli.rs",
+        "source": "concept/maintainability",
+        "rule": "stale-doc-comment",
+        "target": "run_offline"
+      },
+      "severity": "high",
+      "summary": "run_offline promises to remove every provider key and endpoint variable.",
+      "evidence": "offline_output at 443\u2013453 inherits the environment and removes just four named variables. Any other provider variable, such as OPENROUTER_API_KEY, remains available to the child process.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the blanket claim and the summary of the success assertion and JSON parsing.",
+      "quote": "/// Runs `ingest-code` with every provider key and endpoint variable removed,",
+      "line": 456,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "high",
+        "checked": [
+          "tests/code_cli.rs:443",
+          "tests/code_cli.rs:456"
+        ]
+      },
+      "disposition_reason": "The current file defines run_offline without the quoted doc comment. The helper does remove four named environment variables, but it makes no claim that every provider variable is removed.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-39",
+      "fingerprint": {
+        "file": "src/code/index.rs",
+        "source": "concept/api-contract",
+        "rule": "api-contract-other",
+        "target": "update_index"
+      },
+      "severity": "medium",
+      "summary": "A Python-only index reports a helper run even though Python has no helper.",
+      "evidence": "UpdateStats documents semantic_refreshed as true when the helper ran. The index sets it before analyze, and invoke immediately rejects Python. TC-17 asserts true even on an unchanged retry while verifying that the helper never ran. Clients tracking helper work cannot distinguish these retries from a future Python compiler run.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Define semantic_refreshed publicly as recomputing analysis status, including an unavailable result. If callers need to track actual helper execution, expose that separately.",
+      "quote": "                stats.semantic_refreshed = true;",
+      "line": 167,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "no proof a fix could be held to",
+      "judged": {
+        "outcome": "record",
+        "reason": "no proof a fix could be held to",
+        "severity": "medium",
+        "checked": [
+          "src/code/model.rs:478",
+          "src/code/index.rs:154",
+          "src/code/semantic.rs:242",
+          "tests/code_semantic.rs:594"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-40",
+      "fingerprint": {
+        "file": "src/code/model.rs",
+        "source": "concept/api-contract",
+        "rule": "breaking-interface-change",
+        "target": "Language"
+      },
+      "severity": "medium",
+      "summary": "The new variant breaks exhaustive matches in Rust clients.",
+      "evidence": "The library exports code::model::Language as a public enum. A client matching Csharp and Typescript exhaustively now fails to compile, even when its repository contains only those languages. Each additional language will repeat this break.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/domain-review/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Keep the required Python variant, document the Rust source compatibility change and mark Language #[non_exhaustive] in the same breaking release so clients add a fallback arm once. Keep the specified wire versions.",
+      "quote": "    Python,",
+      "line": 73,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:48:15Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "ask the owner",
+        "reason": "the spec does not decide it",
+        "severity": "medium",
+        "checked": [
+          "src/lib.rs:1",
+          "src/code/mod.rs:26",
+          "src/code/model.rs:59",
+          "src/code/model.rs:65",
+          "docs/prds/ingest-code-python/execution/tasks/02-index.md:18"
+        ]
+      },
+      "disposition_reason": "An exhaustive downstream match on the old public enum needs a new arm, but adding Python is the task's explicit requirement. The specification doesn't establish a policy for future enum additions.",
+      "disposition": "needs_decision"
+    },
+    {
+      "id": "F-41",
+      "fingerprint": {
+        "file": "src/bin/ingest-code.rs",
+        "source": "documentation-pass",
+        "rule": "plan-reference-in-comment",
+        "target": "src/bin/ingest-code.rs"
+      },
+      "severity": "high",
+      "summary": "Comments cite requirement IDs.",
+      "evidence": "Cli cites FR-9 and Commands cites FR-9 and FR-10.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
+      "quote": "/// explain the design without changing what the CLI prints. Serves FR-9.",
+      "line": 36,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "high",
+        "checked": [
+          "src/bin/ingest-code.rs:36",
+          "src/bin/ingest-code.rs:55",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "Both comments cite requirement IDs as FR-2 requires for types.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-42",
+      "fingerprint": {
+        "file": "src/bin/ingest-code.rs",
+        "source": "documentation-pass",
+        "rule": "restating-doc-comment",
+        "target": "src/bin/ingest-code.rs"
+      },
+      "severity": "high",
+      "summary": "Comments repeat behavior visible in the code.",
+      "evidence": "Cli describes itself as the top-level arguments and Commands describes itself as the subcommands. Their declarations and clap derives already show both roles.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the opening summaries and retain the CLI constraints that explain design choices.",
+      "quote": "/// Top-level arguments of `ingest-code`.",
+      "line": 30,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "no proof a fix could be held to",
+      "judged": {
+        "outcome": "record",
+        "reason": "no proof a fix could be held to",
+        "severity": "low",
+        "checked": [
+          "src/bin/ingest-code.rs:30",
+          "src/bin/ingest-code.rs:37",
+          "src/bin/ingest-code.rs:44",
+          "src/bin/ingest-code.rs:52",
+          "src/bin/ingest-code.rs:56",
+          "src/bin/ingest-code.rs:57"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-43",
+      "fingerprint": {
+        "file": "src/code/index.rs",
+        "source": "documentation-pass",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/index.rs"
+      },
+      "severity": "high",
+      "summary": "Comments cite requirement IDs.",
+      "evidence": "The index module comment cites FR-3, FR-9 and FR-10.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
+      "quote": "//! Serves FR-3, FR-9 and FR-10.",
+      "line": 27,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/index.rs:27",
+          "src/code/index.rs:70",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The update_index doc no longer cites requirement IDs. The module citation follows FR-2.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-44",
+      "fingerprint": {
+        "file": "src/code/mod.rs",
+        "source": "documentation-pass",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/mod.rs"
+      },
+      "severity": "high",
+      "summary": "Comments cite requirement IDs.",
+      "evidence": "The code module comment cites FR-2 and FR-9.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
+      "quote": "//! Serves FR-2 and FR-9.",
+      "line": 17,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "high",
+        "checked": [
+          "src/code/mod.rs:17",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The module cites requirement IDs as FR-2 explicitly requires.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-45",
+      "fingerprint": {
+        "file": "src/code/mod.rs",
+        "source": "documentation-pass",
+        "rule": "stale-doc-comment",
+        "target": "code"
+      },
+      "severity": "high",
+      "summary": "The code module header describes C# navigation alone.",
+      "evidence": "The module now exposes a Python extractor through syntax_py, and it also exposes the TypeScript extractor through syntax_ts.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the language-specific header and retain the explanation of the separate pipeline and original byte offsets.",
+      "quote": "//! C# source navigation, independent of the document and embedding pipelines.",
+      "line": 1,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "no proof a fix could be held to",
+      "judged": {
+        "outcome": "record",
+        "reason": "no proof a fix could be held to",
+        "severity": "low",
+        "checked": [
+          "src/code/mod.rs:1",
+          "src/code/mod.rs:37",
+          "src/code/mod.rs:38",
+          "src/code/mod.rs:40",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-46",
+      "fingerprint": {
+        "file": "src/code/model.rs",
+        "source": "documentation-pass",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/model.rs"
+      },
+      "severity": "high",
+      "summary": "Comments cite requirement IDs.",
+      "evidence": "Language cites FR-3 in its enum documentation.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
+      "quote": "/// stored and printed everywhere. Serves FR-3.",
+      "line": 56,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "medium",
+        "checked": [
+          "src/code/model.rs:29",
+          "src/code/model.rs:56",
+          "src/code/model.rs:77",
+          "src/code/model.rs:92",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "Only the Language type still has the cited requirement number among these locations, as FR-2 requires.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-47",
+      "fingerprint": {
+        "file": "src/code/model.rs",
+        "source": "documentation-pass",
+        "rule": "restating-doc-comment",
+        "target": "src/code/model.rs"
+      },
+      "severity": "high",
+      "summary": "Comments repeat behavior visible in the code.",
+      "evidence": "Language::from_path restates its case-sensitive Python and TypeScript checks and JavaScript exclusion. The Language enum also spells out the lowercase serialized names already determined by its variant names and serde attribute.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Keep the file-classification rationale and the scanner compatibility note.",
+      "quote": "    /// Python and TypeScript extensions match exactly. `.js` and `.jsx` are not",
+      "line": 78,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "no proof a fix could be held to",
+      "judged": {
+        "outcome": "record",
+        "reason": "no proof a fix could be held to",
+        "severity": "low",
+        "checked": [
+          "src/code/model.rs:52",
+          "src/code/model.rs:58",
+          "src/code/model.rs:77",
+          "src/code/model.rs:85",
+          "src/code/model.rs:92"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-48",
+      "fingerprint": {
+        "file": "src/code/scan.rs",
+        "source": "documentation-pass",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/scan.rs"
+      },
+      "severity": "high",
+      "summary": "Comments cite requirement IDs.",
+      "evidence": "The scan module comment cites FR-3 and FR-9.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
+      "quote": "//! Serves FR-3 and FR-9.",
+      "line": 31,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "high",
+        "checked": [
+          "src/code/scan.rs:31",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The module cites FR-3 and FR-9, which follows the module citation convention required by FR-2.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-49",
+      "fingerprint": {
+        "file": "src/code/semantic.rs",
+        "source": "documentation-pass",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/semantic.rs"
+      },
+      "severity": "high",
+      "summary": "Comments cite requirement IDs.",
+      "evidence": "The semantic module comment cites FR-3, FR-9 and FR-10.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
+      "quote": "//! Serves FR-3, FR-9 and FR-10.",
+      "line": 22,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "high",
+        "checked": [
+          "src/code/semantic.rs:22",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The module cites FR-3, FR-9 and FR-10, which follows the module citation convention required by FR-2.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-50",
+      "fingerprint": {
+        "file": "src/code/semantic.rs",
+        "source": "documentation-pass",
+        "rule": "stale-doc-comment",
+        "target": "analyze"
+      },
+      "severity": "high",
+      "summary": "The analyze comment describes a Python adapter that does not exist.",
+      "evidence": "invoke rejects Python because it has no semantic adapter. The python-adapter origin is a diagnostic label assigned by analyze and does not identify an adapter that ran.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Describe the Python value as a diagnostic label for an unsupported language.",
+      "quote": "/// adapter even for Python, which has no helper. The indexer retries",
+      "line": 181,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "no proof a fix could be held to",
+      "judged": {
+        "outcome": "record",
+        "reason": "no proof a fix could be held to",
+        "severity": "low",
+        "checked": [
+          "src/code/semantic.rs:180",
+          "src/code/semantic.rs:203",
+          "src/code/semantic.rs:242",
+          "docs/prds/ingest-code-python/PRD.md:58"
+        ]
+      },
+      "disposition": "deferred",
+      "reentry_condition": "Reassess when a later run reports the same file, rule and target."
+    },
+    {
+      "id": "F-51",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "documentation-pass",
+        "rule": "plan-reference-in-comment",
+        "target": "src/code/syntax_py.rs"
+      },
+      "severity": "high",
+      "summary": "Comments cite requirement IDs.",
+      "evidence": "The syntax_py module comment cites FR-4, which comment_ids.py reported. The Extractor comment also cites FR-3 on line 86.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
+      "quote": "//! CRLF would shift every subsequent lookup in the stored source. Serves FR-4.",
+      "line": 2,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:2",
+          "src/code/syntax_py.rs:86",
+          "tests/code_py_syntax.rs:318",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The requirement IDs occur in the exact module and type comments where the PRD requires them. Removing both would also fail the source-text assertion.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-52",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "documentation-pass",
+        "rule": "restating-doc-comment",
+        "target": "src/code/syntax_py.rs"
+      },
+      "severity": "high",
+      "summary": "Comments repeat behavior visible in the code.",
+      "evidence": "The opening clause for parse_python repeats its purpose and inputs without adding a constraint. The rest of the comment explains byte ranges and error recovery.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/documentation-pass/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Start with the byte-range contract and retain the explanations for recovery and the UTF-8 chunk limit.",
+      "quote": "/// Parses raw UTF-8 for a repository-relative path. Ranges have exclusive byte",
+      "line": 16,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:04Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "drop",
+        "reason": "no judge found it real",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:16",
+          "src/code/syntax_py.rs:17",
+          "src/code/syntax_py.rs:18",
+          "src/code/syntax_py.rs:24",
+          "src/code/syntax_py.rs:26",
+          "docs/prds/ingest-code-python/PRD.md:23"
+        ]
+      },
+      "disposition_reason": "The opening names the repository-relative path convention and introduces the raw-byte contract, both of which add information beyond the parameter types. The remainder explains chunking and recovery constraints.",
+      "disposition": "dismissed"
+    },
+    {
+      "id": "F-53",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "plan-alignment",
+        "rule": "task-not-implemented",
+        "target": "Task 1"
+      },
+      "severity": "high",
+      "summary": "The parser misses whole dotted attribute reads in Python match patterns.",
+      "evidence": "In `case Status.OK:`, Python loads the dotted value to match against. Tree-sitter represents it as a `dotted_name` inside `case_pattern`. The visitor only emits references for `identifier` and `attribute` nodes, so it cannot emit the required whole `Status.OK` reference.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/plan-alignment/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Recognize dotted value patterns as whole load references, preserve their byte range and owner, and keep single-name capture patterns excluded.",
+      "line": 250,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:12Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "one fix closes it and F-3",
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by regression_test",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:250",
+          "src/code/syntax_py.rs:307",
+          "src/code/syntax_py.rs:308",
+          "src/code/syntax_py.rs:310",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-python-0.25.0/grammar.js:539",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-python-0.25.0/grammar.js:563",
+          "src/code/query.rs:527",
+          "docs/prds/ingest-code-python/PRD.md:50"
+        ]
+      },
+      "disposition": "duplicate",
+      "duplicate_of": "F-3"
+    },
+    {
+      "id": "F-54",
+      "fingerprint": {
+        "file": "docs/prds/ingest-code-python/AERS.md",
+        "source": "plan-alignment",
+        "rule": "unplanned-change",
+        "target": "docs/prds/ingest-code-python/AERS.md"
+      },
+      "severity": "high",
+      "summary": "The reviewed range changes the acceptance matrix outside the task write scopes.",
+      "evidence": "Commit ae932d4 expands TC-7 in AERS.md, which none of the three tasks lists in its write scope. Task 1 authorizes implementing the import behavior and its tests.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/plan-alignment/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Record the acceptance-matrix amendment as an approved plan amendment in the baseline used for the implementation review, or remove it from the implementation range.",
+      "line": 71,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:12Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "ask the owner",
+        "reason": "the spec does not decide it",
+        "severity": "low",
+        "checked": [
+          "docs/prds/ingest-code-python/AERS.md:71",
+          "docs/prds/ingest-code-python/execution/tasks/01-parser.md:5",
+          "docs/prds/ingest-code-python/execution/tasks/02-index.md:5",
+          "docs/prds/ingest-code-python/execution/tasks/03-navigation.md:5",
+          "docs/prds/ingest-code-python/PRD.md:48"
+        ]
+      },
+      "disposition_reason": "The commit changes a file outside the implementation tasks' write scopes in a separate specification commit before the implementation commits. The expanded test makes the existing FR-5 import requirements explicit.",
+      "disposition": "needs_decision"
+    },
+    {
+      "id": "F-55",
+      "fingerprint": {
+        "file": "docs/prds/ingest-code-python/execution/tasks/01-parser.md",
+        "source": "plan-alignment",
+        "rule": "unplanned-change",
+        "target": "docs/prds/ingest-code-python/execution/tasks/01-parser.md"
+      },
+      "severity": "high",
+      "summary": "The reviewed range changes the Task 1 specification outside the task write scopes.",
+      "evidence": "Commit ae932d4 adds explicit import ownership and oversized local import requirements to Task 1 and its TC-7 entry. The task file itself is outside all three write scopes.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/plan-alignment/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Record the specification amendment as an approved plan amendment in the baseline used for the implementation review, or remove it from the implementation range.",
+      "line": 23,
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:52:12Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "judged": {
+        "outcome": "ask the owner",
+        "reason": "the spec does not decide it",
+        "severity": "low",
+        "checked": [
+          "docs/prds/ingest-code-python/execution/tasks/01-parser.md:23",
+          "docs/prds/ingest-code-python/execution/tasks/01-parser.md:37",
+          "docs/prds/ingest-code-python/execution/tasks/01-parser.md:5",
+          "docs/prds/ingest-code-python/execution/tasks/02-index.md:5",
+          "docs/prds/ingest-code-python/execution/tasks/03-navigation.md:5",
+          "docs/prds/ingest-code-python/PRD.md:48"
+        ]
+      },
+      "disposition_reason": "The task file is outside the implementation write scopes and changed in a separate specification commit before implementation. FR-5 already required unowned, whole local imports, including long ones.",
+      "disposition": "needs_decision"
+    },
+    {
+      "id": "F-56",
+      "fingerprint": {
+        "file": "src/code/syntax_py.rs",
+        "source": "prd-acceptance",
+        "rule": "unmet-criterion",
+        "target": "FR-5"
+      },
+      "severity": "high",
+      "summary": "Pattern matching emits reference candidates for capture bindings and splits a dotted value read.",
+      "evidence": "In a fresh sample.py with a module def captured(), then match value and case captured: followed by return consume(captured), index and references captured both exited 0. The reverse response included a candidate at the capture binding on line 4 plus the body read on line 5, where FR-5 permits only the read. In a separate fixture, case Color.RED emitted separate Color and RED references instead of the whole dotted read. case Point(x=bound) also emitted a reference for the bound capture.",
+      "reports": [
+        "ingest-code-python--20261216T122655Z/prd-acceptance/r1"
+      ],
+      "state": "Recorded",
+      "fix": "Classify Python pattern nodes according to binding and value roles, skip captures and keyword labels, and emit each dotted value read as one full-range candidate.",
+      "acceptance_criterion": "FR-5",
+      "line": 269,
+      "requirement_ids": [
+        "FR-5"
+      ],
+      "history": [
+        {
+          "state": "Recorded",
+          "time": "2026-12-16T12:53:07Z",
+          "cause": "recorded for the engineer"
+        }
+      ],
+      "disposition_reason": "one fix closes it and F-3",
+      "judged": {
+        "outcome": "fix candidate",
+        "reason": "high, spec states, proof by regression_test",
+        "severity": "high",
+        "checked": [
+          "src/code/syntax_py.rs:250",
+          "src/code/syntax_py.rs:307",
+          "src/code/syntax_py.rs:308",
+          "src/code/syntax_py.rs:310",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-python-0.25.0/grammar.js:539",
+          "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-python-0.25.0/grammar.js:563",
+          "src/code/query.rs:527",
+          "docs/prds/ingest-code-python/PRD.md:50"
+        ]
+      },
+      "disposition": "duplicate",
+      "duplicate_of": "F-3"
+    }
+  ],
+  "errors": [],
+  "change_kinds": {
+    "Cargo.lock": "other",
+    "Cargo.toml": "other",
+    "docs/prds/ingest-code-python/AERS.md": "other",
+    "docs/prds/ingest-code-python/execution/ledger.jsonl": "other",
+    "docs/prds/ingest-code-python/execution/tasks/01-parser.md": "other",
+    "docs/runs/ingest-code-python--20261216T122110Z/context_graph.jsonld": "other",
+    "docs/runs/ingest-code-python--20261216T122110Z/receipt.json": "other",
+    "docs/runs/ingest-code-python--20261216T122110Z/receipt.md": "other",
+    "docs/runs/ingest-code-python--20261216T122110Z/shacl_report.json": "other",
+    "docs/runs/ingest-code-python--20261216T122110Z/timeline.json": "other",
+    "src/bin/ingest-code.rs": "code",
+    "src/code/index.rs": "code",
+    "src/code/mod.rs": "code",
+    "src/code/model.rs": "code",
+    "src/code/query.rs": "code",
+    "src/code/scan.rs": "code",
+    "src/code/semantic.rs": "code",
+    "src/code/syntax_py.rs": "code",
+    "tests/code_cli.rs": "code",
+    "tests/code_index.rs": "code",
+    "tests/code_py_syntax.rs": "code",
+    "tests/code_semantic.rs": "code"
+  },
+  "applied": {
+    "1": 2543476458,
+    "2": 2207094110,
+    "3": 1770029576,
+    "4": 1402726815,
+    "5": 1692930999,
+    "6": 3567819247,
+    "7": 2550570697,
+    "8": 3133259694,
+    "9": 3183920957,
+    "10": 2529071556,
+    "11": 2208790114,
+    "12": 3091113672,
+    "13": 2850381874,
+    "14": 2561427559,
+    "15": 4068059774,
+    "16": 222402591,
+    "17": 3957622114,
+    "18": 393501085,
+    "19": 8275185,
+    "20": 2606247543,
+    "21": 805532421,
+    "22": 3420741193,
+    "23": 1538611916,
+    "24": 761655715,
+    "25": 1868653592,
+    "26": 1161891002,
+    "27": 1690117776,
+    "28": 3062743590,
+    "29": 370892749,
+    "30": 1612235049,
+    "31": 1576180358,
+    "32": 1426357022,
+    "33": 1738880904,
+    "34": 544873324,
+    "35": 3065804755,
+    "36": 2531658853,
+    "37": 1711368227,
+    "38": 1887779753,
+    "39": 1852454471,
+    "40": 1524827337,
+    "41": 3379995808,
+    "42": 2215350032,
+    "43": 4245886116,
+    "44": 2810914964,
+    "45": 3989147883,
+    "46": 3137028744,
+    "47": 46140092,
+    "48": 2752355223,
+    "49": 4176549534,
+    "50": 319737736,
+    "51": 1675427445,
+    "52": 14426522,
+    "53": 635646574,
+    "54": 1998605199,
+    "55": 3270701936,
+    "56": 3773177024,
+    "57": 719370471,
+    "58": 4026170968,
+    "59": 2769667231,
+    "60": 3269713776,
+    "61": 3943359945,
+    "62": 3461741728,
+    "63": 2972282281,
+    "64": 2696240378,
+    "65": 3962976593,
+    "66": 3067167934,
+    "67": 1947662894,
+    "68": 2661805979,
+    "69": 546452928,
+    "70": 2296298052,
+    "71": 2201023623,
+    "72": 110447437,
+    "73": 2191502977,
+    "74": 321250011,
+    "75": 2845397923,
+    "76": 2363510754,
+    "77": 1680774547,
+    "78": 744812172,
+    "79": 3030500593,
+    "80": 3566609610,
+    "81": 3527680627,
+    "82": 3384379801,
+    "83": 3068662588,
+    "84": 2251217021,
+    "85": 958194158,
+    "86": 73668430,
+    "87": 4083644694,
+    "88": 3899019752,
+    "89": 529810147,
+    "90": 3435893799,
+    "91": 2517303192,
+    "92": 1549857380,
+    "93": 669865080,
+    "94": 1524075118,
+    "95": 3170084156,
+    "96": 3440272850,
+    "97": 3498838777,
+    "98": 3431893343,
+    "99": 1792633100,
+    "100": 1645573317,
+    "101": 4040682388,
+    "102": 1376425253,
+    "103": 4223844999,
+    "104": 2950819369,
+    "105": 499798391,
+    "106": 2382964792,
+    "107": 1133314421,
+    "108": 4227078340,
+    "109": 3099140183,
+    "110": 3491379892,
+    "111": 2637302118,
+    "112": 4062110639,
+    "113": 3668375,
+    "114": 3097711851,
+    "115": 333994074,
+    "116": 41594843,
+    "117": 2561394178,
+    "118": 2748860907,
+    "119": 1890623374,
+    "120": 2345093379,
+    "121": 192436013,
+    "122": 279296682,
+    "123": 924018195,
+    "124": 4045714930,
+    "125": 3089746422,
+    "126": 3818015510,
+    "127": 2129119845,
+    "128": 2096521007,
+    "129": 2199897267,
+    "130": 212823677,
+    "131": 3500498626,
+    "132": 3668295448,
+    "133": 580440688,
+    "134": 4191386671,
+    "135": 2126892426,
+    "136": 2977491926,
+    "137": 1393605594,
+    "138": 2941671347,
+    "139": 203155177,
+    "140": 2740431117,
+    "141": 2887274445,
+    "142": 3394513695,
+    "143": 751045903,
+    "144": 3667237147,
+    "145": 2840192401,
+    "146": 479842514
+  },
+  "tasks": [
+    {
+      "id": 1,
+      "status": "done",
+      "attempts": 2,
+      "commit": "38f015079a6873e065b84c372dee03d7db2cd3f1",
+      "model": "gpt-6.3-astra"
+    },
+    {
+      "id": 2,
+      "status": "done",
+      "attempts": 2,
+      "commit": "c519aeb4163625f0840fc4816471c48f56ff3224",
+      "model": "gpt-6.3-astra"
+    },
+    {
+      "id": 3,
+      "status": "done",
+      "attempts": 1,
+      "commit": "e40a3599f1c226d7daab70ac7928b1e44b966329",
+      "model": "gpt-6.3-astra"
+    }
+  ],
+  "evidence": [
+    {
+      "at": "checkpoint:r1",
+      "commit": "217333f272b12b205236940efe796fc15ec87d2e",
+      "dirty": false,
+      "passed": true,
+      "checks": [
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_py_syntax",
+          "expected_exit": 0,
+          "task": 1,
+          "exit_code": 0,
+          "duration_ms": 107,
+          "status": "passed"
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo tree --locked -i tree-sitter-python@0.25.0",
+          "expected_exit": 0,
+          "task": 1,
+          "exit_code": 0,
+          "duration_ms": 88,
+          "status": "passed"
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_syntax --test code_ts_syntax",
+          "expected_exit": 0,
+          "task": 1,
+          "exit_code": 0,
+          "duration_ms": 134,
+          "status": "passed"
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-1",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-2",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-3",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-4",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-5",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-6",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-7",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-8",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-9",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-10",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_index --test code_semantic",
+          "expected_exit": 0,
+          "task": 2,
+          "exit_code": 0,
+          "duration_ms": 380,
+          "status": "passed"
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_py_syntax",
+          "expected_exit": 0,
+          "task": 2,
+          "exit_code": 0,
+          "duration_ms": 114,
+          "status": "passed"
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo build --locked --bin ingest-code",
+          "expected_exit": 0,
+          "task": 2,
+          "exit_code": 0,
+          "duration_ms": 106,
+          "status": "passed"
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-11",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-12",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-13",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-14",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-15",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-16",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-17",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_cli",
+          "expected_exit": 0,
+          "task": 3,
+          "exit_code": 0,
+          "duration_ms": 307,
+          "status": "passed"
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_py_syntax --test code_index --test code_semantic --test code_syntax --test code_ts_syntax",
+          "expected_exit": 0,
+          "task": 3,
+          "exit_code": 0,
+          "duration_ms": 460,
+          "status": "passed"
+        },
+        {
+          "kind": "test-cases",
+          "task": 3,
+          "command": "TC-18",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 3,
+          "command": "TC-19",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 3,
+          "command": "TC-20",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 3,
+          "command": "TC-21",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 3,
+          "command": "TC-22",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "lint",
+          "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "expected_exit": 0,
+          "exit_code": 0,
+          "duration_ms": 2577,
+          "status": "passed"
+        },
+        {
+          "kind": "build",
+          "command": "cargo build --locked --bins && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "expected_exit": 0,
+          "exit_code": 0,
+          "duration_ms": 725,
+          "status": "passed"
+        },
+        {
+          "kind": "test",
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" PATH=\"$HOME/.dotnet:$PATH\" cargo test --locked && PATH=\"$HOME/.dotnet:$PATH\" dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "expected_exit": 0,
+          "exit_code": 0,
+          "duration_ms": 24623,
+          "status": "passed"
+        }
+      ],
+      "duration_ms": 29659
+    },
+    {
+      "at": "Documentation pass edits",
+      "commit": "9e2d0bcca5d6ba52f516b36ae03df6e7a5b123ee",
+      "dirty": false,
+      "passed": true,
+      "checks": [
+        {
+          "kind": "comments-only",
+          "command": "217333f272b12b205236940efe796fc15ec87d2e..HEAD",
+          "status": "not_run",
+          "note": "src/bin/ingest-code.rs is of a type whose comments this script cannot tell from code",
+          "duration_ms": 1
+        },
+        {
+          "kind": "lint",
+          "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "expected_exit": 0,
+          "exit_code": 0,
+          "duration_ms": 3434,
+          "status": "passed"
+        },
+        {
+          "kind": "build",
+          "command": "cargo build --locked --bins && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "expected_exit": 0,
+          "exit_code": 0,
+          "duration_ms": 2749,
+          "status": "passed"
+        },
+        {
+          "kind": "test",
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" PATH=\"$HOME/.dotnet:$PATH\" cargo test --locked && PATH=\"$HOME/.dotnet:$PATH\" dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "expected_exit": 0,
+          "exit_code": 0,
+          "duration_ms": 25395,
+          "status": "passed"
+        }
+      ],
+      "duration_ms": 31586
+    },
+    {
+      "at": "final candidate",
+      "commit": "96d0032b438679d5ddadfce60f0ad503f2f8eef1",
+      "dirty": false,
+      "passed": true,
+      "checks": [
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_py_syntax",
+          "expected_exit": 0,
+          "task": 1,
+          "exit_code": 0,
+          "duration_ms": 128,
+          "status": "passed"
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo tree --locked -i tree-sitter-python@0.25.0",
+          "expected_exit": 0,
+          "task": 1,
+          "exit_code": 0,
+          "duration_ms": 84,
+          "status": "passed"
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_syntax --test code_ts_syntax",
+          "expected_exit": 0,
+          "task": 1,
+          "exit_code": 0,
+          "duration_ms": 766,
+          "status": "passed"
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-1",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-2",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-3",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-4",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-5",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-6",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-7",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-8",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-9",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 1,
+          "command": "TC-10",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_index --test code_semantic",
+          "expected_exit": 0,
+          "task": 2,
+          "exit_code": 0,
+          "duration_ms": 1242,
+          "status": "passed"
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_py_syntax",
+          "expected_exit": 0,
+          "task": 2,
+          "exit_code": 0,
+          "duration_ms": 106,
+          "status": "passed"
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo build --locked --bin ingest-code",
+          "expected_exit": 0,
+          "task": 2,
+          "exit_code": 0,
+          "duration_ms": 3123,
+          "status": "passed"
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-11",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-12",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-13",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-14",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-15",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-16",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 2,
+          "command": "TC-17",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_cli",
+          "expected_exit": 0,
+          "task": 3,
+          "exit_code": 0,
+          "duration_ms": 820,
+          "status": "passed"
+        },
+        {
+          "kind": "acceptance",
+          "command": "cargo test --locked --test code_py_syntax --test code_index --test code_semantic --test code_syntax --test code_ts_syntax",
+          "expected_exit": 0,
+          "task": 3,
+          "exit_code": 0,
+          "duration_ms": 446,
+          "status": "passed"
+        },
+        {
+          "kind": "test-cases",
+          "task": 3,
+          "command": "TC-18",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 3,
+          "command": "TC-19",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 3,
+          "command": "TC-20",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 3,
+          "command": "TC-21",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "test-cases",
+          "task": 3,
+          "command": "TC-22",
+          "status": "passed",
+          "duration_ms": 0
+        },
+        {
+          "kind": "lint",
+          "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+          "expected_exit": 0,
+          "exit_code": 0,
+          "duration_ms": 845,
+          "status": "passed"
+        },
+        {
+          "kind": "build",
+          "command": "cargo build --locked --bins && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+          "expected_exit": 0,
+          "exit_code": 0,
+          "duration_ms": 1730,
+          "status": "passed"
+        },
+        {
+          "kind": "test",
+          "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" PATH=\"$HOME/.dotnet:$PATH\" cargo test --locked && PATH=\"$HOME/.dotnet:$PATH\" dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+          "expected_exit": 0,
+          "exit_code": 0,
+          "duration_ms": 25940,
+          "status": "passed"
+        }
+      ],
+      "duration_ms": 35265
+    }
+  ],
+  "doc_standards": {
+    "src/bin/ingest-code.rs": "rust",
+    "src/code/index.rs": "rust",
+    "src/code/mod.rs": "rust",
+    "src/code/model.rs": "rust",
+    "src/code/query.rs": "rust",
+    "src/code/scan.rs": "rust",
+    "src/code/semantic.rs": "rust",
+    "src/code/syntax_py.rs": "rust",
+    "tests/code_cli.rs": "rust",
+    "tests/code_index.rs": "rust",
+    "tests/code_py_syntax.rs": "rust",
+    "tests/code_semantic.rs": "rust"
+  },
+  "terminal_state": "Success",
+  "plan": "docs/prds/ingest-code-python/execution",
+  "candidate": "96d0032b438679d5ddadfce60f0ad503f2f8eef1",
+  "required_checks": [
+    {
+      "kind": "acceptance",
+      "task": 1,
+      "command": "cargo test --locked --test code_py_syntax",
+      "expected_exit": 0
+    },
+    {
+      "kind": "acceptance",
+      "task": 1,
+      "command": "cargo tree --locked -i tree-sitter-python@0.25.0",
+      "expected_exit": 0
+    },
+    {
+      "kind": "acceptance",
+      "task": 1,
+      "command": "cargo test --locked --test code_syntax --test code_ts_syntax",
+      "expected_exit": 0
+    },
+    {
+      "kind": "test-cases",
+      "task": 1,
+      "command": "TC-1"
+    },
+    {
+      "kind": "test-cases",
+      "task": 1,
+      "command": "TC-2"
+    },
+    {
+      "kind": "test-cases",
+      "task": 1,
+      "command": "TC-3"
+    },
+    {
+      "kind": "test-cases",
+      "task": 1,
+      "command": "TC-4"
+    },
+    {
+      "kind": "test-cases",
+      "task": 1,
+      "command": "TC-5"
+    },
+    {
+      "kind": "test-cases",
+      "task": 1,
+      "command": "TC-6"
+    },
+    {
+      "kind": "test-cases",
+      "task": 1,
+      "command": "TC-7"
+    },
+    {
+      "kind": "test-cases",
+      "task": 1,
+      "command": "TC-8"
+    },
+    {
+      "kind": "test-cases",
+      "task": 1,
+      "command": "TC-9"
+    },
+    {
+      "kind": "test-cases",
+      "task": 1,
+      "command": "TC-10"
+    },
+    {
+      "kind": "acceptance",
+      "task": 2,
+      "command": "cargo test --locked --test code_index --test code_semantic",
+      "expected_exit": 0
+    },
+    {
+      "kind": "acceptance",
+      "task": 2,
+      "command": "cargo test --locked --test code_py_syntax",
+      "expected_exit": 0
+    },
+    {
+      "kind": "acceptance",
+      "task": 2,
+      "command": "cargo build --locked --bin ingest-code",
+      "expected_exit": 0
+    },
+    {
+      "kind": "test-cases",
+      "task": 2,
+      "command": "TC-11"
+    },
+    {
+      "kind": "test-cases",
+      "task": 2,
+      "command": "TC-12"
+    },
+    {
+      "kind": "test-cases",
+      "task": 2,
+      "command": "TC-13"
+    },
+    {
+      "kind": "test-cases",
+      "task": 2,
+      "command": "TC-14"
+    },
+    {
+      "kind": "test-cases",
+      "task": 2,
+      "command": "TC-15"
+    },
+    {
+      "kind": "test-cases",
+      "task": 2,
+      "command": "TC-16"
+    },
+    {
+      "kind": "test-cases",
+      "task": 2,
+      "command": "TC-17"
+    },
+    {
+      "kind": "acceptance",
+      "task": 3,
+      "command": "cargo test --locked --test code_cli",
+      "expected_exit": 0
+    },
+    {
+      "kind": "acceptance",
+      "task": 3,
+      "command": "cargo test --locked --test code_py_syntax --test code_index --test code_semantic --test code_syntax --test code_ts_syntax",
+      "expected_exit": 0
+    },
+    {
+      "kind": "test-cases",
+      "task": 3,
+      "command": "TC-18"
+    },
+    {
+      "kind": "test-cases",
+      "task": 3,
+      "command": "TC-19"
+    },
+    {
+      "kind": "test-cases",
+      "task": 3,
+      "command": "TC-20"
+    },
+    {
+      "kind": "test-cases",
+      "task": 3,
+      "command": "TC-21"
+    },
+    {
+      "kind": "test-cases",
+      "task": 3,
+      "command": "TC-22"
+    },
+    {
+      "kind": "lint",
+      "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+      "expected_exit": 0
+    },
+    {
+      "kind": "build",
+      "command": "cargo build --locked --bins && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+      "expected_exit": 0
+    },
+    {
+      "kind": "test",
+      "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" PATH=\"$HOME/.dotnet:$PATH\" cargo test --locked && PATH=\"$HOME/.dotnet:$PATH\" dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+      "expected_exit": 0
+    }
+  ],
+  "gates": "passed",
+  "gate_failures": [],
+  "pending_decisions": 5,
+  "incomplete_tasks": [],
+  "target": {
+    "branch": "master",
+    "revision": "e914400af8152d7744d2c23a9687928bd5ead8b1"
+  },
+  "graph_required": true,
+  "frozen_at": "2026-12-16T13:15:46Z"
+}

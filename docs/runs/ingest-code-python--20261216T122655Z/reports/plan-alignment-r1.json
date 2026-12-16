@@ -1,0 +1,28 @@
+{
+  "id": "ingest-code-python--20261216T122655Z/plan-alignment/r1",
+  "stage": "Plan alignment",
+  "round": 1,
+  "outcome": "Needs changes",
+  "incomplete_reviewers": [],
+  "skipped_optional_reviewers": [],
+  "inspected": [
+    "Compared the execution plan, all three task specifications, and the ledger with the requested Git range.",
+    "Inspected the dependency pin, parser and grammar node definitions, index scanner and semantic adapter, query and CLI changes, and the corresponding fixtures.",
+    "Checked the acceptance-matrix and task-file edits against the tasks' write scopes and reviewed the Documentation Standard."
+  ],
+  "not_verified": [
+    "This review compared the source and tests statically and did not rerun the acceptance commands."
+  ],
+  "considered_rejected": [
+    "Cargo.lock records the planned Python grammar and no unrelated dependency upgrade.",
+    "The execution ledger is a generated file that records task completion.",
+    "Source documentation covered by the Documentation Standard is planned work."
+  ],
+  "findings": [
+    "F-53",
+    "F-54",
+    "F-55"
+  ],
+  "absence_claims": [],
+  "schema_version": 5
+}
