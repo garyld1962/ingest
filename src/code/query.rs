@@ -461,15 +461,9 @@ impl Snapshot {
         }
         Ok(paginate(hits, limit, offset))
     }
-    /// Every relationship edge, semantic and syntax, in a stable order.
-    ///
-    /// Semantic edges from the helper come first in preference. A syntax call
-    /// candidate is kept only where the helper did not analyse the same source
-    /// start, and is dropped where the helper marked that range as not a call,
-    /// so a degraded index still answers call queries without duplicating or
-    /// contradicting semantic results. The output is sorted by path, start byte,
-    /// kind and target id. Semantic edges and non-call ranges come from every
-    /// Language's analysis. Serves FR-3 and FR-9.
+    /// Helper results take precedence over syntax calls at the same start byte.
+    /// Python has no helper and nested calls such as `factory()()` share a start
+    /// byte. Keep both in visitor order when the sort keys tie.
     pub fn relationships(&self) -> Vec<Relationship> {
         let mut edges: Vec<_> = self
             .analyses()
@@ -485,8 +479,11 @@ impl Snapshot {
             .filter(|e| e.kind == "call")
             .map(|e| (e.path.clone(), e.range.start_byte))
             .collect();
-        // Keep syntax candidates only where Roslyn did not analyze that source range.
         for file in self.files.values() {
+            if path_language(&file.path) == Language::Python {
+                edges.extend_from_slice(&file.relationships);
+                continue;
+            }
             for edge in &file.relationships {
                 if !non_calls.contains(&(edge.path.as_str(), edge.range.start_byte))
                     && analyzed_calls.insert((edge.path.clone(), edge.range.start_byte))
@@ -505,25 +502,16 @@ impl Snapshot {
         });
         edges
     }
-    /// Paginated edges for `direction` around the declarations a selector names.
+    /// C# partial declarations can span files. Python and TypeScript logical
+    /// ids omit the path, so widening across files would mix unrelated modules.
+    /// Compiler identities are scoped to a project.
     ///
-    /// The selection is widened to every Symbol sharing a logical id (partial
-    /// declarations) and every declaration sharing a project and semantic id, so
-    /// a query on one part of a type finds edges recorded against another part.
-    /// For a TypeScript Symbol the logical-id widening stays inside that
-    /// Symbol's own Source File. A TypeScript logical id has no path and each
-    /// module has its own top-level scope, so two modules that both declare
-    /// `helper` share a logical id without being one declaration; widening
-    /// across files would return one module's edges for the other. Overload
-    /// signatures and their implementation sit in one file, so they still
-    /// group. The C# widening is unchanged. FR-4 states this rule; see
-    /// docs/decisions/ingest-code-typescript-m2/0004-typescript-logical-id-widening.md.
-    /// `direction` is one of `references`, `callers`, `callees` or
-    /// `implementations`; anything else is an error. For `implementations`,
-    /// resolved implementation edges are followed to a fixed point so overrides
-    /// of overrides are included, and each edge keeps its direct target.
-    /// Semantic declarations come from every Language's analysis. Serves FR-3
-    /// and FR-9.
+    /// Only resolved implementations can extend the inheritance chain. A
+    /// unique Python name gives direct evidence and leaves the target unbound.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for an unknown relationship direction.
     pub fn related(
         &self,
         selector: &str,
@@ -532,23 +520,29 @@ impl Snapshot {
         offset: usize,
     ) -> Result<Page<Relationship>> {
         let matching = self.matches(selector, false, None, None);
-        let logical_ids: BTreeSet<_> = matching.iter().map(|s| &s.logical_id).collect();
-        let typescript = Language::Typescript.as_str();
-        let typescript_locations: BTreeSet<_> = matching
+        let selected: BTreeSet<_> = matching.iter().map(|s| logical_group(s)).collect();
+        let symbols = self.symbols();
+        let mut python_targets: BTreeMap<_, _> = matching
             .iter()
-            .filter(|s| s.language == typescript)
-            .map(|s| (&s.path, &s.logical_id))
+            .filter(|s| direction != "callees" && s.language == Language::Python.as_str())
+            .map(|s| ((s.path.as_str(), s.name.as_str()), &s.logical_id))
             .collect();
-        let mut ids: BTreeSet<_> = self
-            .symbols()
+        // Check every declaration, including groups the selector did not match.
+        for symbol in &symbols {
+            if python_targets.is_empty() {
+                break;
+            }
+            let key = (symbol.path.as_str(), symbol.name.as_str());
+            if python_targets
+                .get(&key)
+                .is_some_and(|id| *id != &symbol.logical_id)
+            {
+                python_targets.remove(&key);
+            }
+        }
+        let mut ids: BTreeSet<_> = symbols
             .into_iter()
-            .filter(|s| {
-                if s.language == typescript {
-                    typescript_locations.contains(&(&s.path, &s.logical_id))
-                } else {
-                    logical_ids.contains(&s.logical_id)
-                }
-            })
+            .filter(|s| selected.contains(&logical_group(s)))
             .map(|s| s.id.as_str())
             .collect();
         let semantic_ids: BTreeSet<_> = self
@@ -591,23 +585,21 @@ impl Snapshot {
                 }
             }
         }
+        let targets_selection = |edge: &Relationship| {
+            edge.target_id.as_deref().is_some_and(|id| ids.contains(id))
+                || (!edge.resolved
+                    && python_targets
+                        .contains_key(&(edge.path.as_str(), edge.target_name.as_str())))
+        };
         let edges = relationships
             .iter()
             .filter(|e| match direction {
-                "references" => {
-                    e.kind == "reference"
-                        && e.target_id.as_deref().is_some_and(|id| ids.contains(id))
-                }
-                "callers" => {
-                    e.kind == "call" && e.target_id.as_deref().is_some_and(|id| ids.contains(id))
-                }
+                "references" => e.kind == "reference" && targets_selection(e),
+                "callers" => e.kind == "call" && targets_selection(e),
                 "callees" => {
                     e.kind == "call" && e.source_id.as_deref().is_some_and(|id| ids.contains(id))
                 }
-                "implementations" => {
-                    e.kind == "implementation"
-                        && e.target_id.as_deref().is_some_and(|id| ids.contains(id))
-                }
+                "implementations" => e.kind == "implementation" && targets_selection(e),
                 _ => false,
             })
             .cloned()
@@ -807,6 +799,15 @@ impl Snapshot {
         }
     }
 }
+
+fn logical_group(symbol: &Symbol) -> (Option<&str>, &str) {
+    let file_local = symbol.language != Language::Csharp.as_str();
+    (
+        file_local.then_some(symbol.path.as_str()),
+        &symbol.logical_id,
+    )
+}
+
 /// One page of a list result.
 ///
 /// Offset pagination is used because a snapshot is immutable while it is

@@ -38,7 +38,7 @@ use std::path::PathBuf;
 #[command(
     name = "ingest-code",
     version,
-    about = "C# source navigation with exact source provenance",
+    about = "C#, TypeScript and Python source navigation with exact source provenance",
     long_about = None
 )]
 struct Cli {
@@ -55,17 +55,17 @@ struct Cli {
 /// its freshness. Serves FR-9 and FR-10.
 #[derive(Subcommand)]
 enum Commands {
-    /// Scans C# and TypeScript Source Files and transactionally updates
+    /// Scans C#, TypeScript and Python Source Files and transactionally updates
     /// `.ingest-code/index.sqlite`.
     ///
     /// `--semantic` runs the helper of each Language that has one configured.
-    /// Each Language has its own helper flag. `--helper` is kept as the older
+    /// Python has no helper. `--helper` is kept as the older
     /// spelling of `--csharp-helper`; giving both is an argument error rather
     /// than one silently winning. `--project`, `--configuration` and
     /// `--target-framework` stay C# options, and `--ts-project` names the
     /// TypeScript project. Serves FR-3 and FR-9.
     #[command(
-        about = "Scan C# and TypeScript Source Files and transactionally update .ingest-code/index.sqlite; --semantic runs each configured Language's helper",
+        about = "Index C#, TypeScript and Python sources in .ingest-code/index.sqlite",
         long_about = None
     )]
     Index {
@@ -87,10 +87,12 @@ enum Commands {
         /// starts a helper process.
         #[arg(
             long,
-            help = "Run each configured Language's semantic helper (Roslyn/MSBuild for C#, the TypeScript helper for TypeScript)",
+            help = "Run configured C# and TypeScript helpers. Python remains syntax-only",
             long_help = None
         )]
         semantic: bool,
+        #[arg(long, conflicts_with = "semantic", help = "Index syntax only (default)", long_help = None)]
+        no_semantic: bool,
         /// Path to `IngestCode.Roslyn.dll`; the same as `--csharp-helper`.
         #[arg(long, conflicts_with = "csharp_helper", help = None, long_help = None)]
         helper: Option<PathBuf>,
@@ -295,6 +297,7 @@ async fn run(cli: Cli) -> Result<()> {
         max_chunk_bytes,
         include_generated,
         semantic,
+        no_semantic,
         helper,
         csharp_helper,
         ts_helper,
@@ -324,7 +327,7 @@ async fn run(cli: Cli) -> Result<()> {
         let settings = IndexSettings {
             max_chunk_bytes,
             include_generated,
-            semantic,
+            semantic: semantic && !no_semantic,
             helpers,
             projects,
             configuration,

@@ -440,10 +440,8 @@ fn lookup_commands_return_both_languages() {
     }
 }
 
-/// Runs `ingest-code` with every provider key and endpoint variable removed,
-/// asserts success and parses stdout.
-fn run_offline(root: &Path, args: &[&str]) -> Value {
-    let out = Command::new(env!("CARGO_BIN_EXE_ingest-code"))
+fn offline_output(root: &Path, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_ingest-code"))
         .arg("--root")
         .arg(root)
         .args(args)
@@ -452,7 +450,13 @@ fn run_offline(root: &Path, args: &[&str]) -> Value {
         .env_remove("GITHUB_TOKEN")
         .env_remove("OLLAMA_HOST")
         .output()
-        .unwrap();
+        .unwrap()
+}
+
+/// Runs `ingest-code` with every provider key and endpoint variable removed,
+/// asserts success and parses stdout.
+fn run_offline(root: &Path, args: &[&str]) -> Value {
+    let out = offline_output(root, args);
     assert!(
         out.status.success(),
         "{args:?}: {}",
@@ -551,4 +555,334 @@ fn ts_callees_by_symbol_id_stay_in_their_own_module() {
             .collect();
         assert_eq!(paths, [path], "callees of helper in {path}");
     }
+}
+
+fn python_status(root: &Path, expected: &str) -> Value {
+    let status = run_offline(root, &["status"]);
+    assert_eq!(status["protocol_version"], 2);
+    let analysis = &status["data"]["analysis"]["python"];
+    let capabilities = &status["capabilities"]["languages"]["python"];
+    assert_eq!(analysis["status"], expected);
+    assert_eq!(capabilities["semantic_status"], analysis["status"]);
+    for entry in [analysis, capabilities] {
+        assert_eq!(entry.get("helper_version"), Some(&Value::Null));
+    }
+    for key in [
+        "declarations_total",
+        "relationships_total",
+        "non_call_ranges_total",
+    ] {
+        assert_eq!(analysis[key], 0);
+    }
+    for key in ["resolved_references", "call_graph", "implementations"] {
+        assert_eq!(capabilities[key], false);
+    }
+    status
+}
+
+#[test]
+fn test_tc_18_mixed_python_navigation_offline() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    mixed_repository(root);
+    let source = format!(
+        "import os\r\nclass Reader:\r\n    def Shared(self):\r\n        return '{}'\r\n",
+        "中é".repeat(600)
+    );
+    fs::write(root.join("reader.py"), &source).unwrap();
+    let index = run_offline(root, &["index"]);
+    assert_eq!(index["protocol_version"], 2);
+    let status = python_status(root, "disabled");
+    assert_eq!(status["data"]["files"], 5);
+    assert_eq!(
+        status["capabilities"]["languages"],
+        index["capabilities"]["languages"]
+    );
+    for language in ["csharp", "typescript", "python"] {
+        assert_eq!(status["data"]["analysis"][language]["status"], "disabled");
+    }
+    for args in [
+        vec!["outline"],
+        vec!["find-symbol", "Shared"],
+        vec!["find-method", "Shared"],
+        vec!["search", "Shared"],
+    ] {
+        let result = run_offline(root, &args);
+        assert_eq!(result["protocol_version"], 2);
+        let items = result["data"]["items"].as_array().unwrap();
+        assert!(items.iter().any(|item| item["path"] == "reader.py"));
+        assert!(items.iter().any(|item| item["path"] == "A.cs"));
+        if args[0] != "find-method" {
+            assert!(items.iter().any(|item| item["path"] == "a.ts"));
+        }
+    }
+    let hash = ingest::extract::cache::hash_bytes(source.as_bytes());
+    for budget in [8000, 600] {
+        let result = run_offline(
+            root,
+            &[
+                "context",
+                "Shared",
+                "--path",
+                "reader.py",
+                "--budget",
+                &budget.to_string(),
+            ],
+        );
+        assert_eq!(result["protocol_version"], 2);
+        assert_eq!(
+            result["provenance"]["file_hashes"],
+            serde_json::json!({"reader.py":hash})
+        );
+        let items = result["data"]["items"].as_array().unwrap();
+        assert!(!items.is_empty());
+        assert!(serde_json::to_vec(items).unwrap().len().div_ceil(4) <= budget);
+        for item in items {
+            assert_eq!(item["content_hash"], hash);
+            let chunk = &item["chunk"];
+            assert_eq!(chunk["path"], "reader.py");
+            let start = chunk["range"]["start_byte"].as_u64().unwrap() as usize;
+            let end = chunk["range"]["end_byte"].as_u64().unwrap() as usize;
+            assert_eq!(chunk["text"], &source[start..end]);
+        }
+        if budget == 8000 {
+            assert!(items
+                .iter()
+                .any(|item| item["chunk"]["text"] == "import os"));
+        } else {
+            assert!(!result["data"]["omitted"].as_array().unwrap().is_empty());
+        }
+    }
+    fs::remove_file(root.join("reader.py")).unwrap();
+    run_offline(root, &["index"]);
+    let after = run_offline(root, &["status"]);
+    assert!(after["data"]["analysis"].get("python").is_none());
+    assert!(after["capabilities"]["languages"].get("python").is_none());
+}
+
+#[test]
+fn test_tc_19_python_modes_and_index_failures() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(root.join("a.py"), "def f(): pass").unwrap();
+    for flags in [
+        ["--semantic", "--no-semantic"],
+        ["--no-semantic", "--semantic"],
+    ] {
+        assert_offline_error(root, &["index", flags[0], flags[1]], 2, "INVALID_ARGUMENT");
+        assert!(!root.join(".ingest-code/index.sqlite").exists());
+    }
+    run_offline(root, &["index"]);
+    let default = python_status(root, "disabled");
+    run_offline(root, &["index", "--no-semantic"]);
+    let disabled = python_status(root, "disabled");
+    assert_eq!(disabled["data"], default["data"]);
+    assert_eq!(disabled["data"]["settings"]["semantic"], false);
+    assert_eq!(disabled["diagnostics_total"], 0);
+    run_offline(root, &["index", "--semantic"]);
+    let unavailable = python_status(root, "unavailable");
+    assert_eq!(unavailable["diagnostics_total"], 1);
+    assert_eq!(unavailable["diagnostics"][0]["severity"], "warning");
+    assert_eq!(unavailable["diagnostics"][0]["language"], "python");
+    fs::write(root.join("a.py"), [0xff]).unwrap();
+    assert_offline_error(root, &["index"], 1, "CODE_INDEX_ERROR");
+}
+
+fn assert_offline_error(root: &Path, args: &[&str], exit: i32, code: &str) {
+    let out = offline_output(root, args);
+    assert_eq!(out.status.code(), Some(exit));
+    let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(value["protocol_version"], 2);
+    assert_eq!(value["error"]["code"], code);
+}
+
+fn python_edges(
+    root: &Path,
+    direction: &str,
+    selector: &str,
+    expected: &[(&str, &str)],
+) -> Vec<Value> {
+    let response = run_offline(root, &[direction, selector]);
+    assert_eq!(response["protocol_version"], 2);
+    let edges = response["data"]["items"].as_array().unwrap();
+    let kind = match direction {
+        "callers" | "callees" => "call",
+        "references" => "reference",
+        "implementations" => "implementation",
+        _ => unreachable!(),
+    };
+    let sites: Vec<_> = edges
+        .iter()
+        .map(|edge| {
+            assert_eq!(edge["kind"], kind);
+            assert_eq!(edge["resolved"], false);
+            assert_eq!(edge["reason"], "syntax candidate");
+            assert_eq!(edge.get("target_id"), Some(&Value::Null));
+            assert_eq!(edge.get("project"), Some(&Value::Null));
+            assert!(edge["source_id"].is_string());
+            (
+                edge["path"].as_str().unwrap(),
+                edge["target_name"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(sites, expected, "{direction} {selector}");
+    edges.clone()
+}
+
+#[test]
+fn test_tc_20_python_overload_edges_stay_in_one_file() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(
+        root.join("a.py"),
+        "def helper(): first()\ndef helper(x): second()\ndef use(): helper()",
+    )
+    .unwrap();
+    fs::write(root.join("b.py"), "def helper(): third()").unwrap();
+    fs::write(root.join("a.pyi"), "def helper(): ...").unwrap();
+    run_offline(root, &["index"]);
+    let found = run_offline(root, &["find-symbol", "helper"]);
+    let symbols = found["data"]["items"].as_array().unwrap();
+    assert_eq!(symbols.len(), 4);
+    let all = [("a.py", "first"), ("a.py", "second"), ("b.py", "third")];
+    for symbol in symbols {
+        let expected = match symbol["path"].as_str().unwrap() {
+            "a.py" => &all[..2],
+            "b.py" => &all[2..],
+            "a.pyi" => &all[..0],
+            path => panic!("unexpected helper in {path}"),
+        };
+        let id = symbol["id"].as_str().unwrap();
+        python_edges(root, "callees", id, expected);
+        let incoming: &[(&str, &str)] = if symbol["path"] == "a.py" {
+            &[("a.py", "helper")]
+        } else {
+            &[]
+        };
+        python_edges(root, "callers", id, incoming);
+    }
+    python_edges(root, "callees", "helper", &all);
+    python_edges(
+        root,
+        "callees",
+        symbols[0]["logical_id"].as_str().unwrap(),
+        &all,
+    );
+}
+
+#[test]
+fn test_tc_21_python_reverse_queries_are_direct_and_unambiguous() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let source = "class Base: pass
+class Child(Base): pass
+class Other(Child): pass
+class A:
+    def act(self): pass
+class B:
+    def act(self): pass
+def factory(): pass
+def use():
+    factory()()
+    obj.factory()
+    foreign()
+    act()
+    return Base, obj.Base";
+    fs::write(root.join("a.py"), source).unwrap();
+    fs::write(root.join("b.py"), "def foreign(): pass").unwrap();
+    run_offline(root, &["index"]);
+    python_edges(root, "implementations", "Base", &[("a.py", "Base")]);
+    python_edges(root, "references", "Base", &[("a.py", "Base")]);
+    python_edges(root, "callers", "factory", &[("a.py", "factory")]);
+    for name in ["act", "A.act", "foreign"] {
+        python_edges(root, "callers", name, &[]);
+    }
+    let outgoing = python_edges(
+        root,
+        "callees",
+        "use",
+        &[
+            ("a.py", "factory()"),
+            ("a.py", "factory"),
+            ("a.py", "obj.factory"),
+            ("a.py", "foreign"),
+            ("a.py", "act"),
+        ],
+    );
+    for edge in &outgoing[..2] {
+        let start = edge["range"]["start_byte"].as_u64().unwrap() as usize;
+        let end = edge["range"]["end_byte"].as_u64().unwrap() as usize;
+        assert_eq!(start, source.find("factory()()").unwrap());
+        assert_eq!(
+            &source[start..end],
+            format!("{}()", edge["target_name"].as_str().unwrap())
+        );
+    }
+    let context = run_offline(root, &["context", "factory", "--related"]);
+    assert_eq!(context["data"]["items"].as_array().unwrap().len(), 1);
+}
+
+#[test]
+fn test_tc_22_python_metadata_is_selected_before_sampling() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(
+        root.join("a.py"),
+        format!(
+            "def broken(: pass\ndef noise():\n{}",
+            "    missing()\n".repeat(105)
+        ),
+    )
+    .unwrap();
+    let source = "def broken(: pass\ndef chosen(): return unique()";
+    fs::write(root.join("z.py"), source).unwrap();
+    let index = run_offline(root, &["index"]);
+    let selection = run_offline(root, &["find-symbol", "chosen"]);
+    for (response, diagnostics, selected, sample) in [(&index, 2, 106, 100), (&selection, 1, 1, 1)]
+    {
+        assert_eq!(response["protocol_version"], 2);
+        assert_eq!(response["diagnostics_total"], 2);
+        assert_eq!(response["diagnostics_selected_total"], diagnostics);
+        assert_eq!(
+            response["diagnostics"].as_array().unwrap().len(),
+            diagnostics
+        );
+        assert_eq!(response["unresolved_relationships_total"], 106);
+        assert_eq!(
+            response["unresolved_relationships_selected_total"],
+            selected
+        );
+        assert_eq!(
+            response["unresolved_relationships"]
+                .as_array()
+                .unwrap()
+                .len(),
+            sample
+        );
+        for field in [
+            "projects",
+            "semantic_declarations",
+            "diagnostics",
+            "unresolved_relationships",
+        ] {
+            for entry in response[field].as_array().unwrap() {
+                assert_eq!(entry["language"], "python");
+                assert!(entry["path"].is_string());
+                assert!(entry.get("entry").is_none());
+            }
+        }
+        assert_eq!(response["projects"], serde_json::json!([]));
+        assert_eq!(response["semantic_declarations"], serde_json::json!([]));
+    }
+    assert_eq!(selection["diagnostics"][0]["path"], "z.py");
+    assert_eq!(selection["unresolved_relationships"][0]["path"], "z.py");
+    assert_eq!(
+        selection["unresolved_relationships"][0]["target_name"],
+        "unique"
+    );
+    assert_eq!(
+        selection["provenance"]["file_hashes"],
+        serde_json::json!({"z.py":ingest::extract::cache::hash_bytes(source.as_bytes())})
+    );
 }
