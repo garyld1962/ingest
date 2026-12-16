@@ -560,7 +560,7 @@ fn check_counts(
 }
 
 #[tokio::test]
-async fn tc_11_mixed_index_replaces_renamed_and_deleted_python_rows() {
+async fn test_tc_11_mixed_index_replaces_renamed_and_deleted_python_rows() {
     let dir = mixed_python_root();
     let root = dir.path();
     let (_, first) = update_index(root, IndexSettings::default(), false)
@@ -592,7 +592,7 @@ async fn tc_11_mixed_index_replaces_renamed_and_deleted_python_rows() {
 }
 
 #[test]
-fn tc_12_python_scan_filters_by_parent_and_exact_basename() {
+fn test_tc_12_python_scan_filters_by_parent_and_exact_basename() {
     use std::collections::BTreeSet;
     let dir = tempdir().unwrap();
     let root = dir.path();
@@ -691,7 +691,7 @@ fn tc_12_python_scan_filters_by_parent_and_exact_basename() {
 }
 
 #[tokio::test]
-async fn tc_12_config_only_tree_has_no_language() {
+async fn test_tc_12_config_only_tree_has_no_language() {
     let dir = tempdir().unwrap();
     for path in PYTHON_CONFIGS {
         assert_eq!(Language::from_path(path), None);
@@ -718,7 +718,7 @@ fn set_state_field(root: &std::path::Path, field: &str, value: &str) {
 }
 
 #[tokio::test]
-async fn tc_13_config_edits_reuse_all_mixed_source_rows() {
+async fn test_tc_13_config_edits_reuse_all_mixed_source_rows() {
     for config in PYTHON_CONFIGS {
         let dir = mixed_python_root();
         let root = dir.path();
@@ -737,7 +737,7 @@ async fn tc_13_config_edits_reuse_all_mixed_source_rows() {
 }
 
 #[tokio::test]
-async fn tc_13_config_bytes_refresh_complete_analysis_without_reparsing() {
+async fn test_tc_13_config_bytes_refresh_complete_analysis_without_reparsing() {
     for config in PYTHON_CONFIGS {
         let dir = tempdir().unwrap();
         let root = dir.path();
@@ -772,7 +772,7 @@ async fn tc_13_config_bytes_refresh_complete_analysis_without_reparsing() {
 }
 
 #[tokio::test]
-async fn tc_14_pre_python_stamp_invalidates_once() {
+async fn test_tc_14_pre_python_stamp_invalidates_once() {
     let dir = mixed_python_root();
     let root = dir.path();
     let old = "ingest-code-csharp-v1+ingest-code-typescript-v1/tree-sitter-0.25.10/c-sharp-0.23.5/typescript-0.23.2";
@@ -799,7 +799,7 @@ async fn tc_14_pre_python_stamp_invalidates_once() {
 }
 
 #[tokio::test]
-async fn tc_15_invalid_python_preserves_persisted_snapshot() {
+async fn test_tc_15_invalid_python_preserves_persisted_snapshot() {
     let dir = mixed_python_root();
     let root = dir.path();
     update_index(root, IndexSettings::default(), false)

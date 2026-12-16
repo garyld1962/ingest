@@ -517,7 +517,7 @@ fn check_python_analysis(state: &ingest::code::model::IndexState, expected: &str
 }
 
 #[tokio::test]
-async fn tc_16_python_analysis_follows_settings_and_source_presence() {
+async fn test_tc_16_python_analysis_follows_settings_and_source_presence() {
     let dir = mixed_repository();
     let root = dir.path();
     fs::write(root.join("c.py"), "def c(): run()\n").unwrap();
@@ -572,7 +572,7 @@ async fn tc_16_python_analysis_follows_settings_and_source_presence() {
 
 #[cfg(unix)]
 #[tokio::test]
-async fn tc_17_python_helper_is_never_fingerprinted_or_launched() {
+async fn test_tc_17_python_helper_is_never_fingerprinted_or_launched() {
     use std::os::unix::fs::PermissionsExt;
     let dir = tempdir().unwrap();
     let root = dir.path();
