@@ -469,8 +469,8 @@ impl Snapshot {
         Ok(paginate(hits, limit, offset))
     }
     /// Helper results take precedence over syntax calls at the same start byte.
-    /// Python has no helper and nested calls such as `factory()()` share a start
-    /// byte. Keep both in visitor order when the sort keys tie.
+    /// Python and Rust have no helper. Suppressing calls by start byte would
+    /// drop the inner call in `factory()()`, so keep both in visitor order.
     pub fn relationships(&self) -> Vec<Relationship> {
         let mut edges: Vec<_> = self
             .analyses()
@@ -487,7 +487,7 @@ impl Snapshot {
             .map(|e| (e.path.clone(), e.range.start_byte))
             .collect();
         for file in self.files.values() {
-            if path_language(&file.path) == Language::Python {
+            if syntax_only(path_language(&file.path).as_str()) {
                 edges.extend_from_slice(&file.relationships);
                 continue;
             }
@@ -509,12 +509,13 @@ impl Snapshot {
         });
         edges
     }
-    /// C# partial declarations can span files. Python and TypeScript logical
+    /// C# partial declarations can span files. Python, Rust and TypeScript logical
     /// ids omit the path, so widening across files would mix unrelated modules.
     /// Compiler identities are scoped to a project.
     ///
     /// Only resolved implementations can extend the inheritance chain. A
-    /// unique Python name gives direct evidence and leaves the target unbound.
+    /// unique bare name in Python or Rust gives direct evidence in that file
+    /// alone. The target stays unbound even when the selector is an exact ID.
     ///
     /// # Errors
     ///
@@ -529,22 +530,22 @@ impl Snapshot {
         let matching = self.matches(selector, false, None, None);
         let selected: BTreeSet<_> = matching.iter().map(|s| logical_group(s)).collect();
         let symbols = self.symbols();
-        let mut python_targets: BTreeMap<_, _> = matching
+        let mut syntax_targets: BTreeMap<_, _> = matching
             .iter()
-            .filter(|s| direction != "callees" && s.language == Language::Python.as_str())
+            .filter(|s| direction != "callees" && syntax_only(&s.language))
             .map(|s| ((s.path.as_str(), s.name.as_str()), &s.logical_id))
             .collect();
         // A second declaration group in the same file can make the name ambiguous even for an exact ID.
         for symbol in &symbols {
-            if python_targets.is_empty() {
+            if syntax_targets.is_empty() {
                 break;
             }
             let key = (symbol.path.as_str(), symbol.name.as_str());
-            if python_targets
+            if syntax_targets
                 .get(&key)
                 .is_some_and(|id| *id != &symbol.logical_id)
             {
-                python_targets.remove(&key);
+                syntax_targets.remove(&key);
             }
         }
         let mut ids: BTreeSet<_> = symbols
@@ -595,7 +596,7 @@ impl Snapshot {
         let targets_selection = |edge: &Relationship| {
             edge.target_id.as_deref().is_some_and(|id| ids.contains(id))
                 || (!edge.resolved
-                    && python_targets
+                    && syntax_targets
                         .contains_key(&(edge.path.as_str(), edge.target_name.as_str())))
         };
         let edges = relationships
@@ -805,6 +806,10 @@ impl Snapshot {
             }
         }
     }
+}
+
+fn syntax_only(language: &str) -> bool {
+    language == Language::Python.as_str() || language == Language::Rust.as_str()
 }
 
 fn logical_group(symbol: &Symbol) -> (Option<&str>, &str) {

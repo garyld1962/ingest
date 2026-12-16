@@ -556,10 +556,14 @@ fn ts_callees_by_symbol_id_stay_in_their_own_module() {
 }
 
 fn python_status(root: &Path, expected: &str) -> Value {
+    syntax_status(root, "python", expected)
+}
+
+fn syntax_status(root: &Path, language: &str, expected: &str) -> Value {
     let status = run_offline(root, &["status"]);
     assert_eq!(status["protocol_version"], 2);
-    let analysis = &status["data"]["analysis"]["python"];
-    let capabilities = &status["capabilities"]["languages"]["python"];
+    let analysis = &status["data"]["analysis"][language];
+    let capabilities = &status["capabilities"]["languages"][language];
     assert_eq!(analysis["status"], expected);
     assert_eq!(capabilities["semantic_status"], analysis["status"]);
     for entry in [analysis, capabilities] {
@@ -723,6 +727,15 @@ fn assert_offline_error(root: &Path, args: &[&str], exit: i32, code: &str) {
 }
 
 fn python_edges(
+    root: &Path,
+    direction: &str,
+    selector: &str,
+    expected: &[(&str, &str)],
+) -> Vec<Value> {
+    syntax_edges(root, direction, selector, expected)
+}
+
+fn syntax_edges(
     root: &Path,
     direction: &str,
     selector: &str,
@@ -911,4 +924,347 @@ fn test_tc_22_python_metadata_is_selected_before_sampling() {
         selection["provenance"]["file_hashes"],
         serde_json::json!({"z.py":ingest::extract::cache::hash_bytes(source.as_bytes())})
     );
+}
+
+fn offline_v2(root: &Path, args: &[&str]) -> Value {
+    let response = run_offline(root, args);
+    assert_eq!(response["protocol_version"], 2);
+    response
+}
+
+fn byte_slice<'a>(source: &'a str, range: &Value) -> &'a str {
+    let offset = |key: &str| usize::try_from(range[key].as_u64().unwrap()).unwrap();
+    &source[offset("start_byte")..offset("end_byte")]
+}
+
+#[test]
+fn test_tc_43_four_language_navigation() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    mixed_repository(root);
+    fs::write(root.join("reader.py"), "def Shared(): pass").unwrap();
+    fs::create_dir_all(root.join("src/code")).unwrap();
+    fs::write(root.join("src/lib.rs"), "pub mod code;").unwrap();
+    fs::write(root.join("src/code/mod.rs"), "mod query;").unwrap();
+    let path = "src/code/query.rs";
+    let import = "use std::path::Path;";
+    let method = format!(
+        "fn Shared(&self) {{\r\n        {import}\r\n        Path::new(\"{}\");\r\n    }}",
+        "中é".repeat(700)
+    );
+    let source = format!("\u{feff}struct Reader;\r\nimpl Reader {{\r\n    {method}\r\n}}\r\n");
+    fs::write(root.join(path), &source).unwrap();
+    let hash = ingest::extract::cache::hash_bytes(source.as_bytes());
+    let index = offline_v2(root, &["index"]);
+    let status = syntax_status(root, "rust", "disabled");
+    let languages = &status["capabilities"]["languages"];
+    assert_eq!(languages, &index["capabilities"]["languages"]);
+    assert_eq!(languages.as_object().unwrap().len(), 4);
+    for lang in ["csharp", "typescript", "python", "rust"] {
+        assert_eq!(languages[lang]["semantic_status"], "disabled");
+        assert_eq!(status["data"]["analysis"][lang]["status"], "disabled");
+    }
+    let found = offline_v2(root, &["find-symbol", "Shared"]);
+    let symbols = found["data"]["items"].as_array().unwrap();
+    assert_eq!(symbols.len(), 4);
+    for expected in ["A.cs", "a.ts", "reader.py", path] {
+        assert!(symbols.iter().any(|s| s["path"] == expected));
+    }
+    let symbol = symbols.iter().find(|s| s["path"] == path).unwrap();
+    assert_eq!(symbol["language"], "rust");
+    assert_eq!(symbol["qualified_name"], "impl<Reader>::Shared");
+    assert_eq!(byte_slice(&source, &symbol["source_range"]), method);
+    let outline = offline_v2(root, &["outline", "--path", path, "--limit", "1"]);
+    assert_eq!(outline["data"]["total"], 2);
+    assert_eq!(outline["data"]["next_offset"], 1);
+    assert_eq!(outline["data"]["items"][0]["name"], "Reader");
+    for args in [
+        vec!["outline", "--path", path, "--limit", "1", "--offset", "1"],
+        vec!["find-method", "Shared", "--path", path],
+        vec!["search", "Shared", "--path", path],
+    ] {
+        let result = offline_v2(root, &args);
+        assert_eq!(
+            result["provenance"]["file_hashes"],
+            serde_json::json!({(path):hash})
+        );
+        let page = &result["data"];
+        assert_eq!(page["next_offset"], Value::Null);
+        let items = page["items"].as_array().unwrap();
+        assert_eq!(items.len(), 1);
+        if args[0] == "search" {
+            let hit = &items[0];
+            assert_eq!(hit["path"], path);
+            assert_eq!(hit["content_hash"], hash);
+            assert_eq!(byte_slice(&source, &hit["match_range"]), "Shared");
+            assert_eq!(byte_slice(&source, &hit["range"]), hit["text"]);
+        } else {
+            assert_eq!(&items[0], symbol);
+        }
+    }
+    for budget in [8000, 600] {
+        let context = offline_v2(
+            root,
+            &[
+                "context",
+                "Shared",
+                "--path",
+                path,
+                "--budget",
+                &budget.to_string(),
+            ],
+        );
+        assert_eq!(
+            context["provenance"]["file_hashes"],
+            serde_json::json!({(path):hash})
+        );
+        let items = context["data"]["items"].as_array().unwrap();
+        assert!(serde_json::to_vec(items).unwrap().len().div_ceil(4) <= budget);
+        for item in items {
+            assert_eq!(item["content_hash"], hash);
+            let chunk = &item["chunk"];
+            assert_eq!(chunk["path"], path);
+            assert_eq!(byte_slice(&source, &chunk["range"]), chunk["text"]);
+        }
+        let requested = &items[0]["chunk"];
+        assert_eq!(requested["symbol_id"], symbol["id"]);
+        assert_eq!(
+            requested["range"]["start_byte"],
+            source.find(&method).unwrap()
+        );
+        if budget == 8000 {
+            assert_eq!(requested["text"], method);
+            assert!(items
+                .iter()
+                .any(|i| i["chunk"]["text"] == import && i["chunk"]["symbol_id"].is_null()));
+        } else {
+            assert_eq!(requested["strategy"], "context_budget_split");
+            let end = requested["range"]["end_byte"].as_u64().unwrap();
+            let full_end = symbol["source_range"]["end_byte"].as_u64().unwrap();
+            assert!(end < full_end);
+            assert!(context["data"]["omitted"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|o| o["chunk_id"] == requested["id"]
+                    && o["reason"] == format!("Source tail omitted: bytes {end}..{full_end}")));
+        }
+    }
+    for file in [path, "src/code/mod.rs", "src/lib.rs"] {
+        fs::remove_file(root.join(file)).unwrap();
+    }
+    offline_v2(root, &["index"]);
+    let after = offline_v2(root, &["status"]);
+    assert!(after["data"]["analysis"].get("rust").is_none());
+    assert!(after["capabilities"]["languages"].get("rust").is_none());
+}
+
+#[test]
+fn test_tc_44_rust_modes_and_errors() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    for args in [vec!["--help"], vec!["index", "--help"]] {
+        let out = offline_output(root, &args);
+        assert!(out.status.success());
+        let help = String::from_utf8(out.stdout).unwrap();
+        assert!(help.contains("Rust"));
+        if args[0] == "index" {
+            assert!(help.contains("Python and Rust remain syntax-only"));
+        }
+    }
+    fs::write(root.join("a.rs"), "fn run() {}").unwrap();
+    for flags in [
+        ["--semantic", "--no-semantic"],
+        ["--no-semantic", "--semantic"],
+    ] {
+        assert_offline_error(root, &["index", flags[0], flags[1]], 2, "INVALID_ARGUMENT");
+        assert!(!root.join(".ingest-code").exists());
+    }
+    for args in [vec!["index"], vec!["index", "--no-semantic"]] {
+        offline_v2(root, &args);
+        let status = syntax_status(root, "rust", "disabled");
+        assert_eq!(status["data"]["settings"]["semantic"], false);
+        assert_eq!(status["diagnostics_total"], 0);
+    }
+    offline_v2(root, &["index", "--semantic"]);
+    let status = syntax_status(root, "rust", "unavailable");
+    assert_eq!(status["diagnostics_total"], 1);
+    let warning = &status["diagnostics"][0];
+    assert_eq!(warning["language"], "rust");
+    assert_eq!(warning["severity"], "warning");
+    assert_eq!(warning["origin"], "rust-adapter");
+    assert_eq!(
+        offline_v2(root, &["find-symbol", "run"])["data"]["items"][0]["path"],
+        "a.rs"
+    );
+    fs::write(root.join("a.rs"), [0xff]).unwrap();
+    assert_offline_error(root, &["index"], 1, "CODE_INDEX_ERROR");
+}
+
+#[test]
+fn test_tc_45_rust_widens_cfg_variants_within_each_path() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(root.join("a.rs"), "#[cfg(unix)] fn run(){ first(); }\n#[cfg(windows)] fn run(){ second(); }\nfn caller(){ run(); }").unwrap();
+    fs::write(root.join("b.rs"), "fn run(){ third(); }").unwrap();
+    offline_v2(root, &["index"]);
+    let found = offline_v2(root, &["find-symbol", "run"]);
+    let symbols = found["data"]["items"].as_array().unwrap();
+    assert_eq!(symbols.len(), 3);
+    let all = [("a.rs", "first"), ("a.rs", "second"), ("b.rs", "third")];
+    let union = syntax_edges(root, "callees", "run", &all);
+    for (symbol, edge) in symbols.iter().zip(&union) {
+        assert_eq!(symbol["logical_id"], symbols[0]["logical_id"]);
+        assert_eq!(edge["source_id"], symbol["id"]);
+        let id = symbol["id"].as_str().unwrap();
+        if symbol["path"] == "a.rs" {
+            assert_eq!(syntax_edges(root, "callees", id, &all[..2]), union[..2]);
+            syntax_edges(root, "callers", id, &[("a.rs", "run")]);
+        } else {
+            assert_eq!(syntax_edges(root, "callees", id, &all[2..]), union[2..]);
+            syntax_edges(root, "callers", id, &[]);
+        }
+    }
+}
+
+#[test]
+fn test_tc_46_rust_direct_candidates_and_nested_calls() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let source = "trait B {} trait A: B {} trait C: A {} struct Foo; impl B for Foo {}
+fn factory() {} fn caller(){ let _ = factory; factory()(); }";
+    fs::write(root.join("a.rs"), source).unwrap();
+    offline_v2(root, &["index"]);
+    let outline = offline_v2(root, &["outline"]);
+    let id = |name: &str| {
+        &outline["data"]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["name"] == name)
+            .unwrap()["id"]
+    };
+    let outgoing = syntax_edges(
+        root,
+        "callees",
+        "caller",
+        &[("a.rs", "factory()"), ("a.rs", "factory")],
+    );
+    for (edge, call) in outgoing.iter().zip(["factory()()", "factory()"]) {
+        assert_eq!(&edge["source_id"], id("caller"));
+        assert_eq!(
+            edge["range"]["start_byte"],
+            source.find("factory()()").unwrap()
+        );
+        assert_eq!(byte_slice(source, &edge["range"]), call);
+    }
+    assert_eq!(
+        syntax_edges(root, "callers", "factory", &[("a.rs", "factory")]),
+        outgoing[1..]
+    );
+    let reads = syntax_edges(root, "references", "factory", &[("a.rs", "factory")]);
+    assert_eq!(&reads[0]["source_id"], id("caller"));
+    assert_eq!(byte_slice(source, &reads[0]["range"]), "factory");
+    let base = syntax_edges(
+        root,
+        "implementations",
+        "B",
+        &[("a.rs", "B"), ("a.rs", "B")],
+    );
+    assert_eq!(&base[0]["source_id"], id("A"));
+    assert_eq!(&base[1]["source_id"], id("Foo"));
+    let derived = syntax_edges(root, "implementations", "A", &[("a.rs", "A")]);
+    assert_eq!(&derived[0]["source_id"], id("C"));
+}
+
+#[test]
+fn test_tc_47_rust_rejects_ambiguous_and_nonlocal_targets() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(root.join("a.rs"),"trait A { fn act(); } trait B { fn act(); }
+fn run() {} fn local() {}
+fn caller(){ act(); other::run(); obj.run(); foreign(); local(); let _ = (act, other::run, foreign); }").unwrap();
+    fs::write(root.join("b.rs"), "fn foreign() {}").unwrap();
+    offline_v2(root, &["index"]);
+    let methods = offline_v2(root, &["find-method", "act"]);
+    assert_eq!(methods["data"]["total"], 2);
+    for direction in ["callers", "references"] {
+        for name in ["act", "A::act", "B::act", "run", "foreign"] {
+            syntax_edges(root, direction, name, &[]);
+        }
+        for method in methods["data"]["items"].as_array().unwrap() {
+            syntax_edges(root, direction, method["id"].as_str().unwrap(), &[]);
+        }
+    }
+    syntax_edges(
+        root,
+        "callees",
+        "caller",
+        &[
+            ("a.rs", "act"),
+            ("a.rs", "other::run"),
+            ("a.rs", "obj.run"),
+            ("a.rs", "foreign"),
+            ("a.rs", "local"),
+        ],
+    );
+    syntax_edges(root, "callers", "local", &[("a.rs", "local")]);
+    for name in ["caller", "local"] {
+        let context = offline_v2(root, &["context", name, "--related"]);
+        let items = context["data"]["items"].as_array().unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["symbol"]["name"], name);
+    }
+}
+
+#[test]
+fn test_tc_48_rust_selection_precedes_sampling() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(
+        root.join("a.rs"),
+        format!("fn noise() {{ {} }}", "missing();".repeat(101)),
+    )
+    .unwrap();
+    fs::write(root.join("broken.rs"), "fn broken( {").unwrap();
+    let source = "fn chosen() { unique(); }";
+    fs::write(root.join("z.rs"), source).unwrap();
+    let index = offline_v2(root, &["index"]);
+    let selection = offline_v2(root, &["find-symbol", "chosen"]);
+    for (response, total, sample) in [(&index, 102, 100), (&selection, 1, 1)] {
+        assert_eq!(response["unresolved_relationships_total"], 102);
+        assert_eq!(response["unresolved_relationships_selected_total"], total);
+        let edges = response["unresolved_relationships"].as_array().unwrap();
+        assert_eq!(edges.len(), sample);
+        assert!(edges.iter().all(|e| e["kind"] == "call"));
+        for field in [
+            "projects",
+            "semantic_declarations",
+            "diagnostics",
+            "unresolved_relationships",
+        ] {
+            for item in response[field].as_array().unwrap() {
+                assert_eq!(item["language"], "rust");
+                assert!(item["path"].is_string());
+                assert!(item.get("entry").is_none());
+            }
+        }
+        assert_eq!(response["projects"], serde_json::json!([]));
+        assert_eq!(response["semantic_declarations"], serde_json::json!([]));
+        assert_eq!(response["diagnostics_total"], 1);
+    }
+    assert_eq!(index["diagnostics_selected_total"], 1);
+    assert_eq!(index["diagnostics"][0]["path"], "broken.rs");
+    assert_eq!(selection["diagnostics_selected_total"], 0);
+    assert_eq!(selection["diagnostics"], serde_json::json!([]));
+    assert!(index["unresolved_relationships"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|e| e["path"] == "a.rs" && e["target_name"] == "missing"));
+    let call = &selection["unresolved_relationships"][0];
+    assert_eq!(call["path"], "z.rs");
+    assert_eq!(call["target_name"], "unique");
+    assert_eq!(call["source_id"], selection["data"]["items"][0]["id"]);
+    assert_eq!(byte_slice(source, &call["range"]), "unique()");
 }

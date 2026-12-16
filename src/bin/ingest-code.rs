@@ -27,18 +27,16 @@ use ingest::code::{
 use serde::Serialize;
 use std::path::PathBuf;
 
-/// Top-level arguments of `ingest-code`.
-///
 /// `--root` is global so it can follow any subcommand. clap copies a `///`
 /// comment into `--help` output unless the item sets its help text itself, so
 /// every clap-derived item in this file pins that text with an explicit
 /// `about`/`long_about` or `help`/`long_help` attribute. The comments can then
-/// explain the design without changing what the CLI prints. Serves FR-9.
+/// explain the design without changing what the CLI prints.
 #[derive(Parser)]
 #[command(
     name = "ingest-code",
     version,
-    about = "C#, TypeScript and Python source navigation with exact source provenance",
+    about = "C#, TypeScript, Python and Rust source navigation with exact source provenance",
     long_about = None
 )]
 struct Cli {
@@ -49,19 +47,14 @@ struct Cli {
     #[command(subcommand)]
     command: Commands,
 }
-/// The subcommands of `ingest-code`.
-///
 /// `Index` is the only one that writes; the rest read one snapshot and report
-/// its freshness. Serves FR-9 and FR-10.
+/// its freshness.
 #[derive(Subcommand)]
 enum Commands {
-    /// Python has no helper. `--helper` is kept as the older
-    /// spelling of `--csharp-helper`; giving both is an argument error rather
-    /// than one silently winning. `--project`, `--configuration` and
-    /// `--target-framework` stay C# options, and `--ts-project` names the
-    /// TypeScript project.
+    /// The legacy `--helper` flag and `--csharp-helper` select the same helper.
+    /// Reject both together so neither silently overrides the other.
     #[command(
-        about = "Index C#, TypeScript and Python sources in .ingest-code/index.sqlite",
+        about = "Index C#, TypeScript, Python and Rust sources in .ingest-code/index.sqlite",
         long_about = None
     )]
     Index {
@@ -77,13 +70,10 @@ enum Commands {
         /// Index generated, vendor and build-output files that are skipped by default.
         #[arg(long, help = None, long_help = None)]
         include_generated: bool,
-        /// Run semantic analysis by starting the helper of each Language that
-        /// has one configured: the Roslyn helper for C# and the TypeScript
-        /// helper for TypeScript. Off by default so that plain indexing never
-        /// starts a helper process.
+        /// Off by default so plain indexing never starts a helper process.
         #[arg(
             long,
-            help = "Run configured C# and TypeScript helpers. Python remains syntax-only",
+            help = "Run configured C# and TypeScript helpers. Python and Rust remain syntax-only",
             long_help = None
         )]
         semantic: bool,
