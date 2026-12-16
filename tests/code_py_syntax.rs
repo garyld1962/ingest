@@ -442,3 +442,73 @@ fn test_tc_8_references_exclude_bindings_and_callees() {
         ]
     );
 }
+
+#[test]
+fn large_module_preserves_byte_coordinates() {
+    let lines = 2_500;
+    let mut source = String::from("\u{feff}import os\r\ndef process():\r\n");
+    for i in 0..lines {
+        source.push_str(&format!("    résultat_{i} = café(entrée, 値)\r\n"));
+    }
+    let started = std::time::Instant::now();
+    let file = parse_python("large.py", &source, 1024).unwrap();
+    let elapsed = started.elapsed();
+    assert!(
+        elapsed < std::time::Duration::from_secs(2),
+        "parse took {elapsed:?}"
+    );
+    assert!(file.diagnostics.is_empty());
+    assert_eq!(file.symbols.len(), 1);
+    assert_eq!(file.imports.len(), 1);
+    assert!(file.chunks.len() > 1);
+    assert_eq!(file.relationships.len(), lines * 3);
+
+    // Count each byte once, including the BOM and CR, without using the parser's index.
+    let mut points = vec![(1, 0)];
+    for byte in source.bytes() {
+        let &(line, column) = points.last().unwrap();
+        points.push(if byte == b'\n' {
+            (line + 1, 0)
+        } else {
+            (line, column + 1)
+        });
+    }
+    let symbol = &file.symbols[0];
+    for range in [&symbol.source_range, &symbol.declaration_range]
+        .into_iter()
+        .chain(file.imports.iter().chain(&file.chunks).map(|c| &c.range))
+        .chain(file.relationships.iter().map(|r| &r.range))
+    {
+        assert_eq!(
+            points[range.start_byte],
+            (range.start_line, range.start_column)
+        );
+        assert_eq!(points[range.end_byte], (range.end_line, range.end_column));
+    }
+    for (i, group) in file.relationships.as_chunks::<3>().0.iter().enumerate() {
+        for (r, span) in group.iter().zip(["café(entrée, 値)", "entrée", "値"]) {
+            assert_eq!(r.range.start_line, i + 3);
+            assert_eq!(&source[r.range.start_byte..r.range.end_byte], span);
+        }
+    }
+}
+
+#[test]
+fn deeply_nested_calls_reach_the_innermost_reference() {
+    let depth = 2_000;
+    let source = format!(
+        "def run():\n    return {}value{}\n",
+        "f(".repeat(depth),
+        ")".repeat(depth)
+    );
+    let file = parse_python("deep.py", &source, 1024).unwrap();
+    assert!(file.diagnostics.is_empty());
+    assert_eq!(file.relationships.len(), depth + 1);
+    assert!(file.relationships[..depth]
+        .iter()
+        .all(|r| r.kind == "call" && r.target_name == "f"));
+    let inner = &file.relationships[depth];
+    assert_eq!(inner.kind, "reference");
+    assert_eq!(inner.target_name, "value");
+    assert_eq!(inner.source_id.as_ref(), Some(&file.symbols[0].id));
+}

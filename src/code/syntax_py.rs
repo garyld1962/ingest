@@ -39,6 +39,9 @@ pub fn parse_python(path: &str, source: &str, max_bytes: usize) -> Result<Parsed
     let mut extractor = Extractor {
         path,
         source,
+        line_starts: std::iter::once(0)
+            .chain(source.match_indices('\n').map(|(i, _)| i + 1))
+            .collect(),
         max_bytes,
         occurrences: HashMap::new(),
         ends: Vec::new(),
@@ -55,12 +58,12 @@ pub fn parse_python(path: &str, source: &str, max_bytes: usize) -> Result<Parsed
         },
     };
     collect_ends(root, &mut extractor.ends);
-    extractor.declarations(root, &[], None);
-    extractor.visit(root, None, false);
+    extractor.declarations(root);
+    extractor.visit(root);
     if root.has_error() {
         extractor.file.diagnostics.push(Diagnostic {
             path: Some(path.into()),
-            range: Some(SourceRange::new(source, 0, source.len())),
+            range: Some(extractor.range(0, source.len())),
             severity: "warning".into(),
             origin: "tree-sitter".into(),
             message: format!("Syntax errors in {path} may leave Python declarations incomplete"),
@@ -72,13 +75,40 @@ pub fn parse_python(path: &str, source: &str, max_bytes: usize) -> Result<Parsed
     Ok(extractor.file)
 }
 
-fn collect_ends(node: Node<'_>, ends: &mut Vec<usize>) {
+// Keep a cursor per suite so resuming a class never searches from the root.
+fn suite_items(node: Node<'_>) -> impl Iterator<Item = Node<'_>> {
     let mut cursor = node.walk();
-    for child in node.named_children(&mut cursor) {
-        collect_ends(child, ends);
-        if matches!(node.kind(), "block" | "module") && !child.is_extra() {
-            ends.push(child.end_byte());
+    let mut more = cursor.goto_first_child();
+    std::iter::from_fn(move || {
+        while more {
+            let item = cursor.node();
+            more = cursor.goto_next_sibling();
+            if item.is_named() {
+                return Some(item);
+            }
         }
+        None
+    })
+}
+
+fn collect_ends(node: Node<'_>, ends: &mut Vec<usize>) {
+    // Record statement ends on exit so nested splits stay in byte order.
+    let mut pending = vec![(node, false)];
+    while let Some((node, record_end)) = pending.pop() {
+        if record_end {
+            ends.push(node.end_byte());
+            continue;
+        }
+        let suite = matches!(node.kind(), "block" | "module");
+        let first = pending.len();
+        let mut cursor = node.walk();
+        for child in node.named_children(&mut cursor) {
+            pending.push((child, false));
+            if suite && !child.is_extra() {
+                pending.push((child, true));
+            }
+        }
+        pending[first..].reverse();
     }
 }
 
@@ -87,6 +117,7 @@ fn collect_ends(node: Node<'_>, ends: &mut Vec<usize>) {
 struct Extractor<'a> {
     path: &'a str,
     source: &'a str,
+    line_starts: Vec<usize>,
     max_bytes: usize,
     occurrences: HashMap<String, usize>,
     ends: Vec<usize>,
@@ -95,15 +126,36 @@ struct Extractor<'a> {
 }
 
 impl Extractor<'_> {
-    fn declarations(
-        &mut self,
-        suite: Node<'_>,
-        enclosing: &[EnclosingContext],
-        context: Option<(usize, &str)>,
-    ) {
-        let mut gap = context.map_or(0, |(start, _)| start);
-        let mut cursor = suite.walk();
-        for item in suite.named_children(&mut cursor) {
+    fn range(&self, start_byte: usize, end_byte: usize) -> SourceRange {
+        let point = |offset| {
+            let line = self.line_starts.partition_point(|&start| start <= offset);
+            (line, offset - self.line_starts[line - 1])
+        };
+        let (start_line, start_column) = point(start_byte);
+        let (end_line, end_column) = point(end_byte);
+        SourceRange {
+            start_byte,
+            end_byte,
+            start_line,
+            start_column,
+            end_line,
+            end_column,
+        }
+    }
+
+    fn declarations(&mut self, root: Node<'_>) {
+        // Each open class keeps its next sibling and unchunked context gap.
+        let mut enclosing: Vec<EnclosingContext> = Vec::new();
+        let mut suites = vec![(suite_items(root), root.end_byte(), None::<String>, 0)];
+        while let Some((items, suite_end, context, gap)) = suites.last_mut() {
+            let Some(item) = items.next() else {
+                if let Some(owner) = context {
+                    self.chunks(*gap, *suite_end, Some(owner), "type_context");
+                    enclosing.pop();
+                }
+                suites.pop();
+                continue;
+            };
             let definition = item.child_by_field_name("definition").unwrap_or(item);
             let kind = match definition.kind() {
                 "class_definition" => "class",
@@ -126,9 +178,9 @@ impl Extractor<'_> {
             };
             let start = item.start_byte();
             let end = definition.end_byte();
-            if let Some((_, owner)) = context {
-                self.chunks(gap, start, Some(owner), "type_context");
-                gap = end;
+            if let Some(owner) = context {
+                self.chunks(*gap, start, Some(owner), "type_context");
+                *gap = end;
             }
             let name = text(name_node, self.source);
             let qualified_name = join(enclosing.last().map_or("", |e| &e.qualified_name), name);
@@ -136,7 +188,7 @@ impl Extractor<'_> {
             let occurrence = self.occurrences.entry(logical_id.clone()).or_default();
             let id = hash_bytes(format!("{}\0{logical_id}\0{occurrence}", self.path).as_bytes());
             *occurrence += 1;
-            let range = SourceRange::new(self.source, start, end);
+            let range = self.range(start, end);
             let signature = &self.source[start..colon.end_byte()];
             let symbol_index = self.file.symbols.len();
             self.owners.insert(item.id(), symbol_index);
@@ -160,20 +212,21 @@ impl Extractor<'_> {
             });
             if kind == "class" {
                 self.chunks(start, colon.end_byte(), Some(&id), "type_header");
-                let mut nested = enclosing.to_vec();
-                nested.push(EnclosingContext {
+                enclosing.push(EnclosingContext {
                     kind: kind.into(),
                     qualified_name,
                     signature: signature.into(),
                     range,
                 });
-                self.declarations(body, &nested, Some((colon.end_byte(), &id)));
+                suites.push((
+                    suite_items(body),
+                    body.end_byte(),
+                    Some(id),
+                    colon.end_byte(),
+                ));
             } else {
                 self.chunks(start, end, Some(&id), "symbol");
             }
-        }
-        if let Some((_, owner)) = context {
-            self.chunks(gap, suite.end_byte(), Some(owner), "type_context");
         }
     }
 
@@ -189,7 +242,7 @@ impl Extractor<'_> {
             ),
             symbol_id: owner.map(String::from),
             path: self.path.into(),
-            range: SourceRange::new(self.source, start, end),
+            range: self.range(start, end),
             text: self.source[start..end].into(),
             strategy: strategy.into(),
         }
@@ -226,7 +279,7 @@ impl Extractor<'_> {
             target_name: text(target, self.source).into(),
             source_id: owner.map(|i| self.file.symbols[i].id.clone()),
             path: self.path.into(),
-            range: SourceRange::new(self.source, site.start_byte(), site.end_byte()),
+            range: self.range(site.start_byte(), site.end_byte()),
             resolved: false,
             target_id: None,
             project: None,
@@ -234,104 +287,155 @@ impl Extractor<'_> {
         });
     }
 
-    fn visit(&mut self, node: Node<'_>, parent_owner: Option<usize>, suppress_read: bool) {
-        let owner = self.owners.get(&node.id()).copied().or(parent_owner);
-        match node.kind() {
-            "import_statement" | "import_from_statement" | "future_import_statement" => {
-                self.file.imports.push(self.chunk(
-                    node.start_byte(),
-                    node.end_byte(),
-                    None,
-                    "import",
-                ));
-                return;
+    fn visit(&mut self, root: Node<'_>) {
+        let mut pending = vec![Visit {
+            node: root,
+            parent: None,
+            owner: None,
+            suppress_read: false,
+            implementation: None,
+        }];
+        while let Some(Visit {
+            node,
+            parent,
+            owner,
+            suppress_read,
+            implementation,
+        }) = pending.pop()
+        {
+            let parent_kind = parent.map(|p| p.kind());
+            if let Some(symbol) = implementation {
+                self.candidate("implementation", node, node, Some(symbol));
             }
-            "call" => {
-                if let Some(callee) = node.child_by_field_name("function") {
-                    self.candidate("call", node, callee, owner);
+            let owner = self.owners.get(&node.id()).copied().or(owner);
+            match node.kind() {
+                "import_statement" | "import_from_statement" | "future_import_statement" => {
+                    self.file.imports.push(self.chunk(
+                        node.start_byte(),
+                        node.end_byte(),
+                        None,
+                        "import",
+                    ));
+                    continue;
                 }
-            }
-            "dotted_name" => {
-                let class_head = node.parent().is_some_and(|p| p.kind() == "class_pattern");
-                let mut cursor = node.walk();
-                let qualified = node
-                    .named_children(&mut cursor)
-                    .filter(|child| child.kind() == "identifier")
-                    .nth(1)
-                    .is_some();
-                if class_head || qualified {
-                    self.candidate("reference", node, node, owner);
+                "call" => {
+                    if let Some(callee) = node.child_by_field_name("function") {
+                        self.candidate("call", node, callee, owner);
+                    }
                 }
-                return;
+                "dotted_name" => {
+                    let class_head = parent_kind == Some("class_pattern");
+                    let mut cursor = node.walk();
+                    let qualified = node
+                        .named_children(&mut cursor)
+                        .filter(|child| child.kind() == "identifier")
+                        .nth(1)
+                        .is_some();
+                    if class_head || qualified {
+                        self.candidate("reference", node, node, owner);
+                    }
+                    continue;
+                }
+                "identifier" | "attribute" if !suppress_read => {
+                    self.candidate("reference", node, node, owner)
+                }
+                _ => {}
             }
-            "identifier" | "attribute" if !suppress_read => {
-                self.candidate("reference", node, node, owner)
-            }
-            _ => {}
-        }
-        let derived_class = node
-            .parent()
-            .filter(|parent| node.kind() == "argument_list" && parent.kind() == "class_definition");
-        let derived_symbol = derived_class.and_then(|class| self.owners.get(&class.id()).copied());
-        let mut cursor = node.walk();
-        for (index, child) in (0_u32..).zip(node.children(&mut cursor)) {
-            if !child.is_named() || child.is_extra() {
+            let derived_class =
+                parent.filter(|p| node.kind() == "argument_list" && p.kind() == "class_definition");
+            let derived_symbol =
+                derived_class.and_then(|class| self.owners.get(&class.id()).copied());
+            let first = pending.len();
+            let mut cursor = node.walk();
+            if !cursor.goto_first_child() {
                 continue;
             }
-            let field = node.field_name_for_child(index);
-            let base = derived_class.is_some()
-                && !matches!(child.kind(), "keyword_argument" | "dictionary_splat");
-            if let Some(symbol) = derived_symbol.filter(|_| base) {
-                self.candidate("implementation", child, child, Some(symbol));
-            }
-            let skip = match (node.kind(), field) {
-                ("function_definition" | "class_definition", Some("name" | "type_parameters"))
-                | (
-                    "default_parameter"
-                    | "typed_default_parameter"
-                    | "keyword_argument"
-                    | "named_expression",
-                    Some("name"),
-                )
-                | (
-                    "assignment"
-                    | "augmented_assignment"
-                    | "for_statement"
-                    | "for_in_clause"
-                    | "type_alias_statement",
-                    Some("left"),
-                )
-                | ("as_pattern" | "except_clause", Some("alias"))
-                | ("call", Some("function"))
-                | (
-                    "attribute" | "delete_statement" | "parameters" | "lambda_parameters"
-                    | "global_statement" | "nonlocal_statement",
-                    _,
-                ) => true,
-                ("as_pattern", _)
-                    if child.kind() == "identifier"
-                        && node.parent().is_some_and(|p| p.kind() == "case_pattern") =>
-                {
-                    true
+            loop {
+                let child = cursor.node();
+                if child.is_named() && !child.is_extra() {
+                    let field = cursor.field_name();
+                    let base = derived_class.is_some()
+                        && !matches!(child.kind(), "keyword_argument" | "dictionary_splat");
+                    pending.push(Visit {
+                        node: child,
+                        parent: Some(node),
+                        owner,
+                        suppress_read: base
+                            || skip_read(node, parent_kind, child, field, suppress_read),
+                        implementation: derived_symbol.filter(|_| base),
+                    });
                 }
-                ("typed_parameter", _) => field != Some("type"),
-                (
-                    "parenthesized_expression"
-                    | "tuple"
-                    | "list"
-                    | "expression_list"
-                    | "type"
-                    | "pattern_list"
-                    | "type_parameter"
-                    | "as_pattern_target"
-                    | "generic_type"
-                    | "splat_type",
-                    _,
-                ) => suppress_read,
-                (kind, _) if kind.ends_with("_pattern") && kind != "as_pattern" => true,
-                _ => false,
-            };
-            self.visit(child, owner, base || skip);
+                if !cursor.goto_next_sibling() {
+                    break;
+                }
+            }
+            // Visit siblings in source order, emitting each base just before its subtree.
+            pending[first..].reverse();
         }
+    }
+}
+
+/// Carry the binding and class context through a depth-first walk without
+/// consuming a call frame per nested expression. Serves FR-4.
+struct Visit<'tree> {
+    node: Node<'tree>,
+    parent: Option<Node<'tree>>,
+    owner: Option<usize>,
+    suppress_read: bool,
+    implementation: Option<usize>,
+}
+
+fn skip_read(
+    node: Node<'_>,
+    parent_kind: Option<&str>,
+    child: Node<'_>,
+    field: Option<&str>,
+    suppress_read: bool,
+) -> bool {
+    match (node.kind(), field) {
+        ("function_definition" | "class_definition", Some("name" | "type_parameters"))
+        | (
+            "default_parameter"
+            | "typed_default_parameter"
+            | "keyword_argument"
+            | "named_expression",
+            Some("name"),
+        )
+        | (
+            "assignment"
+            | "augmented_assignment"
+            | "for_statement"
+            | "for_in_clause"
+            | "type_alias_statement",
+            Some("left"),
+        )
+        | ("as_pattern" | "except_clause", Some("alias"))
+        | ("call", Some("function"))
+        | (
+            "attribute" | "delete_statement" | "parameters" | "lambda_parameters"
+            | "global_statement" | "nonlocal_statement",
+            _,
+        ) => true,
+        ("as_pattern", _)
+            if child.kind() == "identifier" && parent_kind == Some("case_pattern") =>
+        {
+            true
+        }
+        ("typed_parameter", _) => field != Some("type"),
+        (
+            "parenthesized_expression"
+            | "tuple"
+            | "list"
+            | "expression_list"
+            | "type"
+            | "pattern_list"
+            | "type_parameter"
+            | "as_pattern_target"
+            | "generic_type"
+            | "splat_type",
+            _,
+        ) => suppress_read,
+        (kind, _) if kind.ends_with("_pattern") && kind != "as_pattern" => true,
+        _ => false,
     }
 }
