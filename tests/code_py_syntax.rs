@@ -6,7 +6,7 @@ fn digest(parts: &[&str]) -> String {
 }
 
 #[test]
-fn tc_1_direct_definitions() {
+fn test_tc_1_direct_definitions() {
     let source = "async def start(): pass
 class A:
     class B:
@@ -78,7 +78,7 @@ class A:
 }
 
 #[test]
-fn tc_2_omit_indirect_and_local_definitions() {
+fn test_tc_2_omit_indirect_and_local_definitions() {
     let file = parse_python(
         "m.py",
         "CONST = 3
@@ -107,7 +107,7 @@ class A:
 }
 
 #[test]
-fn tc_3_overload_ids() {
+fn test_tc_3_overload_ids() {
     let logical = digest(&["python", "function", "café"]);
     let mut ids = std::collections::HashSet::new();
     for path in ["a.pyi", "a.py", "pkg/__init__.py"] {
@@ -127,7 +127,7 @@ fn tc_3_overload_ids() {
 }
 
 #[test]
-fn tc_4_stacked_decorators() {
+fn test_tc_4_stacked_decorators() {
     let source = "# lead\n@a\n@b()\nclass C:\n    @c\n    @d\n    async def f(): pass\n";
     let file = parse_python("a.py", source, 4096).unwrap();
     assert_eq!(file.symbols.len(), 2);
@@ -150,7 +150,7 @@ fn check_range(source: &str, r: &SourceRange) {
 }
 
 #[test]
-fn tc_5_byte_coordinates() {
+fn test_tc_5_byte_coordinates() {
     let source="\u{feff}import os\r\n# λ\r\nclass A:\r\n    def café(self):\r\n        \"😄\"\r\n        return café(π)\r\n";
     let file = parse_python("a.py", source, 1024).unwrap();
     assert!(file.diagnostics.is_empty());
@@ -186,7 +186,7 @@ fn tc_5_byte_coordinates() {
 }
 
 #[test]
-fn tc_6_chunk_limits_and_recovery() {
+fn test_tc_6_chunk_limits_and_recovery() {
     assert!(parse_python("a.py", "", 3).is_err());
     assert!(parse_python("a.py", "", 4).unwrap().chunks.is_empty());
     for source in [
@@ -219,7 +219,7 @@ fn tc_6_chunk_limits_and_recovery() {
 }
 
 #[test]
-fn tc_7_imports() {
+fn test_tc_7_imports() {
     let imports = [
         "import a",
         "import a as b",
@@ -269,7 +269,7 @@ fn tc_7_imports() {
 }
 
 #[test]
-fn tc_8_syntax_candidates() {
+fn test_tc_8_syntax_candidates() {
     let source = "class Child(Base, metaclass=M):\n    def f(self): return use(value)";
     let f = parse_python("a.py", source, 4096).unwrap();
     for r in &f.relationships {
@@ -300,7 +300,7 @@ fn tc_8_syntax_candidates() {
 }
 
 #[test]
-fn tc_9_nested_calls() {
+fn test_tc_9_nested_calls() {
     let f = parse_python("a.py", "factory()()", 1024).unwrap();
     assert_eq!(f.relationships.len(), 2);
     for (name, end) in [("factory", 9), ("factory()", 11)] {
@@ -313,7 +313,7 @@ fn tc_9_nested_calls() {
 }
 
 #[test]
-fn tc_10_byte_contract() {
+fn test_tc_10_byte_contract() {
     let src = include_str!("../src/code/syntax_py.rs");
     assert!(src.starts_with("//!") && src.contains("Serves FR-"));
     let docs = src
@@ -328,7 +328,7 @@ fn tc_10_byte_contract() {
 }
 
 #[test]
-fn tc_8_references_exclude_bindings_and_callees() {
+fn test_tc_8_references_exclude_bindings_and_callees() {
     let source = "def f[T](arg: T, opt=default, *args, **kwargs):
     one, two = pair
     for item in values:
