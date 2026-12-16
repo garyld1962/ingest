@@ -247,6 +247,19 @@ impl Extractor<'_> {
                     self.candidate("call", node, callee, owner);
                 }
             }
+            "dotted_name" => {
+                let class_head = node.parent().is_some_and(|p| p.kind() == "class_pattern");
+                let mut cursor = node.walk();
+                let qualified = node
+                    .named_children(&mut cursor)
+                    .filter(|child| child.kind() == "identifier")
+                    .nth(1)
+                    .is_some();
+                if class_head || qualified {
+                    self.candidate("reference", node, node, owner);
+                }
+                return;
+            }
             "identifier" | "attribute" if !suppress_read => {
                 self.candidate("reference", node, node, owner)
             }
@@ -290,6 +303,12 @@ impl Extractor<'_> {
                     | "global_statement" | "nonlocal_statement",
                     _,
                 ) => true,
+                ("as_pattern", _)
+                    if child.kind() == "identifier"
+                        && node.parent().is_some_and(|p| p.kind() == "case_pattern") =>
+                {
+                    true
+                }
                 ("typed_parameter", _) => field != Some("type"),
                 (
                     "parenthesized_expression"
