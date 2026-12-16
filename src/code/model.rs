@@ -30,7 +30,7 @@ pub const SCHEMA_VERSION: u32 = 2;
 /// ranges or symbols without changing either key, so a change to any grammar
 /// or extractor marks the whole index stale and forces a rebuild.
 pub const PARSER_VERSION: &str =
-    "ingest-code-csharp-v1+ingest-code-typescript-v1/tree-sitter-0.25.10/c-sharp-0.23.5/typescript-0.23.2+ingest-code-python-v1/python-0.25.0";
+    "ingest-code-csharp-v1+ingest-code-typescript-v1/tree-sitter-0.25.10/c-sharp-0.23.5/typescript-0.23.2+ingest-code-python-v1/python-0.25.0+ingest-code-rust-v1/rust-0.24.2";
 /// Version of the Helper Protocol between `ingest-code` and a semantic
 /// helper. A response with another version is treated as an invalid helper,
 /// so semantic analysis becomes `unavailable` while syntax lookup keeps

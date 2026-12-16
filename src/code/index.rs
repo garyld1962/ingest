@@ -12,6 +12,9 @@
 //! relationship that points at an edited or deleted callee cannot survive in
 //! an unchanged caller.
 //!
+//! The Rust grammar changes the shared parser stamp. Older snapshots reparse
+//! every file once, even when the repository contains no Rust files.
+//!
 //! Invariant: a committed snapshot matches one consistent set of inputs. The
 //! repository is scanned again just before commit, and the update is refused
 //! if any input hash changed while it was parsing or analysing.

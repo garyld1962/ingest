@@ -789,12 +789,40 @@ async fn test_tc_14_pre_python_stamp_invalidates_once() {
     check_counts(&rebuilt, 4, 0, 0, true);
     assert_eq!(
         current.parser_version,
-        format!("{old}+ingest-code-python-v1/python-0.25.0")
+        format!("{old}+ingest-code-python-v1/python-0.25.0+ingest-code-rust-v1/rust-0.24.2")
     );
     assert!(!freshness(root, &current).stale);
     let (_, next) = update_index(root, IndexSettings::default(), false)
         .await
         .unwrap();
+    check_counts(&next, 0, 4, 0, false);
+}
+
+#[tokio::test]
+async fn test_tc_36_pre_rust_stamp_invalidates_once() {
+    let dir = mixed_python_root();
+    let root = dir.path();
+    let old = "ingest-code-csharp-v1+ingest-code-typescript-v1/tree-sitter-0.25.10/c-sharp-0.23.5/typescript-0.23.2+ingest-code-python-v1/python-0.25.0";
+    update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    set_state_field(root, "$.parser_version", old);
+    let previous = CodeStore::read(root).unwrap().state().unwrap().unwrap();
+    assert_eq!(previous.schema_version, 2);
+    assert!(freshness(root, &previous).stale);
+    let (current, rebuilt) = update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    check_counts(&rebuilt, 4, 0, 0, true);
+    assert_eq!(
+        current.parser_version,
+        format!("{old}+ingest-code-rust-v1/rust-0.24.2")
+    );
+    assert!(!freshness(root, &current).stale);
+    let (unchanged, next) = update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    assert!(!freshness(root, &unchanged).stale);
     check_counts(&next, 0, 4, 0, false);
 }
 

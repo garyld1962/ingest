@@ -36,5 +36,6 @@ pub mod store;
 /// candidates. Serves FR-9.
 pub mod syntax;
 pub mod syntax_py;
+pub mod syntax_rs;
 /// Tree-sitter syntax extraction of TypeScript and TSX Symbols. Serves FR-4.
 pub mod syntax_ts;
