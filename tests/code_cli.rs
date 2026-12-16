@@ -615,6 +615,8 @@ fn test_tc_18_mixed_python_navigation_offline() {
         }
     }
     let hash = ingest::extract::cache::hash_bytes(source.as_bytes());
+    let method_start = source.find("def Shared").unwrap();
+    let method_end = source.trim_end_matches("\r\n").len();
     for budget in [8000, 600] {
         let result = run_offline(
             root,
@@ -633,7 +635,17 @@ fn test_tc_18_mixed_python_navigation_offline() {
             serde_json::json!({"reader.py":hash})
         );
         let items = result["data"]["items"].as_array().unwrap();
-        assert!(!items.is_empty());
+        let requested = items.first().expect("context must include Reader.Shared");
+        assert_eq!(requested["symbol"]["qualified_name"], "Reader.Shared");
+        assert_eq!(requested["reason"], "requested declaration");
+        let method = &requested["chunk"];
+        assert_eq!(
+            result["data"]["matches"],
+            serde_json::json!([requested["symbol"]["id"]])
+        );
+        assert_eq!(method["symbol_id"], requested["symbol"]["id"]);
+        assert_eq!(method["range"]["start_byte"], method_start);
+        let returned_end = method["range"]["end_byte"].as_u64().unwrap() as usize;
         assert!(serde_json::to_vec(items).unwrap().len().div_ceil(4) <= budget);
         for item in items {
             assert_eq!(item["content_hash"], hash);
@@ -644,11 +656,21 @@ fn test_tc_18_mixed_python_navigation_offline() {
             assert_eq!(chunk["text"], &source[start..end]);
         }
         if budget == 8000 {
+            assert_eq!(returned_end, method_end);
+            assert_eq!(method["strategy"], "symbol");
             assert!(items
                 .iter()
                 .any(|item| item["chunk"]["text"] == "import os"));
         } else {
-            assert!(!result["data"]["omitted"].as_array().unwrap().is_empty());
+            assert!(method_start < returned_end && returned_end < method_end);
+            assert_eq!(method["strategy"], "context_budget_split");
+            let omitted_tail = format!("Source tail omitted: bytes {returned_end}..{method_end}");
+            assert!(result["data"]["omitted"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|omission| omission["chunk_id"] == method["id"]
+                    && omission["reason"] == omitted_tail));
         }
     }
     fs::remove_file(root.join("reader.py")).unwrap();
