@@ -20,7 +20,9 @@ Walk class_definition and function_definition in direct module or indexed class 
 
 Build both Symbol ranges from first @ or class/async/def through definition end, signature through header colon. Preserve raw bytes, hash, docstrings and every six-field SourceRange via SourceRange::new. Use symbol, type_header and type_context chunks as in the PRD, hashing path, owner or empty, decimal bounds and strategy as in syntax_ts.rs. Split at fitting syntax ends then UTF-8 boundaries. Preserve all bytes with file coverage for nonempty declaration-free input or syntax_error_fallback pieces plus a tree-sitter warning on parse errors. Reject max_bytes below four and propagate grammar or missing-tree errors.
 
-Emit separate whole import chunks for import a, import a as b, from pkg.mod import x, y as z, from . import x and from ..sub import y, including local forms. Use nearest indexed owner or null. Record full call sites with callee text, positional bases as implementation sites and load reads of bare names or dotted attributes as references. Skip binding names, import components, keyword labels and duplicate reads of bases or callees. Visit nested calls and arguments. Keep resolved=false, null target_id/project and reason "syntax candidate".
+Emit separate whole import chunks for import a, import a as b, from pkg.mod import x, y as z, from . import x and from ..sub import y, including local forms. Set symbol_id = None for every import, including imports inside functions and methods. Keep each statement intact even when it exceeds max_bytes.
+
+Only relationships use the nearest indexed enclosing Symbol as their source, or null at module level. Record full call sites with callee text, positional bases as implementation sites and load reads of bare names or dotted attributes as references. Skip binding names, import components, keyword labels and duplicate reads of bases or callees. Visit nested calls and arguments. Keep resolved=false, null target_id/project and reason "syntax candidate".
 
 For TC-5 compute coordinates from raw prefixes independently, including a same-line multibyte prefix. For TC-10 check module and public parser doc presence using include_str! and review the rationale under FR-2.
 
@@ -32,7 +34,7 @@ For TC-5 compute coordinates from raw prefixes independently, including a same-l
 - TC-4 (Syntax) Stacked decorators on class and method start both ranges at the first @ and end at the final body token.
 - TC-5 (Syntax) BOM, CRLF, a café identifier, emoji docstring and Unicode comment preserve exact byte slices and independently computed line and byte columns for all ranges.
 - TC-6 (Syntax) At limits 3 and 4 the parser respectively rejects and splits safely, while malformed syntax yields warning and complete fallback coverage and empty input yields no chunks.
-- TC-7 (Syntax) The five PRD import forms produce five exact import chunks including relative dots and aliases, separate from declaration chunks.
+- TC-7 (Syntax) The five PRD import forms produce five verbatim, unowned import chunks separate from declarations, preserving relative dots and aliases. In a separate fixture, put an import longer than max_bytes inside an indexed function and another inside a method. Assert each produces one complete import chunk with exact byte bounds, symbol_id = None and an ID independently computed as SHA-256 of the path, empty owner, decimal start, decimal end and "import" joined by NUL bytes without a trailing NUL.
 - TC-8 (Syntax) Child(Base, metaclass=M) with a method returning use(value) yields a base implementation, call and value reference with correct owners, ranges and no resolved target.
 - TC-9 (Syntax) A module call has null owner and factory()() retains both same-start calls with different ends.
 - TC-10 (Documentation) The new module and parser explain byte preservation, public items document their contracts and modules and types cite their requirement.
