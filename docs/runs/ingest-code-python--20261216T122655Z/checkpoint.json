@@ -1,0 +1,19 @@
+{
+ "run": "ingest-code-python--20261216T122655Z",
+ "rounds": [
+  {
+   "round": 1,
+   "commit": "217333f272b12b205236940efe796fc15ec87d2e",
+   "passed": true,
+   "checks": 33,
+   "duration_ms": 29659,
+   "without": [],
+   "failed": [],
+   "not_run": []
+  }
+ ],
+ "agent": {
+  "findings": [],
+  "problems": []
+ }
+}
