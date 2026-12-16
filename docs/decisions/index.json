@@ -86,5 +86,29 @@
     "supersedes": null,
     "superseded_by": null,
     "path": "docs/decisions/ingest-code-python/0003-filter-python-inputs.md"
+  },
+  {
+    "id": "20261216-0004",
+    "files": ["Cargo.toml", "Cargo.lock", "src/code/mod.rs", "src/code/syntax_rs.rs", "src/code/model.rs", "src/code/index.rs", "src/code/semantic.rs", "tests/code_rs_syntax.rs", "tests/code_semantic.rs"],
+    "tags": ["rust", "syntax", "offline"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-rust/0001-parse-rust-offline.md"
+  },
+  {
+    "id": "20261216-0005",
+    "files": ["src/code/syntax_rs.rs", "src/code/query.rs", "src/bin/ingest-code.rs", "tests/code_rs_syntax.rs", "tests/code_cli.rs"],
+    "tags": ["rust", "identity", "relationships"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-rust/0002-scope-rust-symbols.md"
+  },
+  {
+    "id": "20261216-0006",
+    "files": ["src/code/model.rs", "src/code/scan.rs", "src/code/index.rs", "tests/code_index.rs"],
+    "tags": ["rust", "scanner", "freshness"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-rust/0003-filter-rust-inputs.md"
   }
 ]
