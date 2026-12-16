@@ -1,0 +1,121 @@
+{
+  "schema_version": 5,
+  "run_id": "ingest-code-python--20261216T122110Z",
+  "plan_slug": "ingest-code-python",
+  "plan_sha": "2697c199c1dfbc3ecffdd32e05363a2396f7668d0bff144027af579e4b19f488",
+  "base_sha": "9e33d74bbff5f6f896bdaca138b7415c56876a6b",
+  "skills_source": {
+    "commit": "74a8be2572e097c8e0691b6344d27b47169431ee",
+    "dirty": false
+  },
+  "repo": {
+    "root_commit": "e4488ba0fc683c1f84f7c38f4f73070422d184cf",
+    "origin": "git@github.com:garyld1962/ingest.git"
+  },
+  "launch": {
+    "branch": "feat/ingest-code-python",
+    "commands": {
+      "lint": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+      "build": "cargo build --locked --bins && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+      "test": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" PATH=\"$HOME/.dotnet:$PATH\" cargo test --locked && PATH=\"$HOME/.dotnet:$PATH\" dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+      "defaultBranch": "master"
+    }
+  },
+  "started_at": "2026-12-16T12:21:10Z",
+  "settings": {
+    "adversarial_review": "off",
+    "models": {
+      "task": {
+        "fast": "gpt-6.2-sol",
+        "deep": "gpt-6.3-astra"
+      },
+      "review": {
+        "first_round": "gpt-6.3-astra",
+        "recheck": "gpt-6.2-sol",
+        "judge": "gpt-6.2-sol",
+        "fix": "gpt-6.2-sol",
+        "report": "gpt-6.2-sol",
+        "tests": "gpt-6.2-sol",
+        "contract_lint": "gpt-6.3-astra"
+      }
+    },
+    "task_runner": "steps"
+  },
+  "stages": [
+    {
+      "name": "PRD validation",
+      "result": "Passed",
+      "notes": "Ready; recorded in the plan for a PRD that is unchanged",
+      "recorded_at": "2026-12-16T12:21:10Z"
+    },
+    {
+      "name": "Planning",
+      "result": "Passed",
+      "recorded_at": "2026-12-16T12:21:10Z"
+    },
+    {
+      "name": "Implementation",
+      "result": "Failed",
+      "notes": "Contract Lint: Task 1, TC-7 (rule 3, PRD FR-5). docs/prds/ingest-code-python/execution/tasks/01-parser.md:23 places the nearest-owner instruction immediately after local imports. FR-5 requires every import to be unowned. src/code/syntax_ts.rs:277 passes None and src/code/syntax_ts.rs:365\u2013375 includes the owner in the chunk ID. Five module-level imports would pass even if a local import received its enclosing function ID. Apply nearest ownership only to relationships and require tests/code_py_syntax.rs to check a local import longer than max_bytes remains one verbatim chunk with symbol_id=None and the empty-owner hash.",
+      "recorded_at": "2026-12-16T12:26:55Z"
+    },
+    {
+      "name": "Milestone review",
+      "result": "Not reached",
+      "recorded_at": "2026-12-16T12:26:55Z"
+    },
+    {
+      "name": "Checkpoint",
+      "result": "Not reached",
+      "recorded_at": "2026-12-16T12:26:55Z"
+    },
+    {
+      "name": "Domain review",
+      "result": "Not reached",
+      "recorded_at": "2026-12-16T12:26:55Z"
+    },
+    {
+      "name": "Adversarial review",
+      "result": "Not reached",
+      "recorded_at": "2026-12-16T12:26:55Z"
+    },
+    {
+      "name": "Documentation pass",
+      "result": "Not reached",
+      "recorded_at": "2026-12-16T12:26:55Z"
+    },
+    {
+      "name": "Plan alignment",
+      "result": "Not reached",
+      "recorded_at": "2026-12-16T12:26:55Z"
+    },
+    {
+      "name": "PRD acceptance",
+      "result": "Not reached",
+      "recorded_at": "2026-12-16T12:26:55Z"
+    }
+  ],
+  "domains": [],
+  "findings": [],
+  "errors": [],
+  "change_kinds": {},
+  "applied": {
+    "1": 2993457200,
+    "2": 1167741063,
+    "3": 860144794,
+    "4": 3203765876,
+    "5": 3831206681
+  },
+  "terminal_state": "Blocked",
+  "plan": "docs/prds/ingest-code-python/execution",
+  "gates": "failed",
+  "gate_failures": [],
+  "pending_decisions": 0,
+  "incomplete_tasks": [],
+  "target": {
+    "branch": "master",
+    "revision": "e914400af8152d7744d2c23a9687928bd5ead8b1"
+  },
+  "graph_required": true,
+  "frozen_at": "2026-12-16T12:26:55Z"
+}
