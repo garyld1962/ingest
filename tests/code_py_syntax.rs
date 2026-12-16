@@ -365,16 +365,47 @@ fn test_tc_9_nested_calls() {
 #[test]
 fn test_tc_10_byte_contract() {
     let src = include_str!("../src/code/syntax_py.rs");
-    assert!(src.starts_with("//!") && src.contains("Serves FR-"));
-    let docs = src
-        .split_once("pub fn parse_python")
-        .unwrap()
-        .0
+    let module_docs = src
         .lines()
-        .rev()
-        .take_while(|l| l.starts_with("///"))
-        .collect::<String>();
-    assert!(docs.contains("byte") && docs.contains("Errors"));
+        .map_while(|line| line.strip_prefix("//!"))
+        .map(str::trim)
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(
+        ["original UTF-8 bytes", "BOM", "CRLF", "shift"]
+            .iter()
+            .all(|term| module_docs.contains(term)),
+        "module docs must explain how BOM or CRLF changes shift byte ranges"
+    );
+
+    let item_docs = |declaration| {
+        let (before, _) = src.split_once(declaration).unwrap();
+        let lines = before
+            .lines()
+            .rev()
+            .map_while(|line| line.strip_prefix("///"))
+            .map(str::trim)
+            .collect::<Vec<_>>();
+        lines.into_iter().rev().collect::<Vec<_>>().join(" ")
+    };
+    let parser_docs = item_docs("pub fn parse_python");
+    assert!(
+        [
+            "exclusive byte ends",
+            "original source",
+            "line endings",
+            "# Errors"
+        ]
+        .iter()
+        .all(|term| parser_docs.contains(term)),
+        "parser docs must explain byte ranges, source preservation, and errors"
+    );
+    for (item, docs, citation) in [
+        ("module", module_docs, "Serves FR-4."),
+        ("Extractor", item_docs("struct Extractor"), "Serves FR-3."),
+    ] {
+        assert!(docs.contains(citation), "{item} docs must cite {citation}");
+    }
 }
 
 #[test]
