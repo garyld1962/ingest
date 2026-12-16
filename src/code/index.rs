@@ -22,16 +22,19 @@
 //! repository is scanned again just before commit, and the update is refused
 //! if any input hash changed while it was parsing or analysing.
 //!
-//! C# and TypeScript Source Files share one Code Index and one transaction,
+//! C#, Python and TypeScript Source Files share one Code Index and one transaction,
 //! so a mixed repository has a single snapshot with one freshness answer.
 //!
-//! Failure modes: unreadable or non-UTF-8 C# or TypeScript source, a chunk size below four
+//! Failure modes: unreadable or non-UTF-8 source, a chunk size below four
 //! bytes, or a repository edited during indexing aborts the update and leaves
 //! the previous index in place. A failing semantic helper does not abort it;
 //! see [`crate::code::semantic::analyze`].
 //!
 //! Serves FR-3, FR-9 and FR-10.
-use super::{model::*, scan, store::CodeStore, syntax::parse_csharp, syntax_ts::parse_typescript};
+use super::{
+    model::*, scan, store::CodeStore, syntax::parse_csharp, syntax_py::parse_python,
+    syntax_ts::parse_typescript,
+};
 use anyhow::{ensure, Context, Result};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -46,7 +49,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// (docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md).
 /// The grammar is not part of that key: renaming `a.ts` to `a.tsx` changes the
 /// path, so the old row is deleted and the new path is parsed. Every other
-/// file is parsed by [`parse_csharp`] or [`parse_typescript`] according to its
+/// file is parsed by [`parse_csharp`], [`parse_python`] or [`parse_typescript`] according to its
 /// [`Language`].
 /// `rebuild` forces full invalidation, which also clears damaged metadata
 /// inside the same transaction.
@@ -127,7 +130,9 @@ pub async fn update_index(
                 Some(Language::Typescript) => {
                     parse_typescript(path, source, settings.max_chunk_bytes)?
                 }
-                _ => parse_csharp(path, source, settings.max_chunk_bytes)?,
+                Some(Language::Csharp) => parse_csharp(path, source, settings.max_chunk_bytes)?,
+                Some(Language::Python) => parse_python(path, source, settings.max_chunk_bytes)?,
+                None => anyhow::bail!("Cannot index source {path}: unrecognized language"),
             };
             changed.push(file.clone());
             files.push(file);

@@ -525,3 +525,297 @@ async fn empty_and_single_language_repositories_index() {
         assert!(!snapshot.freshness.stale);
     }
 }
+
+const PYTHON_CONFIGS: [&str; 4] = [
+    "pyproject.toml",
+    "setup.cfg",
+    "setup.py",
+    "pyrightconfig.json",
+];
+
+fn mixed_python_root() -> tempfile::TempDir {
+    let root = tempdir().unwrap();
+    for (name, source) in [
+        ("A.cs", "class A {}"),
+        ("b.ts", "export function b() {}"),
+        ("c.py", "def c(): pass\n"),
+        ("d.pyi", "def d() -> int: ...\n"),
+    ] {
+        fs::write(root.path().join(name), source).unwrap();
+    }
+    root
+}
+
+fn check_counts(
+    stats: &ingest::code::model::UpdateStats,
+    parsed: usize,
+    reused: usize,
+    deleted: usize,
+    invalidated: bool,
+) {
+    assert_eq!(stats.parsed, parsed);
+    assert_eq!(stats.reused, reused);
+    assert_eq!(stats.deleted, deleted);
+    assert_eq!(stats.invalidated, invalidated);
+}
+
+#[tokio::test]
+async fn tc_11_mixed_index_replaces_renamed_and_deleted_python_rows() {
+    let dir = mixed_python_root();
+    let root = dir.path();
+    let (_, first) = update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    check_counts(&first, 4, 0, 0, true);
+    let files = CodeStore::read(root).unwrap().files().unwrap();
+    assert!(files
+        .keys()
+        .map(String::as_str)
+        .eq(["A.cs", "b.ts", "c.py", "d.pyi"]));
+    for (path, symbol) in [("c.py", "c"), ("d.pyi", "d")] {
+        assert!(files[path]
+            .symbols
+            .iter()
+            .any(|s| s.name == symbol && s.language == "python"));
+    }
+    fs::rename(root.join("c.py"), root.join("new.py")).unwrap();
+    fs::remove_file(root.join("d.pyi")).unwrap();
+    let (_, next) = update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    check_counts(&next, 1, 2, 2, false);
+    let after = CodeStore::read(root).unwrap().files().unwrap();
+    assert!(after
+        .keys()
+        .map(String::as_str)
+        .eq(["A.cs", "b.ts", "new.py"]));
+}
+
+#[test]
+fn tc_12_python_scan_filters_by_parent_and_exact_basename() {
+    use std::collections::BTreeSet;
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(root.join(".ignore"), "ignored/\n").unwrap();
+    let sources = [
+        "__init__.py",
+        "api.pyi",
+        "Setup.py",
+        "build/A.cs",
+        "venv/b.ts",
+        "coverage/c.py",
+        "venv.py",
+        "Mixed.Cs",
+        "src/building/test.py",
+    ];
+    let configs = [
+        "setup.py",
+        "nested/setup.py",
+        "coverage/setup.cfg",
+        "pyrightconfig.json",
+        "pyproject.toml",
+    ];
+    let generated = [
+        "__pycache__",
+        "venv",
+        "site-packages",
+        "a.egg-info",
+        "build",
+        "dist",
+        "bin",
+        "obj",
+        "vendor",
+        "node_modules",
+        "Generated",
+        "generated",
+    ];
+    let hidden = [
+        ".venv",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".tox",
+        "ignored",
+    ];
+    let excluded = [
+        "x.pyc",
+        "x.pyo",
+        "x.pyd",
+        "x.ipynb",
+        "x.pyw",
+        "x.PY",
+        "x.PYI",
+        "x.TS",
+        "SETUP.CFG",
+        "coverage/x.ts",
+        ".private.py",
+    ];
+    for path in sources.into_iter().chain(excluded) {
+        let file = root.join(path);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, "").unwrap();
+    }
+    for path in configs {
+        let file = root.join(path);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, [0xff]).unwrap();
+    }
+    for parent in generated.into_iter().chain(hidden) {
+        let folder = root.join(parent).join("nested");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("a.py"), "").unwrap();
+        fs::write(folder.join("setup.py"), [0xff]).unwrap();
+    }
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(root.join("api.pyi"), root.join("link.py")).unwrap();
+    for include_generated in [false, true] {
+        let settings = IndexSettings {
+            include_generated,
+            ..Default::default()
+        };
+        let scan = ingest::code::scan::scan(root, &settings).unwrap();
+        let mut expected = BTreeSet::from(sources.map(String::from));
+        let mut inputs = BTreeSet::from(configs.map(String::from));
+        inputs.insert(".ignore".into());
+        if include_generated {
+            expected.extend([".private.py", "coverage/x.ts"].map(String::from));
+            for parent in generated {
+                expected.insert(format!("{parent}/nested/a.py"));
+                inputs.insert(format!("{parent}/nested/setup.py"));
+            }
+        }
+        inputs.extend(expected.iter().cloned());
+        assert_eq!(scan.sources.into_keys().collect::<BTreeSet<_>>(), expected);
+        assert_eq!(scan.inputs.into_keys().collect::<BTreeSet<_>>(), inputs);
+    }
+}
+
+#[tokio::test]
+async fn tc_12_config_only_tree_has_no_language() {
+    let dir = tempdir().unwrap();
+    for path in PYTHON_CONFIGS {
+        assert_eq!(Language::from_path(path), None);
+        fs::write(dir.path().join(path), [0xff]).unwrap();
+    }
+    let (state, stats) = update_index(dir.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    assert_eq!(stats.parsed, 0);
+    assert_eq!(state.input_hashes.len(), 4);
+    assert!(state.semantic_analyses.is_empty());
+}
+
+fn set_state_field(root: &std::path::Path, field: &str, value: &str) {
+    let db = rusqlite::Connection::open(ingest::code::store::index_path(root)).unwrap();
+    assert_eq!(
+        db.execute(
+            "UPDATE state SET json=json_set(json, ?1, ?2) WHERE id=1",
+            [field, value]
+        )
+        .unwrap(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn tc_13_config_edits_reuse_all_mixed_source_rows() {
+    for config in PYTHON_CONFIGS {
+        let dir = mixed_python_root();
+        let root = dir.path();
+        fs::write(root.join(config), [0xff]).unwrap();
+        let (before, _) = update_index(root, IndexSettings::default(), false)
+            .await
+            .unwrap();
+        fs::write(root.join(config), [0xfe]).unwrap();
+        assert_eq!(freshness(root, &before).changed_inputs, [config]);
+        let (after, stats) = update_index(root, IndexSettings::default(), false)
+            .await
+            .unwrap();
+        check_counts(&stats, 0, 4, 0, false);
+        assert_ne!(after.content_hash, before.content_hash);
+    }
+}
+
+#[tokio::test]
+async fn tc_13_config_bytes_refresh_complete_analysis_without_reparsing() {
+    for config in PYTHON_CONFIGS {
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+        fs::write(root.join("A.cs"), "class A {}").unwrap();
+        fs::write(root.join(config), [0xff]).unwrap();
+        let settings = IndexSettings {
+            semantic: true,
+            ..Default::default()
+        };
+        update_index(root, settings.clone(), false).await.unwrap();
+        // Unavailable analyses retry even without edits, which would mask a missed config change.
+        set_state_field(root, "$.semantic_analyses.csharp.status", "complete");
+        let (before, unchanged) = update_index(root, settings.clone(), false).await.unwrap();
+        assert!(!unchanged.semantic_refreshed);
+        assert_eq!(
+            before.semantic_analyses[&Language::Csharp].status,
+            "complete"
+        );
+        fs::write(root.join(config), [0xfe]).unwrap();
+        let change = freshness(root, &before);
+        assert!(change.stale, "{config}");
+        assert_eq!(change.changed_inputs, [config]);
+        let (after, stats) = update_index(root, settings, false).await.unwrap();
+        check_counts(&stats, 0, 1, 0, false);
+        assert!(stats.semantic_refreshed);
+        assert_eq!(
+            after.semantic_analyses[&Language::Csharp].status,
+            "unavailable"
+        );
+        assert!(!freshness(root, &after).stale);
+    }
+}
+
+#[tokio::test]
+async fn tc_14_pre_python_stamp_invalidates_once() {
+    let dir = mixed_python_root();
+    let root = dir.path();
+    let old = "ingest-code-csharp-v1+ingest-code-typescript-v1/tree-sitter-0.25.10/c-sharp-0.23.5/typescript-0.23.2";
+    update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    set_state_field(root, "$.parser_version", old);
+    let previous = CodeStore::read(root).unwrap().state().unwrap().unwrap();
+    assert_eq!(previous.schema_version, 2);
+    assert!(freshness(root, &previous).stale);
+    let (current, rebuilt) = update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    check_counts(&rebuilt, 4, 0, 0, true);
+    assert_eq!(
+        current.parser_version,
+        format!("{old}+ingest-code-python-v1/python-0.25.0")
+    );
+    assert!(!freshness(root, &current).stale);
+    let (_, next) = update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    check_counts(&next, 0, 4, 0, false);
+}
+
+#[tokio::test]
+async fn tc_15_invalid_python_preserves_persisted_snapshot() {
+    let dir = mixed_python_root();
+    let root = dir.path();
+    update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    let snapshot =
+        || serde_json::to_value(CodeStore::read(root).unwrap().snapshot().unwrap()).unwrap();
+    let before = snapshot();
+    fs::write(root.join("c.py"), [0xff]).unwrap();
+    let error = update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(
+        error.contains("Python") && error.contains("UTF-8") && error.contains("c.py"),
+        "{error}"
+    );
+    assert_eq!(snapshot(), before);
+}

@@ -491,3 +491,112 @@ fn out_of_bounds_and_split_character_ranges_are_rejected() {
     };
     assert!(validate_response(&response(split), files).is_err());
 }
+
+fn check_python_analysis(state: &ingest::code::model::IndexState, expected: &str) {
+    let analysis = &state.semantic_analyses[&Language::Python];
+    assert_eq!(analysis.status, expected);
+    assert_eq!(analysis.protocol_version, 1);
+    assert!(analysis.helper_version.is_none());
+    assert!(!state.helper_hashes.contains_key(&Language::Python));
+    assert!(analysis.projects.is_empty());
+    assert!(analysis.declarations.is_empty());
+    assert!(analysis.relationships.is_empty());
+    assert!(analysis.non_call_ranges.is_empty());
+    if expected == "disabled" {
+        assert!(analysis.diagnostics.is_empty());
+    } else {
+        assert_eq!(analysis.diagnostics.len(), 1);
+        let warning = &analysis.diagnostics[0];
+        assert_eq!(warning.origin, "python-adapter");
+        assert_eq!(warning.severity, "warning");
+        assert_eq!(
+            warning.message,
+            "Semantic analysis unavailable: Python has no semantic adapter"
+        );
+    }
+}
+
+#[tokio::test]
+async fn tc_16_python_analysis_follows_settings_and_source_presence() {
+    let dir = mixed_repository();
+    let root = dir.path();
+    fs::write(root.join("c.py"), "def c(): run()\n").unwrap();
+    fs::write(root.join("d.pyi"), "def d(): ...\n").unwrap();
+    assert_eq!(Language::Python.as_str(), "python");
+    assert_eq!(serde_json::to_value(Language::Python).unwrap(), "python");
+    for (semantic, expected) in [
+        (false, "disabled"),
+        (true, "unavailable"),
+        (false, "disabled"),
+    ] {
+        let settings = IndexSettings {
+            semantic,
+            ..Default::default()
+        };
+        let (state, _) = update_index(root, settings, false).await.unwrap();
+        check_python_analysis(&state, expected);
+        let files: Vec<_> = ingest::code::store::CodeStore::read(root)
+            .unwrap()
+            .files()
+            .unwrap()
+            .into_values()
+            .collect();
+        for (language, path, origin) in [
+            (Language::Csharp, "A.cs", "roslyn-adapter"),
+            (Language::Typescript, "b.ts", "typescript-adapter"),
+        ] {
+            let other = &state.semantic_analyses[&language];
+            assert_eq!(other.status, expected);
+            if semantic {
+                assert_eq!(other.diagnostics[0].origin, origin);
+            }
+            let request =
+                ingest::code::semantic::helper_request(root, &state.settings, language, &files);
+            assert_eq!(request["files"].as_array().unwrap().len(), 1);
+            assert_eq!(request["files"][0]["path"], path);
+        }
+    }
+    for path in ["c.py", "d.pyi"] {
+        fs::remove_file(root.join(path)).unwrap();
+    }
+    let (state, _) = update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    assert!(!state.semantic_analyses.contains_key(&Language::Python));
+    assert_eq!(state.semantic_analyses.len(), 2);
+    assert!(state
+        .semantic_analyses
+        .values()
+        .all(|a| a.status == "disabled"));
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn tc_17_python_helper_is_never_fingerprinted_or_launched() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(root.join("c.py"), "def c(): pass\n").unwrap();
+    let helper = root.join("helper");
+    let marker = root.join("helper.launched");
+    fs::write(&helper, "#!/bin/sh\ntouch \"$0.launched\"\n").unwrap();
+    fs::set_permissions(&helper, fs::Permissions::from_mode(0o755)).unwrap();
+    let path = helper.to_str().unwrap();
+    assert_eq!(
+        ingest::code::semantic::language_fingerprint(Language::Python, path),
+        None
+    );
+    let settings = IndexSettings {
+        semantic: true,
+        helpers: BTreeMap::from([(Language::Python, path.into())]),
+        ..Default::default()
+    };
+    for reused in [0, 1] {
+        let (state, stats) = update_index(root, settings.clone(), false).await.unwrap();
+        assert_eq!(stats.reused, reused);
+        assert!(stats.semantic_refreshed);
+        check_python_analysis(&state, "unavailable");
+        assert!(!marker.exists());
+        assert!(!freshness(root, &state).stale);
+    }
+}

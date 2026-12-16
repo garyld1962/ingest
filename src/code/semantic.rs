@@ -1,6 +1,6 @@
 //! Versioned adapter boundary; syntax indexing does not depend on .NET availability.
 //!
-//! Semantic analysis runs in a separate helper process per [`Language`]: the C#
+//! Each supported compiler runs in a separate helper process: the C#
 //! helper (`IngestCode.Roslyn`) is started with `dotnet <dll>` and the
 //! TypeScript helper with `node <path>`. Each reads one JSON request with a
 //! `protocol_version` on stdin and writes one JSON response on stdout, and
@@ -32,9 +32,11 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 ///
 /// C# uses [`helper_fingerprint`]. TypeScript hashes the helper entry file
 /// only, as the plan's TypeScript fingerprint decision states; Milestone 3 may
-/// widen it. Returns `None` when the files cannot be read. Serves FR-10.
+/// widen it. Python has no adapter, so even a configured path is ignored.
+/// Returns `None` when the files cannot be read. Serves FR-10.
 pub fn language_fingerprint(language: Language, helper: &str) -> Option<String> {
     match language {
+        Language::Python => None,
         Language::Csharp => helper_fingerprint(helper),
         Language::Typescript => Some(crate::extract::cache::hash_bytes(
             &std::fs::read(helper).ok()?,
@@ -211,6 +213,7 @@ pub async fn analyze(
                 origin: match language {
                     Language::Csharp => "roslyn-adapter",
                     Language::Typescript => "typescript-adapter",
+                    Language::Python => "python-adapter",
                 }
                 .into(),
             }],
@@ -252,6 +255,7 @@ async fn invoke(
             "Roslyn",
         ),
         Language::Typescript => ("node", "--ts-helper <helper.mjs>", "TypeScript"),
+        Language::Python => bail!("Python has no semantic adapter"),
     };
     let helper = settings
         .helpers
