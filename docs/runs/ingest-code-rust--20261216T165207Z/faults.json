@@ -1,0 +1,946 @@
+{
+ "run": "ingest-code-rust--20261216T165207Z",
+ "schema_version": 5,
+ "findings": 40,
+ "not_judged": [],
+ "faults": [
+  {
+   "ids": [
+    "F-1",
+    "F-23",
+    "F-26"
+   ],
+   "lead": "F-1",
+   "outcome": "fix candidate",
+   "reason": "high, spec silent, proof by regression_test",
+   "severity": "high",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "A repository contributor can exhaust the indexer\u2019s memory with deeply nested Rust declarations.",
+   "evidence": "Each nested module extends its parent\u2019s qualified name at line 261. Every symbol then copies all enclosing contexts, including each full qualified name. For n nested modules with fixed-length names, the stored name bytes grow cubically while the input grows linearly. The chunk limit leaves these copies unbounded, and update_index clones the parsed file again before writing it.",
+   "suggested_fix": "Track the total bytes of metadata before copying enclosing contexts and relationship targets. Return a parse error if a file exceeds the budget so the previous snapshot survives. Test this with a small budget and nested declarations.",
+   "why": "Each nested module copies all prior contexts, including owned names whose lengths grow with depth. The copied name bytes grow cubically and the indexer clones the parsed file again without a metadata limit.",
+   "checked": [
+    "src/code/syntax_rs.rs:261",
+    "src/code/syntax_rs.rs:304",
+    "src/code/model.rs:165",
+    "src/code/index.rs:126"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Use a small test budget and verify that a rejected nested file leaves the previous snapshot readable.",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": "src/code/syntax_py.rs:186 and :211 also qualify and clone ancestor contexts.; src/code/syntax_py.rs:186 and :211 also qualify and clone ancestor contexts.; src/code/syntax_py.rs:186 and :211 also qualify and clone ancestor contexts."
+  },
+  {
+   "ids": [
+    "F-2",
+    "F-28"
+   ],
+   "lead": "F-2",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by regression_test",
+   "severity": "high",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "Generic functions passed as values lose their reference edges.",
+   "evidence": "In fn f() { consume(convert::<u8>); }, tree-sitter-rust 0.24.2 parses convert::<u8> as generic_function. Its function field holds convert. The visitor sets callee to true for that field even though the generic function is an argument. Line 377 then suppresses the only read of convert.",
+   "suggested_fix": "Distinguish a call_expression from a generic_function when setting callee. Propagate the actual call context through generic_function and retain its value reference when used as an argument.",
+   "why": "The generic function node gives its path a function field even in a value position. The visitor treats that path as a callee and skips the reference.",
+   "checked": [
+    "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-rust-0.24.2/grammar.js:809",
+    "src/code/syntax_rs.rs:377",
+    "src/code/syntax_rs.rs:399",
+    "docs/prds/ingest-code-rust/PRD.md:56"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Assert that a generic function used as an argument emits a reference and a generic function called directly emits no duplicate reference.",
+   "fix_kind": "code",
+   "spec": "states",
+   "spec_ref": "FR-5",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-3"
+   ],
+   "lead": "F-3",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by regression_test",
+   "severity": "high",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "Tuple struct destructuring assignments add a false call and false reads.",
+   "evidence": "In struct Pair(i32,i32); fn split(p: Pair) { let (a,b); Pair(a,b) = p; }, the grammar parses the assignment left side as an expression. Pair(a,b) is a call_expression in that position. The visitor emits a call to Pair despite the destination flag, then clears that flag at line 395 and reports reads of a and b. Only p is read.",
+   "suggested_fix": "Recognize tuple struct destructuring in assignment destinations and propagate destination status to the assignees. Preserve evaluated calls inside index expressions and dereferences.",
+   "why": "The grammar represents the tuple struct destination as a call expression. The visitor emits a call for it and clears destination status for the child bindings, which then emit false reads.",
+   "checked": [
+    "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-rust-0.24.2/grammar.js:1083",
+    "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-rust-0.24.2/grammar.js:1111",
+    "src/code/syntax_rs.rs:373",
+    "src/code/syntax_rs.rs:391",
+    "docs/prds/ingest-code-rust/PRD.md:56"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Assert that tuple struct destructuring emits only the right-hand read, and that evaluated index expressions still emit their calls.",
+   "fix_kind": "code",
+   "spec": "states",
+   "spec_ref": "FR-5",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-4"
+   ],
+   "lead": "F-4",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by regression_test",
+   "severity": "high",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "Comments inside negative patterns can change method identities.",
+   "evidence": "In impl Buf<{ match 0 { - /*gap*/ 1 => 2, _ => 3 } }> { fn run() {} }, tree-sitter-rust represents the pattern as negative_literal with separate minus and integer tokens. The suffix check copies the entire span, preserving the comment and spaces. Replacing it with -1 changes the qualified name and both IDs despite identical tokens under F6-R.",
+   "suggested_fix": "Descend into negative_literal so its punctuation and number are copied separately. Keep string and character literal contents intact.",
+   "why": "A negative literal spans the minus and number tokens. Copying the whole node retains intervening trivia in the impl qualifier, which changes the method identities.",
+   "checked": [
+    "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-rust-0.24.2/grammar.js:1531",
+    "src/code/syntax_rs.rs:249",
+    "src/code/syntax_rs.rs:449",
+    "src/code/syntax_rs.rs:452",
+    "docs/prds/ingest-code-rust/ONTOLOGY.md:41"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Compare method qualification and both IDs for equivalent impl receivers whose negative pattern differs only in whitespace or comments.",
+   "fix_kind": "code",
+   "spec": "states",
+   "spec_ref": "FR-3, F6-R",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-22",
+    "F-27"
+   ],
+   "lead": "F-22",
+   "outcome": "fix candidate",
+   "reason": "high, spec silent, proof by regression_test",
+   "severity": "high",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "Chained calls copy every growing callee prefix into the index.",
+   "evidence": "Lines 371\u2013374 pass the whole function operand for every call. For f followed by n pairs of parentheses, the target strings have lengths 1, 3, \u2026, 2n\u22121. At 32,768 calls, about 64 KiB of source yields 1 GiB of target text before update_index clones the file and the store serializes it. TC-33 nests arguments, so its targets stay one byte long.",
+   "suggested_fix": "Keep callee byte ranges into the stored source and materialize exact text when returning a page. If the owned model must stay, check cumulative target bytes before allocating and return a clear indexing error on overflow without committing a partial snapshot.",
+   "why": "Each call candidate owns its full written callee. A chain repeatedly copies growing prefixes, so total target bytes grow quadratically before the parsed file is cloned.",
+   "checked": [
+    "src/code/syntax_rs.rs:190",
+    "src/code/syntax_rs.rs:372",
+    "src/code/index.rs:126",
+    "tests/code_rs_syntax.rs:350"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Use a small target budget to verify a structured error and snapshot preservation, and assert exact callee spellings for a short successful chain.",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": "src/code/syntax_py.rs:321 passes complete callee nodes to its owned-text candidate constructor.; src/code/syntax_py.rs:321 passes complete callee nodes to its owned-text candidate constructor."
+  },
+  {
+   "ids": [
+    "F-29"
+   ],
+   "lead": "F-29",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by regression_test",
+   "severity": "high",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "Rust call queries miss calls in array length expressions.",
+   "evidence": "FR-5 requires call expressions and excludes type names from references. In const fn size() -> usize { 4 } fn f() { let _: [u8; size()]; }, the grammar places the length expression inside the type field of let_declaration. Rejecting that whole field prevents the visitor from reaching size(), so callees f and callers size both miss the candidate.",
+   "suggested_fix": "Needs rework. Visit constant expressions inside types while suppressing type names. Add a test that checks the size() call range and its owner f, with no reference for u8.",
+   "why": "The array length is an expression under the let declaration type field. The visitor prunes the entire type field and therefore misses the call in the length.",
+   "checked": [
+    "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-rust-0.24.2/grammar.js:602",
+    "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-rust-0.24.2/grammar.js:764",
+    "src/code/syntax_rs.rs:390",
+    "src/code/syntax_rs.rs:420",
+    "docs/prds/ingest-code-rust/PRD.md:54"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Assert that an array length call has the enclosing function as its owner and that the element type does not emit a reference.",
+   "fix_kind": "code",
+   "spec": "states",
+   "spec_ref": "FR-5",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-36"
+   ],
+   "lead": "F-36",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by regression_test",
+   "severity": "high",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "The Rust visitor drops generic function-item reads and gives local trait bounds the wrong source.",
+   "evidence": "Task 1 requires maximal value paths or bare reads and gives direct supertrait edges to the derived trait. The pinned Rust grammar exposes generic_function as an expression and puts its path in a function field. The visitor sets callee for every child with that field, so the path in let _ = crate::f::<u8>; is skipped even though there is no call. The trait_item branch also passes the inherited owner for a block-local trait, so fn outer() { trait Local: Base {} } gives the Base implementation edge to outer even though Local has no indexed symbol.",
+   "suggested_fix": "Handle generic function items in value positions as maximal reference paths while preserving callee suppression for actual calls. Give supertrait edges only the trait item's own indexed ID, using null when the derived trait has no symbol. Extend TC-31 to check both cases.",
+   "why": "Generic function paths in value position are suppressed as callees. A block-local trait is not indexed, so the supertrait edge also incorrectly inherits the outer function as its owner.",
+   "checked": [
+    "src/code/syntax_rs.rs:236",
+    "src/code/syntax_rs.rs:327",
+    "src/code/syntax_rs.rs:350",
+    "src/code/syntax_rs.rs:399",
+    "docs/prds/ingest-code-rust/execution/tasks/01-parser.md:32"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Assert a scoped generic function-item read and a local supertrait edge with no source ID.",
+   "fix_kind": "code",
+   "spec": "states",
+   "spec_ref": "FR-5, Task 1",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-37",
+    "F-38",
+    "F-39",
+    "F-40"
+   ],
+   "lead": "F-37",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by regression_test",
+   "severity": "high",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "Rust navigation misses direct candidates required by the linked verification cases.",
+   "evidence": "After indexing lib.rs with fn transform<T>() {}, fn consume<U>(_: U) {}, const fn size() -> usize { 4 }, and fn f() { consume(transform::<u8>); let _: [u8; size()]; }, references transform and callers size both exit 0 with data.total=0 and callees f lists only consume; the expected direct candidates are transform and size.",
+   "suggested_fix": "Carry callee context through generic function syntax, visit value expressions inside types while suppressing type-name references, and add Rust parser and reverse lookup assertions for both inputs.",
+   "why": "The visitor drops the generic argument reference and prunes the array length call. The same-file query filters consume stored candidates, so neither edge can appear in the corresponding query.",
+   "checked": [
+    "src/code/syntax_rs.rs:377",
+    "src/code/syntax_rs.rs:399",
+    "src/code/syntax_rs.rs:420",
+    "src/code/query.rs:596",
+    "docs/prds/ingest-code-rust/PRD.md:54",
+    "docs/prds/ingest-code-rust/PRD.md:58"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Assert the two parser candidates and their expected references, callers and callees results after indexing.",
+   "fix_kind": "code",
+   "spec": "states",
+   "spec_ref": "AC-01 via FR-5",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-13"
+   ],
+   "lead": "F-13",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by mutation_proof",
+   "severity": "high",
+   "file": "tests/code_rs_syntax.rs",
+   "summary": "TC-27 accepts an enclosing scope truncated to its header.",
+   "evidence": "check_range recomputes coordinates from the reported bytes. A range ending at the opening brace still starts with the reported signature. An impl context with this wrong end would pass, as would a missing impl context in this fixture.",
+   "suggested_fix": "Assert the exact enclosing list, signatures and complete module and impl slices against the fixture, then check all six coordinates.",
+   "why": "The loop has no expected list of enclosing scopes and checks only that each reported slice starts with its signature. Omitting an impl context or ending its range at the opening brace can pass.",
+   "checked": [
+    "tests/code_rs_syntax.rs:133",
+    "tests/code_rs_syntax.rs:157",
+    "docs/prds/ingest-code-rust/AERS.md:69"
+   ],
+   "proof": "mutation_proof",
+   "proof_how": "Shorten an enclosing impl range to its signature and confirm the repaired case fails.",
+   "fix_kind": "test",
+   "spec": "states",
+   "spec_ref": "TC-27",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-14"
+   ],
+   "lead": "F-14",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by mutation_proof",
+   "severity": "high",
+   "file": "tests/code_rs_syntax.rs",
+   "summary": "Three copies of the first import would pass TC-30.",
+   "evidence": "All three expected strings are identical. check_uses derives the expected id from the returned offsets, so repeating the first range and id would hide lost function and method imports.",
+   "suggested_fix": "Give each scope a distinct oversized use, or derive each expected start independently from the three occurrences and compare the ranges and ids.",
+   "why": "All three expected imports have identical text, and the ID formula uses the returned offsets. Three copies of the first import therefore satisfy the count, text, ownership, coordinate and ID assertions.",
+   "checked": [
+    "tests/code_rs_syntax.rs:222",
+    "tests/code_rs_syntax.rs:233",
+    "tests/code_rs_syntax.rs:254",
+    "docs/prds/ingest-code-rust/AERS.md:72"
+   ],
+   "proof": "mutation_proof",
+   "proof_how": "Return three copies of the module import in this fixture and confirm the repaired case rejects them.",
+   "fix_kind": "test",
+   "spec": "states",
+   "spec_ref": "FR-5; TC-30",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-15"
+   ],
+   "lead": "F-15",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by mutation_proof",
+   "severity": "high",
+   "file": "tests/code_rs_syntax.rs",
+   "summary": "TC-32 checks exact coordinates but cannot detect quadratic prefix scans.",
+   "evidence": "Replacing Extractor.range with SourceRange::new would rescan the prefix for both endpoints of every range. The 4,096 expected ranges would still match.",
+   "suggested_fix": "Add a deterministic work counter in a test build to bound bytes scanned for line indexing and endpoint lookup across the fixture. Avoid a wall-clock cutoff.",
+   "why": "TC-32 asserts counts, ranges and slices. Replacing the table lookup with SourceRange::new preserves those values while rescanning both prefixes for every range.",
+   "checked": [
+    "tests/code_rs_syntax.rs:328",
+    "tests/code_rs_syntax.rs:335",
+    "src/code/syntax_rs.rs:127",
+    "src/code/model.rs:135",
+    "docs/prds/ingest-code-rust/AERS.md:74"
+   ],
+   "proof": "mutation_proof",
+   "proof_how": "Replace table lookups with prefix scans and verify a deterministic check of coordinate lookup work fails.",
+   "fix_kind": "test",
+   "spec": "states",
+   "spec_ref": "FR-4; TC-32",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-16"
+   ],
+   "lead": "F-16",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by mutation_proof",
+   "severity": "high",
+   "file": "tests/code_rs_syntax.rs",
+   "summary": "TC-35 ignores block comments and trailing line comments.",
+   "evidence": "The filter accepts only lines starting with // after trimming. Both /* FR-4 */ and a trailing // Task 3 after code evade the scan.",
+   "suggested_fix": "Scan Rust comment tokens including documentation, block and trailing comments. Exercise each form in a short fixture.",
+   "why": "The scan processes only lines whose first non-whitespace characters are //. It misses markers in block comments and in line comments that follow code.",
+   "checked": [
+    "tests/code_rs_syntax.rs:398",
+    "docs/prds/ingest-code-rust/PRD.md:21",
+    "docs/prds/ingest-code-rust/AERS.md:77"
+   ],
+   "proof": "mutation_proof",
+   "proof_how": "Add a prohibited marker in each of a block comment and a trailing line comment, and confirm the repaired scan rejects each.",
+   "fix_kind": "test",
+   "spec": "states",
+   "spec_ref": "FR-2; TC-35",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-18"
+   ],
+   "lead": "F-18",
+   "outcome": "fix candidate",
+   "reason": "high, spec states, proof by mutation_proof",
+   "severity": "high",
+   "file": "tests/code_semantic.rs",
+   "summary": "TC-42 checks a separate request builder and disables compiler invocation in the fixture.",
+   "evidence": "The test calls helper_request, which filters files independently. If invoke passed all files directly to request, real helpers would receive Rust files and this test would still pass.",
+   "suggested_fix": "Exercise the production serialization path with a mixed repository. Either share the filtering and serialization entry point or capture stdin from a test helper.",
+   "why": "Both paths share own_files and request, so the test guards the shared filtering logic. The fixture disables helper invocation, so bypassing own_files only in invoke can still send Rust files without failing this case.",
+   "checked": [
+    "tests/code_semantic.rs:681",
+    "tests/code_semantic.rs:691",
+    "src/code/model.rs:353",
+    "src/code/semantic.rs:137",
+    "src/code/semantic.rs:250",
+    "docs/prds/ingest-code-rust/AERS.md:84"
+   ],
+   "proof": "mutation_proof",
+   "proof_how": "Bypass filtering only in invoke and verify an assertion against a mixed-repository helper's stdin fails.",
+   "fix_kind": "test",
+   "spec": "states",
+   "spec_ref": "FR-9; TC-42",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-17"
+   ],
+   "lead": "F-17",
+   "outcome": "fix candidate",
+   "reason": "medium, spec states, proof by regression_test",
+   "severity": "medium",
+   "file": "tests/code_index.rs",
+   "summary": "TC-38 depends on a case-sensitive filesystem.",
+   "evidence": "The fixture creates target/A.cs before Target/e.rs. On a case-insensitive volume both directories are the same. The walker can report target/e.rs and exclude it by default even when it applies the exact parent rule correctly.",
+   "suggested_fix": "Place Target/e.rs and Target/Cargo.toml under a distinct parent without a lowercase target sibling and update the expected paths.",
+   "why": "The fixture creates lowercase target first and later writes through its uppercase alias on a case-insensitive volume. The walker can therefore see the Rust source and config under lowercase target while the assertions expect an uppercase path.",
+   "checked": [
+    "tests/code_index.rs:947",
+    "tests/code_index.rs:950",
+    "tests/code_index.rs:988",
+    "tests/code_index.rs:1012",
+    "src/code/scan.rs:153"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Run TC-38 on a case-insensitive volume and verify both generated modes after moving the uppercase directory under a separate parent.",
+   "fix_kind": "test",
+   "spec": "states",
+   "spec_ref": "FR-1; TC-38",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-19"
+   ],
+   "lead": "F-19",
+   "outcome": "fix candidate",
+   "reason": "medium, spec states, proof by mutation_proof",
+   "severity": "medium",
+   "file": "tests/code_rs_syntax.rs",
+   "summary": "Ordinary split tests do not distinguish the last fitting statement from an earlier one.",
+   "evidence": "The syntax_split fixture fits only the first statement in its initial 16 bytes. Choosing the earliest fitting statement would still preserve the text, size bound and strategy checked here.",
+   "suggested_fix": "Add a case with at least two fitting statements and a third beyond the limit. Assert the exact first split offset.",
+   "why": "Only the first statement fits in the initial 16 bytes of the syntax split fixture, so choosing the earliest fitting statement still passes. The test checks the strategy, byte limit and reconstructed text without checking the split offset.",
+   "checked": [
+    "tests/code_rs_syntax.rs:189",
+    "tests/code_rs_syntax.rs:202",
+    "src/code/syntax_rs.rs:169",
+    "docs/prds/ingest-code-rust/PRD.md:46"
+   ],
+   "proof": "mutation_proof",
+   "proof_how": "Choose the earliest eligible end and confirm a fixture with multiple fitting statements rejects the resulting first split.",
+   "fix_kind": "test",
+   "spec": "states",
+   "spec_ref": "FR-4",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-20"
+   ],
+   "lead": "F-20",
+   "outcome": "fix candidate",
+   "reason": "medium, spec states, proof by mutation_proof",
+   "severity": "medium",
+   "file": "tests/code_rs_syntax.rs",
+   "summary": "The nested module test allows incorrect chunk ownership and missing type_header or type_context labels.",
+   "evidence": "Concatenation still reproduces the source if all type_context chunks lose their owner. Context queries would then omit those gaps, and TC-43 uses an impl without an enclosing module or trait.",
+   "suggested_fix": "Assert the ordered chunk owners, strategies and exact slices around nested declarations.",
+   "why": "TC-23 checks only concatenated chunk text, so changes to ownership or strategy pass. The Rust fixture in TC-43 has no inline module or trait to expose missing module or trait chunks.",
+   "checked": [
+    "tests/code_rs_syntax.rs:52",
+    "src/code/syntax_rs.rs:225",
+    "src/code/syntax_rs.rs:310",
+    "tests/code_cli.rs:955",
+    "docs/prds/ingest-code-rust/PRD.md:46"
+   ],
+   "proof": "mutation_proof",
+   "proof_how": "Clear the owners of Rust type_context chunks or change their strategy and confirm the repaired case fails in either run.",
+   "fix_kind": "test",
+   "spec": "states",
+   "spec_ref": "FR-4",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-21"
+   ],
+   "lead": "F-21",
+   "outcome": "fix candidate",
+   "reason": "medium, spec states, proof by mutation_proof",
+   "severity": "medium",
+   "file": "tests/code_rs_syntax.rs",
+   "summary": "The positive impl owner fixture only exercises a root struct.",
+   "evidence": "Removing enum registration in Extractor.declarations would leave impl Trait for E without an owner. The tested positive receiver S is a struct and the other receiver checks all expect null.",
+   "suggested_fix": "Add an inline module containing a unique enum and a trait impl for it. Check the source id against that enum, ideally with another enum of the same name outside the module.",
+   "why": "The positive trait implementation uses a root struct, while the remaining cases require an empty source ID. Omitting enum registration leaves those assertions intact.",
+   "checked": [
+    "tests/code_rs_syntax.rs:265",
+    "tests/code_rs_syntax.rs:310",
+    "src/code/syntax_rs.rs:279",
+    "docs/prds/ingest-code-rust/PRD.md:52"
+   ],
+   "proof": "mutation_proof",
+   "proof_how": "Omit enum registration from the lookup and confirm a positive same-module enum case fails.",
+   "fix_kind": "test",
+   "spec": "states",
+   "spec_ref": "FR-5",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-32"
+   ],
+   "lead": "F-32",
+   "outcome": "ask the owner",
+   "reason": "the spec does not decide it",
+   "severity": "medium",
+   "file": "src/code/model.rs",
+   "summary": "Adding Rust breaks exhaustive matches in downstream Rust crates.",
+   "evidence": "The library exports ingest::code::model::Language as an exhaustive enum. A client that handles Csharp, Typescript and Python in a match now fails to compile with E0004, even when it indexes only those languages. Each future language addition repeats this break.",
+   "suggested_fix": "Keep the required Rust variant. Document the source break for the next incompatible library release and mark Language #[non_exhaustive] in that release so callers handle future variants with a fallback arm.",
+   "why": "The publicly exported enum was exhaustive with three variants at the baseline. Adding Rust requires an extra arm or a wildcard in existing downstream matches, regardless of which languages the caller indexes.",
+   "checked": [
+    "src/lib.rs:1",
+    "src/code/mod.rs:20",
+    "src/code/model.rs:56",
+    "src/code/model.rs:67",
+    "src/code/model.rs:59 (ec3cb61)",
+    "docs/prds/ingest-code-rust/PRD.md:9"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "docs",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "What source compatibility policy and release should govern public enum extensions? Adding #[non_exhaustive] now would still require callers to update old matches.",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-11"
+   ],
+   "lead": "F-11",
+   "outcome": "record",
+   "reason": "no proof a fix could be held to",
+   "severity": "medium",
+   "file": "src/code/query.rs",
+   "summary": "Query and semantic code maintain separate lists of languages without adapters.",
+   "evidence": "semantic.rs:33 and 243\u2013244 classify Python and Rust independently for fingerprinting and invocation. The query predicate repeats the pair as strings. Adding an adapter could leave relationship merging and reverse lookup using the old classification.",
+   "suggested_fix": "Define adapter availability once on Language and use it for query selection and semantic dispatch. Derive the language from the indexed path where needed.",
+   "why": "Both modules name Python and Rust, which creates a maintenance risk when adding an adapter. Query uses the pair to preserve syntax edges and select reverse-lookup candidates, and the present behavior is consistent with both languages having no adapter.",
+   "checked": [
+    "src/code/query.rs:490",
+    "src/code/query.rs:535",
+    "src/code/query.rs:811",
+    "src/code/semantic.rs:31",
+    "src/code/semantic.rs:233",
+    "docs/prds/ingest-code-rust/PRD.md:58"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-5"
+   ],
+   "lead": "F-5",
+   "outcome": "record",
+   "reason": "no proof a fix could be held to",
+   "severity": "medium",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "The Rust parser repeats the minimum chunk size rule.",
+   "evidence": "syntax_py.rs:28 uses the same check and message. The indexer and the C# and TypeScript parsers also enforce four bytes independently. Any adjustment must reach every entry point.",
+   "suggested_fix": "Share a minimum size constant or validator while keeping validation in each public entry point.",
+   "why": "Five entry points independently check the same four-byte minimum. Keeping the common rule in five places makes a future change harder to apply consistently.",
+   "checked": [
+    "src/code/syntax_rs.rs:28",
+    "src/code/syntax_py.rs:28",
+    "src/code/index.rs:77",
+    "src/code/syntax.rs:113",
+    "src/code/syntax_ts.rs:86"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": "src/code/syntax_py.rs, src/code/syntax.rs, src/code/syntax_ts.rs and src/code/index.rs repeat the minimum."
+  },
+  {
+   "ids": [
+    "F-6"
+   ],
+   "lead": "F-6",
+   "outcome": "record",
+   "reason": "no proof a fix could be held to",
+   "severity": "medium",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "The Rust extractor copies the Python line index and coordinate calculation.",
+   "evidence": "syntax_py.rs:42\u201344 and 129\u2013144 build the same line starts and use the same binary search and byte subtraction. Changing newline handling requires keeping both implementations aligned.",
+   "suggested_fix": "Move the line table and range lookup into a shared private type that each parser constructs once per file.",
+   "why": "Both parsers build the same LF offset table and compute endpoints by the same binary search and byte subtraction. Both implementations need to track any shared coordinate rule change.",
+   "checked": [
+    "src/code/syntax_rs.rs:42",
+    "src/code/syntax_rs.rs:129",
+    "src/code/syntax_py.rs:42",
+    "src/code/syntax_py.rs:131"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": "src/code/syntax_py.rs repeats the line table and range lookup."
+  },
+  {
+   "ids": [
+    "F-7"
+   ],
+   "lead": "F-7",
+   "outcome": "record",
+   "reason": "no proof a fix could be held to",
+   "severity": "medium",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "A fourth extractor implements the same chunk identity and source slicing rules.",
+   "evidence": "syntax.rs:473, syntax_ts.rs:365 and syntax_py.rs:233 hash the same NUL-separated path, owner, byte offsets and strategy. A format change would require four edits to keep stored IDs consistent.",
+   "suggested_fix": "Use a shared chunk constructor that accepts a precomputed range, source, path, owner and strategy.",
+   "why": "All four constructors independently encode the same chunk hash fields in the same order and slice the source using the supplied endpoints. Each needs the same update if the identity encoding changes.",
+   "checked": [
+    "src/code/syntax_rs.rs:148",
+    "src/code/syntax_py.rs:235",
+    "src/code/syntax.rs:475",
+    "src/code/syntax_ts.rs:367"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": "src/code/syntax_py.rs, src/code/syntax.rs and src/code/syntax_ts.rs repeat the constructor."
+  },
+  {
+   "ids": [
+    "F-8"
+   ],
+   "lead": "F-8",
+   "outcome": "record",
+   "reason": "no proof a fix could be held to",
+   "severity": "medium",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "Rust copies the Python chunk splitting policy.",
+   "evidence": "syntax_py.rs:251\u2013274 also selects the last fitting syntax boundary, falls back to a UTF-8 boundary and preserves the fallback label. A change to split priority or labels must be implemented twice.",
+   "suggested_fix": "Keep boundary discovery in each grammar and share the function that converts ordered boundaries into ranges and strategies.",
+   "why": "The Rust and Python loops choose splits and apply fallback labels in the same way. Boundary discovery can vary by grammar while this policy stays shared.",
+   "checked": [
+    "src/code/syntax_rs.rs:162",
+    "src/code/syntax_py.rs:251"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": "src/code/syntax_py.rs repeats the split selection loop."
+  },
+  {
+   "ids": [
+    "F-9"
+   ],
+   "lead": "F-9",
+   "outcome": "record",
+   "reason": "no proof a fix could be held to",
+   "severity": "medium",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "Two parsers construct unresolved syntax candidates independently.",
+   "evidence": "syntax_py.rs:276\u2013288 repeats the owner lookup, target text extraction and fixed resolution, project and reason fields. Updating the meaning of an unresolved edge requires editing both constructors.",
+   "suggested_fix": "Share a syntax candidate constructor that accepts the kind, owner ID, target text, path and range. Keep site selection in each visitor.",
+   "why": "The two methods repeat target extraction, owner lookup and the unresolved relationship defaults. Changes to those defaults need coordinated edits.",
+   "checked": [
+    "src/code/syntax_rs.rs:187",
+    "src/code/syntax_py.rs:276"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": "src/code/syntax_py.rs repeats the unresolved relationship constructor."
+  },
+  {
+   "ids": [
+    "F-10"
+   ],
+   "lead": "F-10",
+   "outcome": "record",
+   "reason": "no proof a fix could be held to",
+   "severity": "medium",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "Rust reimplements the Python symbol ID and occurrence rules.",
+   "evidence": "syntax_py.rs:187\u2013190 hashes the language, kind and qualified name, then hashes the path, logical ID and per-file occurrence exactly as Rust does. The local rust string also duplicates Language::Rust.as_str(). Changes to identity encoding now need coordinated edits.",
+   "suggested_fix": "Use a shared per-file ID generator that accepts Language, kind and the qualified name and returns both IDs. Keep Rust qualification in this visitor.",
+   "why": "Rust and Python independently encode the same logical ID and per-file occurrence rules. The Rust language label also appears in the language model.",
+   "checked": [
+    "src/code/syntax_rs.rs:14",
+    "src/code/syntax_rs.rs:286",
+    "src/code/syntax_py.rs:187",
+    "src/code/model.rs:100"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": "src/code/syntax_py.rs repeats the symbol ID scheme."
+  },
+  {
+   "ids": [
+    "F-24"
+   ],
+   "lead": "F-24",
+   "outcome": "record",
+   "reason": "medium or low that the spec does not state",
+   "severity": "medium",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "Every declaration searches from the root to find its preceding attributes.",
+   "evidence": "Tree-sitter 0.25.10 implements prev_named_sibling through ts_node__prev_sibling and ts_node_parent in src/node.c. The parent lookup starts at the root even for an item without attributes. Across d nested modules this takes at least d(d\u22121)/2 ancestor steps, roughly 500,000 steps for 1,000 modules.",
+   "suggested_fix": "Track the first outer attribute while push_items walks each list forward. Keep it across comments, clear it on other items and pass the start offset in Step::Item.",
+   "why": "Previous named sibling lookup first walks from the root to find the parent, even with no preceding attribute. Repeating that lookup through nested declarations makes parent lookup work grow quadratically.",
+   "checked": [
+    "src/code/syntax_rs.rs:264",
+    "src/code/syntax_rs.rs:433",
+    "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-0.25.10/src/node.c:195",
+    "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-0.25.10/src/node.c:547"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Count ancestor lookup steps for a small set of nested declarations and assert that the attribute scan adds no root descents.",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-25"
+   ],
+   "lead": "F-25",
+   "outcome": "record",
+   "reason": "medium or low that the spec does not state",
+   "severity": "medium",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "The traversal allocates and frees a Tree-sitter cursor for each visited node.",
+   "evidence": "Line 113 creates a cursor even for leaves. Line 385 repeats this for the expression traversal and line 457 for compound tokens. In Tree-sitter 0.25.10, ts_tree_cursor_new starts with zero capacity and ts_tree_cursor_init pushes a stack entry. A pass over 100,000 non-import nodes therefore makes at least 100,000 cursor stack allocations.",
+   "suggested_fix": "Create one cursor before each worklist loop and reset it to the current node. Skip leaves when no child traversal is needed.",
+   "why": "Each fresh cursor starts with an empty stack and pushes an entry during initialization. The boundary pass creates these cursors in its node loop, including for leaves.",
+   "checked": [
+    "src/code/syntax_rs.rs:113",
+    "src/code/syntax_rs.rs:385",
+    "src/code/syntax_rs.rs:457",
+    "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-0.25.10/src/tree_cursor.c:155",
+    "/home/gary/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-0.25.10/src/tree_cursor.c:169"
+   ],
+   "proof": "regression_test",
+   "proof_how": "Count fresh cursor constructions in a boundary pass and verify that the count stays constant as node count grows.",
+   "fix_kind": "code",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": "src/code/syntax_py.rs:104 and :349 also create cursors within traversal loops."
+  },
+  {
+   "ids": [
+    "F-12"
+   ],
+   "lead": "F-12",
+   "outcome": "record",
+   "reason": "a lower-severity gap in the tests",
+   "severity": "medium",
+   "file": "tests/code_index.rs",
+   "summary": "The Rust change rewrites an earlier Python test to expect the new parser stamp.",
+   "evidence": "691727ce pinned the stamp ending in python-0.25.0. Commit 65c4e15 added the Rust suffix here and separately checked that same suffix in TC-36 at line 819. Every later grammar addition would require editing both tests. FR-1 requires the new stamp even for a repository without Rust.",
+   "suggested_fix": "Keep the historical input and rebuild assertions in TC-14. Compare its rebuilt version with PARSER_VERSION and let TC-36 independently pin the exact suffix for this version.",
+   "why": "TC-14 and TC-36 both pin the current Rust suffix, so a later stamp change updates both expectations even though TC-14 is checking invalidation from a historical stamp.",
+   "checked": [
+    "tests/code_index.rs:792",
+    "tests/code_index.rs:819",
+    "src/code/model.rs:32"
+   ],
+   "proof": "none",
+   "proof_how": "A code inspection can confirm that only the dedicated stamp test pins the current suffix.",
+   "fix_kind": "test",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-33"
+   ],
+   "lead": "F-33",
+   "outcome": "record",
+   "reason": "no proof a fix could be held to",
+   "severity": "low",
+   "file": "src/bin/ingest-code.rs",
+   "summary": "The Commands comment repeats command dispatch behavior.",
+   "evidence": "Commands summarizes the index write and the read-only snapshot used by the other commands. The run function shows both paths and explains why indexing takes its own path.",
+   "suggested_fix": "Remove the summary above Commands. Keep the rationale on the dispatch function.",
+   "why": "The enum summary repeats the split between the indexing command and the commands that read a snapshot. The dispatch documentation already explains that split and why indexing reloads the snapshot.",
+   "checked": [
+    "src/bin/ingest-code.rs:50",
+    "src/bin/ingest-code.rs:263",
+    "src/bin/ingest-code.rs:320"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "docs",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-34"
+   ],
+   "lead": "F-34",
+   "outcome": "record",
+   "reason": "no proof a fix could be held to",
+   "severity": "low",
+   "file": "src/code/semantic.rs",
+   "summary": "The analyze comment describes an adapter for Rust and Python.",
+   "evidence": "invoke returns before launching a process because Rust and Python have no adapter. The origin field carries a language-specific diagnostic label even in that case.",
+   "suggested_fix": "Describe origin as a language-specific diagnostic label that is present even when no adapter exists.",
+   "why": "The comment says origin identifies an adapter for Python and Rust, but invocation returns before either can launch a helper. The language-specific origin still labels the warning as specified for Rust.",
+   "checked": [
+    "src/code/semantic.rs:178",
+    "src/code/semantic.rs:200",
+    "src/code/semantic.rs:239",
+    "src/code/semantic.rs:252",
+    "docs/prds/ingest-code-rust/PRD.md:64"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "docs",
+   "spec": "states",
+   "spec_ref": "FR-9",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-35"
+   ],
+   "lead": "F-35",
+   "outcome": "drop",
+   "reason": "no judge found it real",
+   "severity": "high",
+   "file": "src/code/syntax_rs.rs",
+   "summary": "The parse_rust comment repeats the unresolved status of relationships.",
+   "evidence": "parse_rust labels relationships as unresolved candidates. The module comment already explains the resolution limit, and candidate explicitly stores resolved: false.",
+   "suggested_fix": "Explain at parse_rust why relationships remain candidates so the required parser documentation gives the reader the reason. Keep the syntax-recovery explanation.",
+   "why": "The summary repeats the unresolved status so readers of the public function can see its return contract. That brief overlap with the module explanation is appropriate.",
+   "checked": [
+    "src/code/syntax_rs.rs:3",
+    "src/code/syntax_rs.rs:19",
+    "src/code/syntax_rs.rs:194"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "docs",
+   "spec": "silent",
+   "spec_ref": "",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-30"
+   ],
+   "lead": "F-30",
+   "outcome": "drop",
+   "reason": "no judge found it real",
+   "severity": "medium",
+   "file": "src/code/index.rs",
+   "summary": "The revised module documentation still lists requirement numbers.",
+   "evidence": "The module documentation now explains why a shared parser change invalidates snapshots even without Rust sources. The closing line of that same documentation block links the module to FR-3, FR-9 and FR-10.",
+   "suggested_fix": "Remove the closing Serves line and its blank separator. Keep the reasoning above it.",
+   "why": "The module docs explain why adding the Rust grammar invalidates all cached parses and end immediately before the imports. The cited requirement-ID line is absent from that block.",
+   "checked": [
+    "src/code/index.rs:15",
+    "src/code/index.rs:25",
+    "src/code/index.rs:29",
+    "docs/prds/ingest-code-rust/PRD.md:21"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "docs",
+   "spec": "states",
+   "spec_ref": "FR-2",
+   "owner_question": "",
+   "related_elsewhere": ""
+  },
+  {
+   "ids": [
+    "F-31"
+   ],
+   "lead": "F-31",
+   "outcome": "drop",
+   "reason": "no judge found it real",
+   "severity": "medium",
+   "file": "src/code/scan.rs",
+   "summary": "The revised module documentation still lists requirement numbers.",
+   "evidence": "The module documentation now explains why the scanner filters target by language. The closing line of that same documentation block links the module to FR-3 and FR-9.",
+   "suggested_fix": "Remove the closing Serves line and its blank separator. Keep the reasoning above it.",
+   "why": "The module docs explain why target filtering applies only to Rust and end immediately before the imports. The cited requirement-ID line is absent from that block.",
+   "checked": [
+    "src/code/scan.rs:15",
+    "src/code/scan.rs:27",
+    "src/code/scan.rs:32",
+    "docs/prds/ingest-code-rust/PRD.md:21"
+   ],
+   "proof": "none",
+   "proof_how": "",
+   "fix_kind": "docs",
+   "spec": "states",
+   "spec_ref": "FR-2",
+   "owner_question": "",
+   "related_elsewhere": ""
+  }
+ ],
+ "outcomes": {
+  "fix candidate": 17,
+  "ask the owner": 1,
+  "record": 12,
+  "drop": 3
+ },
+ "linked": [
+  {
+   "findings": [
+    [
+     "F-6"
+    ],
+    [
+     "F-15"
+    ]
+   ],
+   "why": "The Rust line-table code duplicates Python's coordinate lookup, and TC-32 needs a separate assertion that coordinate lookup avoids prefix rescans."
+  },
+  {
+   "findings": [
+    [
+     "F-8"
+    ],
+    [
+     "F-19"
+    ]
+   ],
+   "why": "Rust duplicates the chunk-splitting policy that chooses the last fitting boundary, and the Rust test needs a separate fixture with multiple fitting boundaries to verify that choice."
+  }
+ ],
+ "not_marked": []
+}
