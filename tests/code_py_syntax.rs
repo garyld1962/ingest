@@ -108,19 +108,26 @@ class A:
 
 #[test]
 fn test_tc_3_overload_ids() {
-    let logical = digest(&["python", "function", "café"]);
+    let overload = digest(&["python", "function", "café"]);
+    let unrelated = digest(&["python", "function", "other"]);
     let mut ids = std::collections::HashSet::new();
     for path in ["a.pyi", "a.py", "pkg/__init__.py"] {
         let file = parse_python(
             path,
-            "@overload\ndef café(a: str): ...\n@overload\ndef café(b: int): ...",
+            "@overload\ndef café(a: str): ...\ndef other(): ...\n@overload\ndef café(b: int): ...",
             1024,
         )
         .unwrap();
-        assert_eq!(file.symbols.len(), 2);
-        for (i, s) in file.symbols.iter().enumerate() {
-            assert_eq!(s.logical_id, logical);
-            assert_eq!(s.id, digest(&[path, &logical, &i.to_string()]));
+        let expected = [(&overload, "0"), (&unrelated, "0"), (&overload, "1")];
+        assert_eq!(file.symbols.len(), expected.len());
+        for (s, (logical, occurrence)) in file.symbols.iter().zip(expected) {
+            assert_eq!(&s.logical_id, logical);
+            assert_eq!(
+                s.id,
+                digest(&[path, logical, occurrence]),
+                "{path}: {}",
+                s.name
+            );
             assert!(ids.insert(s.id.clone()));
         }
     }
@@ -151,7 +158,7 @@ fn check_range(source: &str, r: &SourceRange) {
 
 #[test]
 fn test_tc_5_byte_coordinates() {
-    let source="\u{feff}import os\r\n# λ\r\nclass A:\r\n    def café(self):\r\n        \"😄\"\r\n        return café(π)\r\n";
+    let source = "\u{feff}import os\r\n# λ\r\nclass A:\r\n    def café(self):\r\n        \"😄\"\r\n        return café(π)\r\n";
     let file = parse_python("a.py", source, 1024).unwrap();
     assert!(file.diagnostics.is_empty());
     assert_eq!(file.source, source);
@@ -247,7 +254,7 @@ fn test_tc_7_imports() {
         .iter()
         .all(|c| c.symbol_id.is_none() && c.strategy == "import"));
     assert!(f.relationships.is_empty());
-    let source="def f():\n    import something\nclass A:\n    def g(self):\n        from ..long import module\n";
+    let source = "def f():\n    import something\nclass A:\n    def g(self):\n        from ..long import module\n";
     let local = parse_python("a.py", source, 4).unwrap();
     assert_eq!(local.imports.len(), 2);
     for (chunk, stmt) in local
