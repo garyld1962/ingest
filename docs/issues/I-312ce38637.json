@@ -1,0 +1,24 @@
+{
+  "id": "I-312ce38637",
+  "fingerprint": {
+    "file": "src/code/syntax_py.rs",
+    "source": "concept/architecture",
+    "rule": "parallel-implementation",
+    "target": "Extractor.chunks"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Python implements the same split and fallback policy a third time.",
+  "consequence": null,
+  "evidence": "syntax.rs:499 and syntax_ts.rs:394 also choose the last fitting syntax boundary, fall back to a UTF-8 boundary and preserve the fallback label. Python searches sorted offsets differently, but a change to the labeling or boundary rules still requires updating all three loops.",
+  "fix": "Share the split loop and labels. Let each grammar supply the fitting offset so Python can keep its sorted lookup and bypass splitting for imports.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

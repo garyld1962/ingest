@@ -1,0 +1,23 @@
+{
+  "id": "I-e7a0625577",
+  "fingerprint": {
+    "file": "tests/code_cli.rs",
+    "source": "concept/tests",
+    "rule": "unlisted-case-gap",
+    "target": "assert_offline_error"
+  },
+  "level": "low",
+  "level_set_by": "run",
+  "state": "Fixed",
+  "summary": "The failure checks accept CLI errors with missing or empty messages.",
+  "consequence": null,
+  "evidence": "The AERS requires a nonempty error.message. Removing message from either error object in main leaves the exit code, version and error code intact, which satisfies every assertion here.",
+  "fix": "Require error.message to be a string with nonempty trimmed text for both conflict orders and the invalid Python input.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": "c50d350",
+  "duplicate_of": null,
+  "notes": []
+}

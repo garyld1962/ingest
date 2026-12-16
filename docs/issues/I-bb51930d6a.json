@@ -1,0 +1,23 @@
+{
+  "id": "I-bb51930d6a",
+  "fingerprint": {
+    "file": "src/code/syntax_py.rs",
+    "source": "concept/correctness",
+    "rule": "silent-wrong-answer",
+    "target": "Extractor.visit"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Fixed",
+  "summary": "A match capture can appear as a reference to an unrelated definition.",
+  "consequence": null,
+  "evidence": "With def handle(): pass followed by match value: and an indented case handle: pass, references handle returns the capture. In tree-sitter-python 0.25.0, case_pattern contains dotted_name even for a single identifier. The visitor suppresses the dotted_name node but resets suppression at its identifier child. A case Color.RED: pattern also yields two bare names.",
+  "fix": "Distinguish capture names from dotted value patterns. Skip captures and as aliases, and emit each dotted read as a single range without visiting its components as reads.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": "551de2c",
+  "duplicate_of": null,
+  "notes": []
+}

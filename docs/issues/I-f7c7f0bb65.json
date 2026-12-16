@@ -1,0 +1,23 @@
+{
+  "id": "I-f7c7f0bb65",
+  "fingerprint": {
+    "file": "src/code/syntax_py.rs",
+    "source": "documentation-pass",
+    "rule": "plan-reference-in-comment",
+    "target": "src/code/syntax_py.rs"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Dismissed",
+  "summary": "Comments cite requirement IDs.",
+  "consequence": null,
+  "evidence": "The syntax_py module comment cites FR-4, which comment_ids.py reported. The Extractor comment also cites FR-3 on line 86.",
+  "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

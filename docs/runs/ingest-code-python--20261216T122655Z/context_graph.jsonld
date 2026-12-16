@@ -447,6 +447,131 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Finding:F-56"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-05c276ac20"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-0638850570"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-0739d16c58"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-145c8e1ad3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-16453f73a3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-1fa4ca0a95"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-234ea7fa57"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2728877bbd"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-28a1d0296b"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2b2bd35cc1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2c37ac192d"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-312ce38637"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3280b53df1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-361da8a69e"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3988b135fc"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3c3cbc001e"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-4f72e2bca0"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-59c35afadf"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-5c79a04c48"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-6e29a75df1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-6f5e4b22f1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-77318a223a"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-83892fecb3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-875bddcb1b"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a5d33ff37"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a94a794f2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8ae922a5d2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8fb5e867ac"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-91dd71c5da"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-b02d08aa9b"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-bb51930d6a"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-c56b6a428e"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-cd7db5b65d"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-deb6ac4542"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e38f6f427c"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e7a0625577"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e82c96b8b0"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f2b9ad44ad"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f7c7f0bb65"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f8a87aeaff"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-feb55cb37c"
+        }
       ]
     },
     {
@@ -653,6 +778,65 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:DecisionRecord:20261130-0002"
         }
+      ],
+      "trackedIssue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-0638850570"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-0739d16c58"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-234ea7fa57"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2728877bbd"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-28a1d0296b"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2c37ac192d"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-312ce38637"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3280b53df1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3988b135fc"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-59c35afadf"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-5c79a04c48"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-6f5e4b22f1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a94a794f2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8ae922a5d2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8fb5e867ac"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-b02d08aa9b"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-bb51930d6a"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e38f6f427c"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f7c7f0bb65"
+        }
       ]
     },
     {
@@ -827,6 +1011,44 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:DecisionRecord:20261130-0003"
         }
+      ],
+      "trackedIssue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-1fa4ca0a95"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2b2bd35cc1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-361da8a69e"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3c3cbc001e"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-4f72e2bca0"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-77318a223a"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-83892fecb3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-875bddcb1b"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-91dd71c5da"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-c56b6a428e"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-cd7db5b65d"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f2b9ad44ad"
+        }
       ]
     },
     {
@@ -961,6 +1183,32 @@
         },
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:DecisionRecord:20261130-0004"
+        }
+      ],
+      "trackedIssue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-05c276ac20"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-145c8e1ad3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-16453f73a3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a5d33ff37"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-deb6ac4542"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e7a0625577"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e82c96b8b0"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f8a87aeaff"
         }
       ]
     },
@@ -5859,6 +6107,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-2"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-b02d08aa9b"
+        }
       ]
     },
     {
@@ -5881,6 +6134,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-3"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-bb51930d6a"
+        }
       ]
     },
     {
@@ -5902,6 +6160,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-4"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-145c8e1ad3"
         }
       ]
     },
@@ -5948,6 +6211,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-6"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2728877bbd"
+        }
       ]
     },
     {
@@ -5970,6 +6238,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-7"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a94a794f2"
         }
       ]
     },
@@ -5994,6 +6267,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-8"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8ae922a5d2"
+        }
       ]
     },
     {
@@ -6016,6 +6294,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-9"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-312ce38637"
         }
       ]
     },
@@ -6040,6 +6323,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-10"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-91dd71c5da"
+        }
       ]
     },
     {
@@ -6061,6 +6349,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-11"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-0739d16c58"
         }
       ]
     },
@@ -6084,6 +6377,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-12"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-28a1d0296b"
+        }
       ]
     },
     {
@@ -6105,6 +6403,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-13"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2c37ac192d"
         }
       ]
     },
@@ -6129,6 +6432,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-14"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-875bddcb1b"
+        }
       ]
     },
     {
@@ -6151,6 +6459,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-15"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-deb6ac4542"
+        }
       ]
     },
     {
@@ -6172,6 +6485,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-16"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e7a0625577"
         }
       ]
     },
@@ -6196,6 +6514,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-17"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8fb5e867ac"
+        }
       ]
     },
     {
@@ -6219,6 +6542,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-18"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-59c35afadf"
+        }
       ]
     },
     {
@@ -6240,6 +6568,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-19"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3988b135fc"
         }
       ]
     },
@@ -6286,6 +6619,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-21"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-0638850570"
+        }
       ]
     },
     {
@@ -6309,6 +6647,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-22"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f8a87aeaff"
+        }
       ]
     },
     {
@@ -6330,6 +6673,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-23"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3280b53df1"
         }
       ]
     },
@@ -6375,6 +6723,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-25"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e38f6f427c"
+        }
       ]
     },
     {
@@ -6419,6 +6772,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-27"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a5d33ff37"
+        }
       ]
     },
     {
@@ -6440,6 +6798,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-28"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-1fa4ca0a95"
         }
       ]
     },
@@ -6463,6 +6826,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-29"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-83892fecb3"
+        }
       ]
     },
     {
@@ -6484,6 +6852,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-30"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3c3cbc001e"
         }
       ]
     },
@@ -6507,6 +6880,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-31"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-361da8a69e"
+        }
       ]
     },
     {
@@ -6528,6 +6906,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-32"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f7c7f0bb65"
         }
       ]
     },
@@ -6551,6 +6934,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-33"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e82c96b8b0"
+        }
       ]
     },
     {
@@ -6572,6 +6960,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-34"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f2b9ad44ad"
         }
       ]
     },
@@ -6595,6 +6988,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-35"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-4f72e2bca0"
+        }
       ]
     },
     {
@@ -6616,6 +7014,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-36"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-cd7db5b65d"
         }
       ]
     },
@@ -6639,6 +7042,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-37"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-05c276ac20"
+        }
       ]
     },
     {
@@ -6660,6 +7068,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-38"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-16453f73a3"
         }
       ]
     },
@@ -6684,6 +7097,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-39"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2b2bd35cc1"
+        }
       ]
     },
     {
@@ -6706,6 +7124,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-40"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-77318a223a"
+        }
       ]
     },
     {
@@ -6727,6 +7150,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-41"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a5d33ff37"
         }
       ]
     },
@@ -6751,6 +7179,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-42"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-05c276ac20"
+        }
       ]
     },
     {
@@ -6773,6 +7206,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-28"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-1fa4ca0a95"
+        }
       ]
     },
     {
@@ -6794,6 +7232,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-44"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-234ea7fa57"
         }
       ]
     },
@@ -6818,6 +7261,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-45"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-5c79a04c48"
+        }
       ]
     },
     {
@@ -6839,6 +7287,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-29"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-83892fecb3"
         }
       ]
     },
@@ -6863,6 +7316,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-47"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f2b9ad44ad"
+        }
       ]
     },
     {
@@ -6885,6 +7343,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-48"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3c3cbc001e"
+        }
       ]
     },
     {
@@ -6906,6 +7369,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-49"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-361da8a69e"
         }
       ]
     },
@@ -6930,6 +7398,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-50"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-c56b6a428e"
+        }
       ]
     },
     {
@@ -6952,6 +7425,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-51"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f7c7f0bb65"
+        }
       ]
     },
     {
@@ -6973,6 +7451,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-52"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-6f5e4b22f1"
         }
       ]
     },
@@ -7018,6 +7501,11 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-54"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-6e29a75df1"
+        }
       ]
     },
     {
@@ -7039,6 +7527,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-55"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-feb55cb37c"
         }
       ]
     },
@@ -7079,329 +7572,564 @@
       "@type": "Defect",
       "key": "F-4",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-145c8e1ad3"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-23",
       "@type": "Defect",
       "key": "F-23",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3280b53df1"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-3",
       "@type": "Defect",
       "key": "F-3",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-bb51930d6a"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-19",
       "@type": "Defect",
       "key": "F-19",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3988b135fc"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-25",
       "@type": "Defect",
       "key": "F-25",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e38f6f427c"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-15",
       "@type": "Defect",
       "key": "F-15",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-deb6ac4542"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-16",
       "@type": "Defect",
       "key": "F-16",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e7a0625577"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-11",
       "@type": "Defect",
       "key": "F-11",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-0739d16c58"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-12",
       "@type": "Defect",
       "key": "F-12",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-28a1d0296b"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-13",
       "@type": "Defect",
       "key": "F-13",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2c37ac192d"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-17",
       "@type": "Defect",
       "key": "F-17",
       "severity": "medium",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8fb5e867ac"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-18",
       "@type": "Defect",
       "key": "F-18",
       "severity": "medium",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-59c35afadf"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-40",
       "@type": "Defect",
       "key": "F-40",
       "severity": "medium",
-      "outcome": "ask the owner"
+      "outcome": "ask the owner",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-77318a223a"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-54",
       "@type": "Defect",
       "key": "F-54",
       "severity": "low",
-      "outcome": "ask the owner"
+      "outcome": "ask the owner",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-6e29a75df1"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-55",
       "@type": "Defect",
       "key": "F-55",
       "severity": "low",
-      "outcome": "ask the owner"
+      "outcome": "ask the owner",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-feb55cb37c"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-39",
       "@type": "Defect",
       "key": "F-39",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2b2bd35cc1"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-22",
       "@type": "Defect",
       "key": "F-22",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f8a87aeaff"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-2",
       "@type": "Defect",
       "key": "F-2",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-b02d08aa9b"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-6",
       "@type": "Defect",
       "key": "F-6",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2728877bbd"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-7",
       "@type": "Defect",
       "key": "F-7",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a94a794f2"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-8",
       "@type": "Defect",
       "key": "F-8",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8ae922a5d2"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-9",
       "@type": "Defect",
       "key": "F-9",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-312ce38637"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-21",
       "@type": "Defect",
       "key": "F-21",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-0638850570"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-10",
       "@type": "Defect",
       "key": "F-10",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-91dd71c5da"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-14",
       "@type": "Defect",
       "key": "F-14",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-875bddcb1b"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-42",
       "@type": "Defect",
       "key": "F-42",
       "severity": "low",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-05c276ac20"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-45",
       "@type": "Defect",
       "key": "F-45",
       "severity": "low",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-5c79a04c48"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-47",
       "@type": "Defect",
       "key": "F-47",
       "severity": "low",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f2b9ad44ad"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-50",
       "@type": "Defect",
       "key": "F-50",
       "severity": "low",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-c56b6a428e"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-41",
       "@type": "Defect",
       "key": "F-41",
       "severity": "high",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a5d33ff37"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-44",
       "@type": "Defect",
       "key": "F-44",
       "severity": "high",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-234ea7fa57"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-48",
       "@type": "Defect",
       "key": "F-48",
       "severity": "high",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3c3cbc001e"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-49",
       "@type": "Defect",
       "key": "F-49",
       "severity": "high",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-361da8a69e"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-51",
       "@type": "Defect",
       "key": "F-51",
       "severity": "high",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f7c7f0bb65"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-52",
       "@type": "Defect",
       "key": "F-52",
       "severity": "high",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-6f5e4b22f1"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-38",
       "@type": "Defect",
       "key": "F-38",
       "severity": "high",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-16453f73a3"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-27",
       "@type": "Defect",
       "key": "F-27",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a5d33ff37"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-37",
       "@type": "Defect",
       "key": "F-37",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-05c276ac20"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-28",
       "@type": "Defect",
       "key": "F-28",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-1fa4ca0a95"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-35",
       "@type": "Defect",
       "key": "F-35",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-4f72e2bca0"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-29",
       "@type": "Defect",
       "key": "F-29",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-83892fecb3"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-34",
       "@type": "Defect",
       "key": "F-34",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f2b9ad44ad"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-33",
       "@type": "Defect",
       "key": "F-33",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e82c96b8b0"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-30",
       "@type": "Defect",
       "key": "F-30",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3c3cbc001e"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-31",
       "@type": "Defect",
       "key": "F-31",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-361da8a69e"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-36",
       "@type": "Defect",
       "key": "F-36",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-cd7db5b65d"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-32",
       "@type": "Defect",
       "key": "F-32",
       "severity": "medium",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f7c7f0bb65"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-python--20261216T122655Z:DecisionRecord:20261216-0001",
@@ -7592,6 +8320,473 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:RunReceipt:ingest-code-python--20261216T122655Z"
         }
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-05c276ac20",
+      "@type": "TrackedIssue",
+      "key": "I-05c276ac20",
+      "status": "Deferred",
+      "summary": "Comments repeat behavior visible in the code.",
+      "severity": "high",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/bin/ingest-code.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-0638850570",
+      "@type": "TrackedIssue",
+      "key": "I-0638850570",
+      "status": "Deferred",
+      "summary": "Both full Python traversals allocate a new Tree-sitter cursor for each node, including leaves.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-0739d16c58",
+      "@type": "TrackedIssue",
+      "key": "I-0739d16c58",
+      "status": "Fixed",
+      "summary": "TC-3 cannot distinguish a file-wide counter from a counter per logical ID.",
+      "severity": "medium",
+      "files": [
+        "tests/code_py_syntax.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-145c8e1ad3",
+      "@type": "TrackedIssue",
+      "key": "I-145c8e1ad3",
+      "status": "Fixed",
+      "summary": "Module-level calls disappear from selected metadata when the same page contains a call inside a function.",
+      "severity": "medium",
+      "files": [
+        "src/code/query.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-16453f73a3",
+      "@type": "TrackedIssue",
+      "key": "I-16453f73a3",
+      "status": "Dismissed",
+      "summary": "run_offline promises to remove every provider key and endpoint variable.",
+      "severity": "high",
+      "files": [
+        "tests/code_cli.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-1fa4ca0a95",
+      "@type": "TrackedIssue",
+      "key": "I-1fa4ca0a95",
+      "status": "Dismissed",
+      "summary": "Comments cite requirement IDs.",
+      "severity": "high",
+      "files": [
+        "src/code/index.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-234ea7fa57",
+      "@type": "TrackedIssue",
+      "key": "I-234ea7fa57",
+      "status": "Dismissed",
+      "summary": "Comments cite requirement IDs.",
+      "severity": "high",
+      "files": [
+        "src/code/mod.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2728877bbd",
+      "@type": "TrackedIssue",
+      "key": "I-2728877bbd",
+      "status": "Deferred",
+      "summary": "Python adds a fourth copy of the minimum chunk size rule.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-28a1d0296b",
+      "@type": "TrackedIssue",
+      "key": "I-28a1d0296b",
+      "status": "Fixed",
+      "summary": "TC-5 checks coordinates against the parser’s own offsets without proving what the ranges select.",
+      "severity": "medium",
+      "files": [
+        "tests/code_py_syntax.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2b2bd35cc1",
+      "@type": "TrackedIssue",
+      "key": "I-2b2bd35cc1",
+      "status": "Deferred",
+      "summary": "A Python-only index reports a helper run even though Python has no helper.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/index.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-2c37ac192d",
+      "@type": "TrackedIssue",
+      "key": "I-2c37ac192d",
+      "status": "Fixed",
+      "summary": "TC-10 accepts missing module and type requirement citations.",
+      "severity": "medium",
+      "files": [
+        "tests/code_py_syntax.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-312ce38637",
+      "@type": "TrackedIssue",
+      "key": "I-312ce38637",
+      "status": "Deferred",
+      "summary": "Python implements the same split and fallback policy a third time.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3280b53df1",
+      "@type": "TrackedIssue",
+      "key": "I-3280b53df1",
+      "status": "Needs decision",
+      "summary": "A deeply nested Python expression can overflow the stack and abort indexing for every language.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-361da8a69e",
+      "@type": "TrackedIssue",
+      "key": "I-361da8a69e",
+      "status": "Dismissed",
+      "summary": "Comments cite requirement IDs.",
+      "severity": "high",
+      "files": [
+        "src/code/semantic.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3988b135fc",
+      "@type": "TrackedIssue",
+      "key": "I-3988b135fc",
+      "status": "Needs decision",
+      "summary": "Computing line numbers for every Python relationship repeatedly scans the source from byte zero.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-3c3cbc001e",
+      "@type": "TrackedIssue",
+      "key": "I-3c3cbc001e",
+      "status": "Dismissed",
+      "summary": "Comments cite requirement IDs.",
+      "severity": "high",
+      "files": [
+        "src/code/scan.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-4f72e2bca0",
+      "@type": "TrackedIssue",
+      "key": "I-4f72e2bca0",
+      "status": "Dismissed",
+      "summary": "The parser list repeats the language dispatch.",
+      "severity": "medium",
+      "files": [
+        "src/code/index.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-59c35afadf",
+      "@type": "TrackedIssue",
+      "key": "I-59c35afadf",
+      "status": "Deferred",
+      "summary": "TC-6 allows a split to skip a statement ending exactly at the byte limit.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "tests/code_py_syntax.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-5c79a04c48",
+      "@type": "TrackedIssue",
+      "key": "I-5c79a04c48",
+      "status": "Deferred",
+      "summary": "The code module header describes C# navigation alone.",
+      "severity": "high",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/mod.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-6e29a75df1",
+      "@type": "TrackedIssue",
+      "key": "I-6e29a75df1",
+      "status": "Needs decision",
+      "summary": "The reviewed range changes the acceptance matrix outside the task write scopes.",
+      "severity": "high",
+      "files": [
+        "docs/prds/ingest-code-python/AERS.md"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-6f5e4b22f1",
+      "@type": "TrackedIssue",
+      "key": "I-6f5e4b22f1",
+      "status": "Dismissed",
+      "summary": "Comments repeat behavior visible in the code.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-77318a223a",
+      "@type": "TrackedIssue",
+      "key": "I-77318a223a",
+      "status": "Needs decision",
+      "summary": "The new variant breaks exhaustive matches in Rust clients.",
+      "severity": "medium",
+      "files": [
+        "src/code/model.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-83892fecb3",
+      "@type": "TrackedIssue",
+      "key": "I-83892fecb3",
+      "status": "Dismissed",
+      "summary": "Comments cite requirement IDs.",
+      "severity": "high",
+      "files": [
+        "src/code/model.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-875bddcb1b",
+      "@type": "TrackedIssue",
+      "key": "I-875bddcb1b",
+      "status": "Deferred",
+      "summary": "TC-12 depends on a case-sensitive filesystem.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "tests/code_index.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a5d33ff37",
+      "@type": "TrackedIssue",
+      "key": "I-8a5d33ff37",
+      "status": "Dismissed",
+      "summary": "Comments cite requirement IDs.",
+      "severity": "high",
+      "files": [
+        "src/bin/ingest-code.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8a94a794f2",
+      "@type": "TrackedIssue",
+      "key": "I-8a94a794f2",
+      "status": "Deferred",
+      "summary": "Python repeats the language tag and declaration ID rules.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8ae922a5d2",
+      "@type": "TrackedIssue",
+      "key": "I-8ae922a5d2",
+      "status": "Deferred",
+      "summary": "The Python extractor duplicates the stored chunk ID and source slicing rules.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-8fb5e867ac",
+      "@type": "TrackedIssue",
+      "key": "I-8fb5e867ac",
+      "status": "Deferred",
+      "summary": "The Python tests do not verify class chunk strategies or owners independently.",
+      "severity": "low",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "tests/code_py_syntax.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-91dd71c5da",
+      "@type": "TrackedIssue",
+      "key": "I-91dd71c5da",
+      "status": "Deferred",
+      "summary": "The Python index tests bypass CodeStore to change valid state.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "tests/code_index.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-b02d08aa9b",
+      "@type": "TrackedIssue",
+      "key": "I-b02d08aa9b",
+      "status": "Deferred",
+      "summary": "A repository contributor can exhaust indexer memory because nested Python calls repeatedly copy overlapping source text.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-bb51930d6a",
+      "@type": "TrackedIssue",
+      "key": "I-bb51930d6a",
+      "status": "Fixed",
+      "summary": "A match capture can appear as a reference to an unrelated definition.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-c56b6a428e",
+      "@type": "TrackedIssue",
+      "key": "I-c56b6a428e",
+      "status": "Deferred",
+      "summary": "The analyze comment describes a Python adapter that does not exist.",
+      "severity": "high",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/semantic.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-cd7db5b65d",
+      "@type": "TrackedIssue",
+      "key": "I-cd7db5b65d",
+      "status": "Dismissed",
+      "summary": "The helper comments repeat their signatures.",
+      "severity": "medium",
+      "files": [
+        "src/code/semantic.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-deb6ac4542",
+      "@type": "TrackedIssue",
+      "key": "I-deb6ac4542",
+      "status": "Fixed",
+      "summary": "TC-18 can pass when context drops the requested method.",
+      "severity": "medium",
+      "files": [
+        "tests/code_cli.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e38f6f427c",
+      "@type": "TrackedIssue",
+      "key": "I-e38f6f427c",
+      "status": "Fixed",
+      "summary": "An unindexed local class can make its enclosing function appear to implement a base class.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e7a0625577",
+      "@type": "TrackedIssue",
+      "key": "I-e7a0625577",
+      "status": "Fixed",
+      "summary": "The failure checks accept CLI errors with missing or empty messages.",
+      "severity": "low",
+      "files": [
+        "tests/code_cli.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-e82c96b8b0",
+      "@type": "TrackedIssue",
+      "key": "I-e82c96b8b0",
+      "status": "Dismissed",
+      "summary": "The comment repeats which declarations the loop visits.",
+      "severity": "medium",
+      "files": [
+        "src/code/query.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f2b9ad44ad",
+      "@type": "TrackedIssue",
+      "key": "I-f2b9ad44ad",
+      "status": "Deferred",
+      "summary": "Comments repeat behavior visible in the code.",
+      "severity": "high",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/model.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f7c7f0bb65",
+      "@type": "TrackedIssue",
+      "key": "I-f7c7f0bb65",
+      "status": "Dismissed",
+      "summary": "Comments cite requirement IDs.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-f8a87aeaff",
+      "@type": "TrackedIssue",
+      "key": "I-f8a87aeaff",
+      "status": "Deferred",
+      "summary": "Even a one-symbol lookup deep-copies every Python relationship to produce response metadata.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/query.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-feb55cb37c",
+      "@type": "TrackedIssue",
+      "key": "I-feb55cb37c",
+      "status": "Needs decision",
+      "summary": "The reviewed range changes the Task 1 specification outside the task write scopes.",
+      "severity": "high",
+      "files": [
+        "docs/prds/ingest-code-python/execution/tasks/01-parser.md"
       ]
     }
   ]

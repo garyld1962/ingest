@@ -1,0 +1,24 @@
+{
+  "id": "I-2b2bd35cc1",
+  "fingerprint": {
+    "file": "src/code/index.rs",
+    "source": "concept/api-contract",
+    "rule": "api-contract-other",
+    "target": "update_index"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "A Python-only index reports a helper run even though Python has no helper.",
+  "consequence": null,
+  "evidence": "UpdateStats documents semantic_refreshed as true when the helper ran. The index sets it before analyze, and invoke immediately rejects Python. TC-17 asserts true even on an unchanged retry while verifying that the helper never ran. Clients tracking helper work cannot distinguish these retries from a future Python compiler run.",
+  "fix": "Define semantic_refreshed publicly as recomputing analysis status, including an unavailable result. If callers need to track actual helper execution, expose that separately.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

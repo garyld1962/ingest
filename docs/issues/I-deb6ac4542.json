@@ -1,0 +1,23 @@
+{
+  "id": "I-deb6ac4542",
+  "fingerprint": {
+    "file": "tests/code_cli.rs",
+    "source": "concept/tests",
+    "rule": "listed-case-unproven",
+    "target": "test_tc_18_mixed_python_navigation_offline"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Fixed",
+  "summary": "TC-18 can pass when context drops the requested method.",
+  "consequence": null,
+  "evidence": "If context skips any Python declaration that exceeds the budget instead of splitting it, the import still makes items nonempty at 600 tokens and the omitted declaration satisfies the omission check. Every remaining slice and hash is valid.",
+  "fix": "Require the requested Reader.Shared chunk first, verify the full method at 8000 and a nonempty, shorter context_budget_split prefix at 600, and tie the omitted tail to that chunk.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": "80dfc7b",
+  "duplicate_of": null,
+  "notes": []
+}

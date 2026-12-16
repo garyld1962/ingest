@@ -1,0 +1,23 @@
+{
+  "id": "I-16453f73a3",
+  "fingerprint": {
+    "file": "tests/code_cli.rs",
+    "source": "concept/maintainability",
+    "rule": "stale-doc-comment",
+    "target": "run_offline"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Dismissed",
+  "summary": "run_offline promises to remove every provider key and endpoint variable.",
+  "consequence": null,
+  "evidence": "offline_output at 443\u2013453 inherits the environment and removes just four named variables. Any other provider variable, such as OPENROUTER_API_KEY, remains available to the child process.",
+  "fix": "Remove the blanket claim and the summary of the success assertion and JSON parsing.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

@@ -1,0 +1,24 @@
+{
+  "id": "I-91dd71c5da",
+  "fingerprint": {
+    "file": "tests/code_index.rs",
+    "source": "concept/architecture",
+    "rule": "new-coupling",
+    "target": "set_state_field"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "The Python index tests bypass CodeStore to change valid state.",
+  "consequence": null,
+  "evidence": "The helper depends on the SQLite row ID, JSON column and serialized field paths for the parser stamp and C# analysis status. The existing old_schema_or_parser_version_invalidates test changes typed IndexState fields and calls CodeStore::update. A storage layout change now requires editing tests concerned only with cache reuse.",
+  "fix": "Pass a closure that edits an IndexState to the test helper and persist it with CodeStore::update. Reserve raw SQL for tests that need malformed data or database failures.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

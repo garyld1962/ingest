@@ -1,0 +1,24 @@
+{
+  "id": "I-8a94a794f2",
+  "fingerprint": {
+    "file": "src/code/syntax_py.rs",
+    "source": "concept/architecture",
+    "rule": "parallel-implementation",
+    "target": "Extractor.declarations"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Python repeats the language tag and declaration ID rules.",
+  "consequence": null,
+  "evidence": "model.rs:109 supplies the Python name used by query.rs:527, while syntax_py.rs:13 defines its own tag for hashing and stored symbols. Lines 135-138 repeat the TypeScript hash structure at syntax_ts.rs:489-492 and the per-file occurrence rule at syntax.rs:320-322. Changing how occurrences enter an ID now requires editing three visitors.",
+  "fix": "Use Language::Python.as_str() for the tag. Share the language, kind and normalized name hash with TypeScript, and share the path, logical ID and occurrence calculation across parsers. Keep name normalization and C# logical IDs local.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

@@ -1,0 +1,24 @@
+{
+  "id": "I-8ae922a5d2",
+  "fingerprint": {
+    "file": "src/code/syntax_py.rs",
+    "source": "concept/architecture",
+    "rule": "parallel-implementation",
+    "target": "Extractor.chunk"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "The Python extractor duplicates the stored chunk ID and source slicing rules.",
+  "consequence": null,
+  "evidence": "syntax.rs:473 and syntax_ts.rs:365 construct the same chunk from path, optional owner, byte offsets and strategy. A change to the hash inputs or handling of unowned chunks now needs three matching edits.",
+  "fix": "Move construction into a shared Chunk constructor. Call it directly for whole Python imports and for each split piece.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

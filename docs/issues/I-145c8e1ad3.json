@@ -1,0 +1,23 @@
+{
+  "id": "I-145c8e1ad3",
+  "fingerprint": {
+    "file": "src/code/query.rs",
+    "source": "concept/correctness",
+    "rule": "wrong-compound-condition",
+    "target": "Snapshot.response_with_scope"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Fixed",
+  "summary": "Module-level calls disappear from selected metadata when the same page contains a call inside a function.",
+  "consequence": null,
+  "evidence": "For def f(): pass, f() and def g(): f() on separate lines, callers f returns both unresolved calls. The call inside g adds its ID to selected_ids. The module call has null source_id and target_id, so the ID filter drops it and unresolved_relationships_selected_total is 1. Paging to the module call alone instead selects every unresolved edge in that file.",
+  "fix": "Include the exact relationship sites returned on the page in metadata selection. Match unowned sites by path, range, kind and target spelling before sampling, and reserve the path fallback for file selections.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": "1cb72ae",
+  "duplicate_of": null,
+  "notes": []
+}

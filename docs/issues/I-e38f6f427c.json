@@ -1,0 +1,23 @@
+{
+  "id": "I-e38f6f427c",
+  "fingerprint": {
+    "file": "src/code/syntax_py.rs",
+    "source": "concept/requirements",
+    "rule": "partial-delivery",
+    "target": "Extractor.visit"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Fixed",
+  "summary": "An unindexed local class can make its enclosing function appear to implement a base class.",
+  "consequence": null,
+  "evidence": "FR-5 requires the derived class as source. In a file containing class Base and a function make with a local class Local(Base), declarations skips Local under FR-3. The visitor inherits make as owner and emits the implementation for every class argument list. A lookup of implementations Base therefore returns make as the source.",
+  "fix": "Needs rework. Emit implementation edges only when the enclosing class definition itself has an indexed symbol, including when wrapped in decorators. Test local and conditional classes alongside indexed ones.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": "7c62457",
+  "duplicate_of": null,
+  "notes": []
+}

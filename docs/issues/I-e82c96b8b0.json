@@ -1,0 +1,23 @@
+{
+  "id": "I-e82c96b8b0",
+  "fingerprint": {
+    "file": "src/code/query.rs",
+    "source": "concept/maintainability",
+    "rule": "restating-doc-comment",
+    "target": "src/code/query.rs"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Dismissed",
+  "summary": "The comment repeats which declarations the loop visits.",
+  "consequence": null,
+  "evidence": "Snapshot.related builds symbols from self.symbols() at 524 and loops over that collection at 531. The comment leaves out why an unmatched declaration matters.",
+  "fix": "Remove the comment or explain how a second same-name group makes a bare reference ambiguous even for a qualified selector.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

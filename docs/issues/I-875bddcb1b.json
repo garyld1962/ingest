@@ -1,0 +1,24 @@
+{
+  "id": "I-875bddcb1b",
+  "fingerprint": {
+    "file": "tests/code_index.rs",
+    "source": "concept/tests",
+    "rule": "nondeterministic-test",
+    "target": "test_tc_12_python_scan_filters_by_parent_and_exact_basename"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "TC-12 depends on a case-sensitive filesystem.",
+  "consequence": null,
+  "evidence": "Setup.py and setup.py share a directory, as do generated and Generated. On a case-insensitive volume the config write can replace the source with invalid UTF-8 and the two generated paths cannot both appear in the result.",
+  "fix": "Place case variants under distinct parent paths and adjust the expected sets so every fixture exists on both filesystem types.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

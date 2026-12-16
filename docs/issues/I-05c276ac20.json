@@ -1,0 +1,24 @@
+{
+  "id": "I-05c276ac20",
+  "fingerprint": {
+    "file": "src/bin/ingest-code.rs",
+    "source": "documentation-pass",
+    "rule": "restating-doc-comment",
+    "target": "src/bin/ingest-code.rs"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Comments repeat behavior visible in the code.",
+  "consequence": null,
+  "evidence": "Cli describes itself as the top-level arguments and Commands describes itself as the subcommands. Their declarations and clap derives already show both roles.",
+  "fix": "Remove the opening summaries and retain the CLI constraints that explain design choices.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

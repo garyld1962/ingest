@@ -1,0 +1,23 @@
+{
+  "id": "I-6f5e4b22f1",
+  "fingerprint": {
+    "file": "src/code/syntax_py.rs",
+    "source": "documentation-pass",
+    "rule": "restating-doc-comment",
+    "target": "src/code/syntax_py.rs"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Dismissed",
+  "summary": "Comments repeat behavior visible in the code.",
+  "consequence": null,
+  "evidence": "The opening clause for parse_python repeats its purpose and inputs without adding a constraint. The rest of the comment explains byte ranges and error recovery.",
+  "fix": "Start with the byte-range contract and retain the explanations for recovery and the UTF-8 chunk limit.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

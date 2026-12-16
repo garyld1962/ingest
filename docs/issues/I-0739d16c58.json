@@ -1,0 +1,23 @@
+{
+  "id": "I-0739d16c58",
+  "fingerprint": {
+    "file": "tests/code_py_syntax.rs",
+    "source": "concept/tests",
+    "rule": "listed-case-unproven",
+    "target": "test_tc_3_overload_ids"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Fixed",
+  "summary": "TC-3 cannot distinguish a file-wide counter from a counter per logical ID.",
+  "consequence": null,
+  "evidence": "Both declarations have the same logical ID, so numbering every declaration by file position would still yield 0 and 1. Adding an unrelated definition would then change stable IDs.",
+  "fix": "Interleave a different definition and assert independent occurrence vectors of 0, 0 and 1 for all three paths.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": "28907b8",
+  "duplicate_of": null,
+  "notes": []
+}

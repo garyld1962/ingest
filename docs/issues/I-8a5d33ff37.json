@@ -1,0 +1,23 @@
+{
+  "id": "I-8a5d33ff37",
+  "fingerprint": {
+    "file": "src/bin/ingest-code.rs",
+    "source": "documentation-pass",
+    "rule": "plan-reference-in-comment",
+    "target": "src/bin/ingest-code.rs"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Dismissed",
+  "summary": "Comments cite requirement IDs.",
+  "consequence": null,
+  "evidence": "Cli cites FR-9 and Commands cites FR-9 and FR-10.",
+  "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

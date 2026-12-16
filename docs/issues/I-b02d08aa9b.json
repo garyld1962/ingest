@@ -1,0 +1,24 @@
+{
+  "id": "I-b02d08aa9b",
+  "fingerprint": {
+    "file": "src/code/syntax_py.rs",
+    "source": "concept/security",
+    "rule": "unvalidated-input",
+    "target": "Extractor.candidate"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "A repository contributor can exhaust indexer memory because nested Python calls repeatedly copy overlapping source text.",
+  "consequence": null,
+  "evidence": "Extractor.visit records every call and descends into its callee. Each candidate owns the entire callee slice, so a chain of calls retains successively larger prefixes. Their combined size grows quadratically. The chunk limit does not bound these allocations, and update_index clones each changed file.",
+  "fix": "Track cumulative target text bytes per file before copying each slice. Return a structured error if the extraction budget is exceeded so the previous snapshot stays intact.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

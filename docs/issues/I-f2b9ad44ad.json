@@ -1,0 +1,24 @@
+{
+  "id": "I-f2b9ad44ad",
+  "fingerprint": {
+    "file": "src/code/model.rs",
+    "source": "documentation-pass",
+    "rule": "restating-doc-comment",
+    "target": "src/code/model.rs"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Comments repeat behavior visible in the code.",
+  "consequence": null,
+  "evidence": "Language::from_path restates its case-sensitive Python and TypeScript checks and JavaScript exclusion. The Language enum also spells out the lowercase serialized names already determined by its variant names and serde attribute.",
+  "fix": "Keep the file-classification rationale and the scanner compatibility note.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

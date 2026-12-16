@@ -1,0 +1,23 @@
+{
+  "id": "I-28a1d0296b",
+  "fingerprint": {
+    "file": "tests/code_py_syntax.rs",
+    "source": "concept/tests",
+    "rule": "listed-case-unproven",
+    "target": "test_tc_5_byte_coordinates"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Fixed",
+  "summary": "TC-5 checks coordinates against the parser\u2019s own offsets without proving what the ranges select.",
+  "consequence": null,
+  "evidence": "Replacing the enclosing class range with the class header alone would still give consistent line and column values. The test also accepts a call range pointing to a different valid slice and does not require the BOM-prefixed import to be present.",
+  "fix": "Compute expected spans from the raw fixture for the class, method, enclosing class, import, chunks, call and reference. Compare both endpoints and verify the expected entries exist before checking coordinates.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": "0a85536",
+  "duplicate_of": null,
+  "notes": []
+}

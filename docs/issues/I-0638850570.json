@@ -1,0 +1,24 @@
+{
+  "id": "I-0638850570",
+  "fingerprint": {
+    "file": "src/code/syntax_py.rs",
+    "source": "concept/performance",
+    "rule": "hot-loop-allocation",
+    "target": "Extractor.visit"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Both full Python traversals allocate a new Tree-sitter cursor for each node, including leaves.",
+  "consequence": null,
+  "evidence": "Node::walk calls ts_tree_cursor_new in Tree-sitter 0.25.10. Its initializer pushes a stack entry into an empty dynamic array and dropping the cursor frees it. Line 76 does the same in collect_ends. For 100,000 named nodes without imports this creates about 200,000 cursor allocations across two passes.",
+  "fix": "Reuse one cursor per traversal and move it between children, siblings and parents. Read the field name directly from the cursor while visiting each child.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

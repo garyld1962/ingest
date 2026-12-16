@@ -1,0 +1,23 @@
+{
+  "id": "I-4f72e2bca0",
+  "fingerprint": {
+    "file": "src/code/index.rs",
+    "source": "concept/maintainability",
+    "rule": "restating-doc-comment",
+    "target": "src/code/index.rs"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Dismissed",
+  "summary": "The parser list repeats the language dispatch.",
+  "consequence": null,
+  "evidence": "The update_index comment at 51\u201353 lists the three parsers already paired with their languages by the match at 129\u2013135. The list adds nothing to the preceding explanation of cache invalidation.",
+  "fix": "Remove the parser list and preserve the rename example.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

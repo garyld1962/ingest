@@ -1,0 +1,23 @@
+{
+  "id": "I-feb55cb37c",
+  "fingerprint": {
+    "file": "docs/prds/ingest-code-python/execution/tasks/01-parser.md",
+    "source": "plan-alignment",
+    "rule": "unplanned-change",
+    "target": "docs/prds/ingest-code-python/execution/tasks/01-parser.md"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "The reviewed range changes the Task 1 specification outside the task write scopes.",
+  "consequence": null,
+  "evidence": "Commit ae932d4 adds explicit import ownership and oversized local import requirements to Task 1 and its TC-7 entry. The task file itself is outside all three write scopes.",
+  "fix": "Record the specification amendment as an approved plan amendment in the baseline used for the implementation review, or remove it from the implementation range.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

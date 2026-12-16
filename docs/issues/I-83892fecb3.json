@@ -1,0 +1,23 @@
+{
+  "id": "I-83892fecb3",
+  "fingerprint": {
+    "file": "src/code/model.rs",
+    "source": "documentation-pass",
+    "rule": "plan-reference-in-comment",
+    "target": "src/code/model.rs"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Dismissed",
+  "summary": "Comments cite requirement IDs.",
+  "consequence": null,
+  "evidence": "Language cites FR-3 in its enum documentation.",
+  "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

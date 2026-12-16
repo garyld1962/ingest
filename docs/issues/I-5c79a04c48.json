@@ -1,0 +1,24 @@
+{
+  "id": "I-5c79a04c48",
+  "fingerprint": {
+    "file": "src/code/mod.rs",
+    "source": "documentation-pass",
+    "rule": "stale-doc-comment",
+    "target": "code"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "The code module header describes C# navigation alone.",
+  "consequence": null,
+  "evidence": "The module now exposes a Python extractor through syntax_py, and it also exposes the TypeScript extractor through syntax_ts.",
+  "fix": "Remove the language-specific header and retain the explanation of the separate pipeline and original byte offsets.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

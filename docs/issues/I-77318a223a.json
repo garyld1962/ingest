@@ -1,0 +1,23 @@
+{
+  "id": "I-77318a223a",
+  "fingerprint": {
+    "file": "src/code/model.rs",
+    "source": "concept/api-contract",
+    "rule": "breaking-interface-change",
+    "target": "Language"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "The new variant breaks exhaustive matches in Rust clients.",
+  "consequence": null,
+  "evidence": "The library exports code::model::Language as a public enum. A client matching Csharp and Typescript exhaustively now fails to compile, even when its repository contains only those languages. Each additional language will repeat this break.",
+  "fix": "Keep the required Python variant, document the Rust source compatibility change and mark Language #[non_exhaustive] in the same breaking release so clients add a fallback arm once. Keep the specified wire versions.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "I-cd7db5b65d",
+  "fingerprint": {
+    "file": "src/code/semantic.rs",
+    "source": "concept/maintainability",
+    "rule": "restating-doc-comment",
+    "target": "src/code/semantic.rs"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Dismissed",
+  "summary": "The helper comments repeat their signatures.",
+  "consequence": null,
+  "evidence": "language_fingerprint at 31 repeats both argument names. The opening of invoke at 224\u2013225 lists the steps shown by the command, exchange and validation calls. The later pipe deadlock explanation gives the reason for concurrent I/O.",
+  "fix": "Remove the opening summaries and keep the explanations of the Python exception and pipe handling.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

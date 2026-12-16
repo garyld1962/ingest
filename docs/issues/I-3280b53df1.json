@@ -1,0 +1,23 @@
+{
+  "id": "I-3280b53df1",
+  "fingerprint": {
+    "file": "src/code/syntax_py.rs",
+    "source": "concept/resilience",
+    "rule": "resilience-other",
+    "target": "collect_ends"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "A deeply nested Python expression can overflow the stack and abort indexing for every language.",
+  "consequence": null,
+  "evidence": "A long left-associated addition chain creates a nested binary expression for each operator. collect_ends keeps a Rust stack frame and cursor for every level before parse_python checks for syntax errors. Extractor.visit also recurses through the same tree. Stack exhaustion aborts the process before the CLI can return CODE_INDEX_ERROR.",
+  "fix": "Walk with an explicit stack, or check depth iteratively before any recursive pass and return a path-specific error when the safe depth is exceeded. Exercise a long addition chain in a subprocess test.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

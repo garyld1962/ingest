@@ -1,0 +1,24 @@
+{
+  "id": "I-8fb5e867ac",
+  "fingerprint": {
+    "file": "tests/code_py_syntax.rs",
+    "source": "concept/tests",
+    "rule": "unlisted-case-gap",
+    "target": "test_tc_5_byte_coordinates"
+  },
+  "level": "low",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "The Python tests do not verify class chunk strategies or owners independently.",
+  "consequence": null,
+  "evidence": "TC-1 concatenates chunk text and TC-5 hashes the returned strategy and owner. Labeling a class header as type_context would preserve both checks while losing the header distinction.",
+  "fix": "Add a class fixture with a field and method and assert the exact type_header, type_context and symbol slices with their expected owner IDs.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

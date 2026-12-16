@@ -1,0 +1,24 @@
+{
+  "id": "I-c56b6a428e",
+  "fingerprint": {
+    "file": "src/code/semantic.rs",
+    "source": "documentation-pass",
+    "rule": "stale-doc-comment",
+    "target": "analyze"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "The analyze comment describes a Python adapter that does not exist.",
+  "consequence": null,
+  "evidence": "invoke rejects Python because it has no semantic adapter. The python-adapter origin is a diagnostic label assigned by analyze and does not identify an adapter that ran.",
+  "fix": "Describe the Python value as a diagnostic label for an unsupported language.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

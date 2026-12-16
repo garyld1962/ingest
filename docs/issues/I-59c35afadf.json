@@ -1,0 +1,24 @@
+{
+  "id": "I-59c35afadf",
+  "fingerprint": {
+    "file": "tests/code_py_syntax.rs",
+    "source": "concept/tests",
+    "rule": "listed-case-unproven",
+    "target": "test_tc_6_chunk_limits_and_recovery"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "TC-6 allows a split to skip a statement ending exactly at the byte limit.",
+  "consequence": null,
+  "evidence": "The first asserted statement ends at byte 3 under a limit of 4. Changing the fitting condition from <= to < preserves that assertion. A statement ending exactly at byte 4 could then be labeled text_split while the text and size checks still pass.",
+  "fix": "Add a four-byte statement followed by another statement and assert that the first chunk ends at byte 4 with strategy syntax_split.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

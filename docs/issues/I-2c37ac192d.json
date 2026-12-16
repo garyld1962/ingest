@@ -1,0 +1,23 @@
+{
+  "id": "I-2c37ac192d",
+  "fingerprint": {
+    "file": "tests/code_py_syntax.rs",
+    "source": "concept/tests",
+    "rule": "listed-case-unproven",
+    "target": "test_tc_10_byte_contract"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Fixed",
+  "summary": "TC-10 accepts missing module and type requirement citations.",
+  "consequence": null,
+  "evidence": "The test searches the entire file for a single Serves FR- substring. Deleting the module citation leaves the Extractor citation, and deleting the type citation leaves the module citation. A one-line module comment with no explanation also passes.",
+  "fix": "Check each documentation block separately for its own citation and check the module and parser explanations independently.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": "96d0032",
+  "duplicate_of": null,
+  "notes": []
+}

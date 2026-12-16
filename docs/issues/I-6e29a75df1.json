@@ -1,0 +1,23 @@
+{
+  "id": "I-6e29a75df1",
+  "fingerprint": {
+    "file": "docs/prds/ingest-code-python/AERS.md",
+    "source": "plan-alignment",
+    "rule": "unplanned-change",
+    "target": "docs/prds/ingest-code-python/AERS.md"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "The reviewed range changes the acceptance matrix outside the task write scopes.",
+  "consequence": null,
+  "evidence": "Commit ae932d4 expands TC-7 in AERS.md, which none of the three tasks lists in its write scope. Task 1 authorizes implementing the import behavior and its tests.",
+  "fix": "Record the acceptance-matrix amendment as an approved plan amendment in the baseline used for the implementation review, or remove it from the implementation range.",
+  "first_seen": "ingest-code-python--20261216T122655Z",
+  "sightings": [
+    "ingest-code-python--20261216T122655Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}
