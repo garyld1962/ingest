@@ -1,0 +1,36 @@
+{
+  "id": "ingest-code-rust--20261216T165207Z/documentation-pass/r1",
+  "stage": "Documentation pass",
+  "round": 1,
+  "outcome": "Needs changes",
+  "incomplete_reviewers": [],
+  "skipped_optional_reviewers": [],
+  "inspected": [
+    "src/bin/ingest-code.rs",
+    "src/code/index.rs",
+    "src/code/mod.rs",
+    "src/code/model.rs",
+    "src/code/query.rs",
+    "src/code/scan.rs",
+    "src/code/semantic.rs",
+    "src/code/syntax_rs.rs",
+    "tests/code_cli.rs",
+    "tests/code_index.rs",
+    "tests/code_rs_syntax.rs",
+    "tests/code_semantic.rs"
+  ],
+  "not_verified": [],
+  "considered_rejected": [],
+  "findings": [
+    "F-33",
+    "F-34",
+    "F-35"
+  ],
+  "absence_claims": [
+    {
+      "surface": "comment_ids.py",
+      "claim": "The plan comment scan exited successfully and listed no remaining identifiers."
+    }
+  ],
+  "schema_version": 5
+}

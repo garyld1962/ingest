@@ -1,0 +1,28 @@
+{
+  "id": "ingest-code-rust--20261216T165207Z/plan-alignment/r1",
+  "stage": "Plan alignment",
+  "round": 1,
+  "outcome": "Needs changes",
+  "incomplete_reviewers": [],
+  "skipped_optional_reviewers": [],
+  "inspected": [
+    "Compared the three task specifications in docs/prds/ingest-code-rust/execution with the requested commit range.",
+    "Traced Rust declarations, byte ranges, chunks, imports, and relationship extraction against the pinned tree-sitter grammar and parser tests.",
+    "Reviewed scanner inputs, index invalidation and transaction order, semantic dispatch, and the related index and semantic tests.",
+    "Reviewed CLI help, offline test fixtures, reverse relationship selection, and metadata selection before sampling."
+  ],
+  "not_verified": [
+    "Acceptance commands and the new parser edge cases were not run during this static review."
+  ],
+  "considered_rejected": [
+    "Cargo.lock records the pinned dependency and falls under the lock-file exclusion.",
+    "The AERS and Task 3 edits came from the authorized pre-run amendment in 70185ca0ee9d11ddaf53a4993e262edb98d0d6fb.",
+    "The execution ledger records completion as required by the execute-plan workflow.",
+    "The changed Documentation Comments follow the plan's explicit documentation scope."
+  ],
+  "findings": [
+    "F-36"
+  ],
+  "absence_claims": [],
+  "schema_version": 5
+}

@@ -1,0 +1,81 @@
+{
+  "id": "ingest-code-rust--20261216T165207Z/prd-acceptance/r1",
+  "stage": "PRD acceptance",
+  "round": 1,
+  "outcome": "Needs changes",
+  "incomplete_reviewers": [],
+  "skipped_optional_reviewers": [],
+  "inspected": [
+    "Branch feat/ingest-code-rust at aa1b191f8396e65480900f018c6079b605ee837a was checked against AERS.md, PRD.md and ONTOLOGY.md.",
+    "Cargo.lock and Cargo.toml define a stable Rust CLI with Rust integration tests and bundled SQLite, and the .NET helper tests run separately without an application HTTP port.",
+    "Cargo binary build, rustfmt, Clippy, Roslyn builds and all three runtime probes exited 0.",
+    "The full Cargo test suite and all eight Roslyn tests exited 0 with local sockets available.",
+    "AC-01 is unmet because the mixed-language byte fixture and repository gates pass but TC-31 and TC-46 fail for additional valid Rust inputs.",
+    "TC-23 is met: Nested declarations have their expected kinds in test_tc_23_direct_items.",
+    "TC-24 is met: Excluded declarations produce no Symbols in test_tc_24_exclusions.",
+    "TC-25 is met: Independent SHA-256 vectors validate Rust logical and occurrence IDs in test_tc_25_identity.",
+    "TC-26 is met: Attached attributes, comments and visibility preserve exact item ranges in test_tc_26_attributes.",
+    "TC-27 is met: BOM, CRLF and Unicode preserve all six byte coordinates in test_tc_27_raw_coordinates.",
+    "TC-28 is met: Limits of three and four, empty source and malformed source behave as specified in test_tc_28_splits.",
+    "TC-29 is met: Verbatim simple, grouped, relative, glob and public imports remain whole and unowned in test_tc_29_verbatim_imports.",
+    "TC-30 is met: Oversized nested imports have independently checked empty-owner identities in test_tc_30_local_imports.",
+    "TC-31 is unmet: The named candidate fixtures pass, but a CLI probe shows the visitor omits a generic function used as an argument and a call in an array length.",
+    "TC-32 is met: All 4,096 call and read ranges across 2,048 CRLF lines pass test_tc_32_large_body and range lookup uses partition_point over a single line table.",
+    "TC-33 is met: All 1,536 nested calls and the deepest reference pass test_tc_33_nested_calls on the ordinary test stack.",
+    "TC-34 is met: The parser documentation describes byte fidelity, candidate limits and errors in test_tc_34_docs.",
+    "TC-35 is met: Extractor comment checks pass in test_tc_35_comment_policy.",
+    "TC-36 is met: The old Rust parser stamp invalidates and reparses once in test_tc_36_pre_rust_stamp_invalidates_once.",
+    "TC-37 is met: The mixed crate fixture verifies raw bytes, hashes, renames and deletions in a single SQLite snapshot in test_tc_37_mixed_crate_preserves_source_and_replaces_rows.",
+    "TC-38 is met: Both generated modes and config-only input match the exact source and hash expectations in the two TC-38 index tests.",
+    "TC-39 is met: Each Rust config edit invalidates one freshness path and reuses syntax while refreshing enabled analysis in the two TC-39 index tests.",
+    "TC-40 is met: Invalid UTF-8 leaves the stored files and state unchanged in test_tc_40_invalid_rust_preserves_files_and_state.",
+    "TC-41 is met: Status transitions and independent peer-language analyses pass test_tc_41_rust_analysis_follows_settings_and_source_presence.",
+    "TC-42 is met: Rust helper isolation and the other compiler helper requests pass the two TC-42 semantic tests.",
+    "TC-43 is met: Four-language offline status, capabilities, outline, search, symbol and method lookup and context pass test_tc_43_four_language_navigation.",
+    "TC-44 is met: Both semantic flag orders and the v2 error paths pass test_tc_44_rust_modes_and_errors.",
+    "TC-45 is met: Direct queries widen equal logical IDs within each selected file in test_tc_45_rust_widens_cfg_variants_within_each_path.",
+    "TC-46 is unmet: The named direct-edge and nested-call fixtures pass, but valid same-file direct uses return empty reference and caller lists in the expanded CLI probe.",
+    "TC-47 is met: Ambiguous, non-local, qualified and receiver targets do not reverse-match or expand context in test_tc_47_rust_rejects_ambiguous_and_nonlocal_targets.",
+    "TC-48 is met: The selected call and aggregate counts remain correct with more than 100 relationships in test_tc_48_rust_selection_precedes_sampling.",
+    "OC-01 is met: Language::Rust serializes once as the rust capability key in test_tc_41_rust_analysis_follows_settings_and_source_presence.",
+    "OC-02 is met: A duplicate lib.rs insert into files raises SQLite IntegrityError and Cargo inputs are hash-only in TC-38.",
+    "OC-03 is met: Independent occurrence-ID vectors in TC-25 distinguish repeated declarations and identical declarations in another path.",
+    "OC-04 is met: Independent empty-owner range hashes in TC-30 distinguish three text-identical imports at different offsets.",
+    "OC-05 is met: A CLI fixture with factory()() retains two distinct Rust relationship keys with the same starting offset.",
+    "OC-06 is met: A duplicate singleton state insert raises SQLite IntegrityError and the Rust analysis occupies one typed map entry in TC-41.",
+    "OC-07 is met: Rust source eligibility excludes the wrong suffixes in TC-38.",
+    "OC-08 is met: TC-38 confirms target-parent handling, ignored paths and hidden-directory exclusion with both generated settings.",
+    "OC-09 is met: TC-38 verifies the raw, exact Cargo input keys and their separation from source and project data.",
+    "OC-10 is met: TC-23 and TC-24 verify the direct Rust declarations and excluded declarations.",
+    "OC-11 is met: TC-25 verifies scope and token normalization with independent NUL-separated hash vectors.",
+    "OC-12 is met: TC-26 and TC-27 verify both Rust Symbol ranges using exact source bytes and coordinates.",
+    "OC-13 is met: TC-29 and TC-30 verify complete unowned use declarations, including ones over the byte limit.",
+    "OC-14 is unmet: The CLI probe omits two required Rust Relationship records even though TC-31 verifies unresolved metadata on the emitted records.",
+    "OC-15 is met: TC-45 and TC-47 verify file-local widening and bare, unique reverse candidates.",
+    "OC-16 is met: TC-41 and TC-42 verify analysis states without compiler facts or fingerprints.",
+    "OC-17 is met: TC-48 verifies Rust labels on relationships and diagnostics while Rust contributes no projects or semantic declarations and TC-42 preserves helper protocol v1.",
+    "OC-18 is met: TC-43 and TC-44 verify working offline syntax lookup with disabled and unavailable Rust analysis.",
+    "OC-19 is met: TC-32 and TC-33 verify large and deeply nested input, and syntax_rs.rs uses Vec worklists and partition_point on one line table.",
+    "OC-20 is met: A CLI probe verified all nine prior-state and resulting-state combinations, default mode from all three prior states and preservation after an invalid UTF-8 update.",
+    "The temporality row defines only the snapshot at commit and explicitly retains no history, so it has no interval history test."
+  ],
+  "not_verified": [
+    "Compiler-confirmed Rust relationships are deferred until a later milestone approves a Rust Semantic Helper."
+  ],
+  "considered_rejected": [
+    "The initial Roslyn exceptions came from sandbox restrictions on local test sockets, and the same tests passed when rerun with local sockets available."
+  ],
+  "findings": [
+    "F-37",
+    "F-38",
+    "F-39",
+    "F-40"
+  ],
+  "absence_claims": [
+    {
+      "surface": "CLI references transform, callers size and callees f on the inspected lib.rs fixture",
+      "claim": "No reference candidate is returned for transform and no call candidate is returned for size."
+    }
+  ],
+  "schema_version": 5
+}

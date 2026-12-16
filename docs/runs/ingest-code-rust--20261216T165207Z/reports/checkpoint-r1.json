@@ -1,0 +1,20 @@
+{
+  "id": "ingest-code-rust--20261216T165207Z/checkpoint/r1",
+  "stage": "Checkpoint",
+  "round": 1,
+  "outcome": "Approve",
+  "incomplete_reviewers": [],
+  "skipped_optional_reviewers": [],
+  "inspected": [
+    "I ran ingest-code index --no-semantic on a disposable fixture outside the repository and found all four subtotal declarations in one snapshot across Rust, C#, TypeScript and Python.",
+    "The Rust context matched bytes 7 through 52 of lib.rs after a UTF-8 comment and CRLF line ending.",
+    "Both callers and callees reported subtotal(4) as an unresolved syntax candidate with a null target ID."
+  ],
+  "not_verified": [
+    "I did not exercise optional semantic helpers."
+  ],
+  "considered_rejected": [],
+  "findings": [],
+  "absence_claims": [],
+  "schema_version": 5
+}
