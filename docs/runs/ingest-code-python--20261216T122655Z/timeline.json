@@ -1,0 +1,247 @@
+{
+ "run": "ingest-code-python--20261216T122655Z",
+ "spans": [
+  {
+   "what": "agent for prd-validation",
+   "model": "gpt-6.3-astra",
+   "from": 1797424015.8378186,
+   "seconds": 48.1
+  },
+  {
+   "what": "agent for contract-lint",
+   "model": "gpt-6.3-astra",
+   "from": 1797424064.1184938,
+   "seconds": 29.5
+  },
+  {
+   "what": "Implementer of task 1, attempt 1",
+   "model": "gpt-6.3-astra",
+   "from": 1797424093.7408469,
+   "seconds": 208.5
+  },
+  {
+   "what": "check of task 1",
+   "seconds": 9.6
+  },
+  {
+   "what": "Implementer of task 1, attempt 2",
+   "model": "gpt-6.3-astra",
+   "from": 1797424312.0015345,
+   "seconds": 77.5
+  },
+  {
+   "what": "check of task 1",
+   "seconds": 3.8
+  },
+  {
+   "what": "Implementer of task 2, attempt 1",
+   "model": "gpt-6.3-astra",
+   "from": 1797424393.5391107,
+   "seconds": 232.9
+  },
+  {
+   "what": "check of task 2",
+   "seconds": 8.2
+  },
+  {
+   "what": "Implementer of task 2, attempt 2",
+   "model": "gpt-6.3-astra",
+   "from": 1797424634.8870609,
+   "seconds": 58.5
+  },
+  {
+   "what": "check of task 2",
+   "seconds": 4.0
+  },
+  {
+   "what": "Implementer of task 3, attempt 1",
+   "model": "gpt-6.3-astra",
+   "from": 1797424697.639216,
+   "seconds": 222.4
+  },
+  {
+   "what": "check of task 3",
+   "seconds": 6.6
+  },
+  {
+   "what": "Checkpoint checks, round 1",
+   "seconds": 33.0
+  },
+  {
+   "what": "review of checkpoint",
+   "model": [
+    "gpt-6.3-astra"
+   ],
+   "from": 1797424973.2179854,
+   "seconds": 60.3
+  },
+  {
+   "what": "review of domain-review",
+   "model": [
+    "gpt-6.3-astra"
+   ],
+   "from": 1797424980.858837,
+   "seconds": 314.8
+  },
+  {
+   "what": "agent for documentation-pass",
+   "model": "the session's own",
+   "from": 1797425296.0091035,
+   "seconds": 98.9
+  },
+  {
+   "what": "check of the Documentation pass's commit",
+   "seconds": 35.1
+  },
+  {
+   "what": "review of documentation-pass",
+   "model": [
+    "gpt-6.2-sol"
+   ],
+   "from": 1797425437.6052604,
+   "seconds": 86.9
+  },
+  {
+   "what": "review of plan-alignment",
+   "model": [
+    "gpt-6.2-sol"
+   ],
+   "from": 1797425446.3208992,
+   "seconds": 86.6
+  },
+  {
+   "what": "review of prd-acceptance",
+   "model": [
+    "gpt-6.2-sol"
+   ],
+   "from": 1797425458.5845082,
+   "seconds": 128.9
+  },
+  {
+   "what": "review of judging",
+   "model": [
+    "gpt-6.2-sol"
+   ],
+   "from": 1797425587.767893,
+   "seconds": 116.3
+  },
+  {
+   "what": "review of judging-second-pass",
+   "model": [
+    "gpt-6.2-sol"
+   ],
+   "from": 1797425704.3043587,
+   "seconds": 95.5
+  },
+  {
+   "what": "agent for fix of F-4",
+   "model": "gpt-6.2-sol",
+   "from": 1797425800.1613173,
+   "seconds": 179.7
+  },
+  {
+   "what": "proof of the fix of F-4",
+   "seconds": 12.7
+  },
+  {
+   "what": "agent for fix of F-23",
+   "model": "gpt-6.2-sol",
+   "from": 1797425992.783908,
+   "seconds": 39.2
+  },
+  {
+   "what": "proof of the fix of F-23",
+   "seconds": 0.1
+  },
+  {
+   "what": "agent for fix of F-3",
+   "model": "gpt-6.2-sol",
+   "from": 1797426032.306056,
+   "seconds": 94.8
+  },
+  {
+   "what": "proof of the fix of F-3",
+   "seconds": 9.6
+  },
+  {
+   "what": "agent for fix of F-19",
+   "model": "gpt-6.2-sol",
+   "from": 1797426136.9006188,
+   "seconds": 111.8
+  },
+  {
+   "what": "proof of the fix of F-19",
+   "seconds": 0.1
+  },
+  {
+   "what": "agent for fix of F-25",
+   "model": "gpt-6.2-sol",
+   "from": 1797426248.9871218,
+   "seconds": 100.3
+  },
+  {
+   "what": "proof of the fix of F-25",
+   "seconds": 6.4
+  },
+  {
+   "what": "agent for fix of F-15",
+   "model": "gpt-6.2-sol",
+   "from": 1797426355.931017,
+   "seconds": 112.6
+  },
+  {
+   "what": "proof of the fix of F-15",
+   "seconds": 7.3
+  },
+  {
+   "what": "agent for fix of F-16",
+   "model": "gpt-6.2-sol",
+   "from": 1797426476.0235276,
+   "seconds": 86.3
+  },
+  {
+   "what": "proof of the fix of F-16",
+   "seconds": 3.0
+  },
+  {
+   "what": "agent for fix of F-11",
+   "model": "gpt-6.2-sol",
+   "from": 1797426565.5267074,
+   "seconds": 86.7
+  },
+  {
+   "what": "proof of the fix of F-11",
+   "seconds": 4.7
+  },
+  {
+   "what": "agent for fix of F-12",
+   "model": "gpt-6.2-sol",
+   "from": 1797426657.0811117,
+   "seconds": 140.2
+  },
+  {
+   "what": "proof of the fix of F-12",
+   "seconds": 6.6
+  },
+  {
+   "what": "agent for fix of F-13",
+   "model": "gpt-6.2-sol",
+   "from": 1797426804.125935,
+   "seconds": 90.4
+  },
+  {
+   "what": "proof of the fix of F-13",
+   "seconds": 3.9
+  },
+  {
+   "what": "final checks",
+   "seconds": 38.5
+  },
+  {
+   "what": "agent for run-report",
+   "model": "gpt-6.2-sol",
+   "from": 1797426946.8140175,
+   "seconds": 76.0
+  }
+ ]
+}
