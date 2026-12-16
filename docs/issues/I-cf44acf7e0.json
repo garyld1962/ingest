@@ -1,0 +1,23 @@
+{
+  "id": "I-cf44acf7e0",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/correctness",
+    "rule": "silent-wrong-answer",
+    "target": "Extractor.visit"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "Tuple struct destructuring assignments add a false call and false reads.",
+  "consequence": null,
+  "evidence": "In struct Pair(i32,i32); fn split(p: Pair) { let (a,b); Pair(a,b) = p; }, the grammar parses the assignment left side as an expression. Pair(a,b) is a call_expression in that position. The visitor emits a call to Pair despite the destination flag, then clears that flag at line 395 and reports reads of a and b. Only p is read.",
+  "fix": "Recognize tuple struct destructuring in assignment destinations and propagate destination status to the assignees. Preserve evaluated calls inside index expressions and dereferences.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

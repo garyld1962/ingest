@@ -15,7 +15,8 @@
   "fix": "Remove the requirement IDs and keep the reasoning that explains the behavior.",
   "first_seen": "ingest-code-python--20261216T122655Z",
   "sightings": [
-    "ingest-code-python--20261216T122655Z"
+    "ingest-code-python--20261216T122655Z",
+    "ingest-code-rust--20261216T165207Z"
   ],
   "fixed_by": null,
   "duplicate_of": null,

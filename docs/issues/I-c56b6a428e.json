@@ -9,14 +9,15 @@
   "level": "high",
   "level_set_by": "run",
   "state": "Deferred",
-  "summary": "The analyze comment describes a Python adapter that does not exist.",
+  "summary": "The analyze comment describes an adapter for Rust and Python.",
   "consequence": null,
-  "evidence": "invoke rejects Python because it has no semantic adapter. The python-adapter origin is a diagnostic label assigned by analyze and does not identify an adapter that ran.",
-  "fix": "Describe the Python value as a diagnostic label for an unsupported language.",
+  "evidence": "invoke returns before launching a process because Rust and Python have no adapter. The origin field carries a language-specific diagnostic label even in that case.",
+  "fix": "Describe origin as a language-specific diagnostic label that is present even when no adapter exists.",
   "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
   "first_seen": "ingest-code-python--20261216T122655Z",
   "sightings": [
-    "ingest-code-python--20261216T122655Z"
+    "ingest-code-python--20261216T122655Z",
+    "ingest-code-rust--20261216T165207Z"
   ],
   "fixed_by": null,
   "duplicate_of": null,

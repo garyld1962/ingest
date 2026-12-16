@@ -1,0 +1,24 @@
+{
+  "id": "I-a38b29e141",
+  "fingerprint": {
+    "file": "src/code/query.rs",
+    "source": "concept/architecture",
+    "rule": "parallel-implementation",
+    "target": "syntax_only"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Query and semantic code maintain separate lists of languages without adapters.",
+  "consequence": null,
+  "evidence": "semantic.rs:33 and 243\u2013244 classify Python and Rust independently for fingerprinting and invocation. The query predicate repeats the pair as strings. Adding an adapter could leave relationship merging and reverse lookup using the old classification.",
+  "fix": "Define adapter availability once on Language and use it for query selection and semantic dispatch. Derive the language from the indexed path where needed.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

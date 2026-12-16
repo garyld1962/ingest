@@ -423,6 +423,107 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-40"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-05c276ac20"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-12a1c5b52e"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-1fa4ca0a95"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-372317ba1c"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3a4701c7da"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3bd678eb5d"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3c3cbc001e"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3ebc806447"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-42f1c92b50"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-51ae836560"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-538ede63ce"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-5a8e5a30a0"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-607e68bd9c"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-651eb37efc"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-682c0b9df5"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-6ab87e1cb2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-7216546c4a"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-77318a223a"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9051760a5f"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9547a4adc7"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-96ae0a7a0d"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9843901502"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9950893484"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-a38b29e141"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-a6e21e330a"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-c56b6a428e"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-c696dd367a"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-cf44acf7e0"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-db547438de"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-df5a33af50"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-e589c943b6"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-eed81e0dfa"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-f20630e59f"
+        }
       ]
     },
     {
@@ -699,6 +800,9 @@
       ],
       "trackedIssue": [
         {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-12a1c5b52e"
+        },
+        {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-1fa4ca0a95"
         },
         {
@@ -708,10 +812,46 @@
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-2b2bd35cc1"
         },
         {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-372317ba1c"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3a4701c7da"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3bd678eb5d"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-42f1c92b50"
+        },
+        {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-4f72e2bca0"
         },
         {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-51ae836560"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-538ede63ce"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-5a8e5a30a0"
+        },
+        {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-5c79a04c48"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-607e68bd9c"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-651eb37efc"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-682c0b9df5"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-6ab87e1cb2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-7216546c4a"
         },
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-77318a223a"
@@ -723,7 +863,46 @@
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-875bddcb1b"
         },
         {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9051760a5f"
+        },
+        {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-91dd71c5da"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9547a4adc7"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-96ae0a7a0d"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9843901502"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9950893484"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-a6e21e330a"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-c696dd367a"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-cf44acf7e0"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-db547438de"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-df5a33af50"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-e589c943b6"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-eed81e0dfa"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-f20630e59f"
         },
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-f2b9ad44ad"
@@ -887,6 +1066,9 @@
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3c3cbc001e"
         },
         {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3ebc806447"
+        },
+        {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-4f72e2bca0"
         },
         {
@@ -899,7 +1081,13 @@
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-875bddcb1b"
         },
         {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9051760a5f"
+        },
+        {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-91dd71c5da"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9547a4adc7"
         },
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-c56b6a428e"
@@ -1043,6 +1231,9 @@
         },
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-8a5d33ff37"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-a38b29e141"
         },
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-deb6ac4542"
@@ -6536,6 +6727,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-1"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-7216546c4a"
+        }
       ]
     },
     {
@@ -6557,6 +6753,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-2"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-a6e21e330a"
         }
       ]
     },
@@ -6580,6 +6781,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-3"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-cf44acf7e0"
+        }
       ]
     },
     {
@@ -6601,6 +6807,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-4"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-96ae0a7a0d"
         }
       ]
     },
@@ -6625,6 +6836,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-5"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-372317ba1c"
+        }
       ]
     },
     {
@@ -6647,6 +6863,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-6"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3a4701c7da"
         }
       ]
     },
@@ -6671,6 +6892,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-7"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-51ae836560"
+        }
       ]
     },
     {
@@ -6693,6 +6919,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-8"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-c696dd367a"
         }
       ]
     },
@@ -6717,6 +6948,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-9"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-607e68bd9c"
+        }
       ]
     },
     {
@@ -6739,6 +6975,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-10"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-651eb37efc"
         }
       ]
     },
@@ -6763,6 +7004,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-11"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-a38b29e141"
+        }
       ]
     },
     {
@@ -6786,6 +7032,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-12"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9051760a5f"
+        }
       ]
     },
     {
@@ -6807,6 +7058,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-13"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9843901502"
         }
       ]
     },
@@ -6830,6 +7086,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-14"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-f20630e59f"
+        }
       ]
     },
     {
@@ -6852,6 +7113,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-15"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-5a8e5a30a0"
+        }
       ]
     },
     {
@@ -6873,6 +7139,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-16"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9950893484"
         }
       ]
     },
@@ -6897,6 +7168,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-17"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9547a4adc7"
+        }
       ]
     },
     {
@@ -6918,6 +7194,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-18"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3ebc806447"
         }
       ]
     },
@@ -6942,6 +7223,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-19"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-682c0b9df5"
+        }
       ]
     },
     {
@@ -6964,6 +7250,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-20"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-e589c943b6"
         }
       ]
     },
@@ -6988,6 +7279,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-21"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-eed81e0dfa"
+        }
       ]
     },
     {
@@ -7009,6 +7305,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-22"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-db547438de"
         }
       ]
     },
@@ -7055,6 +7356,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-24"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-6ab87e1cb2"
+        }
       ]
     },
     {
@@ -7077,6 +7383,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-25"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-538ede63ce"
         }
       ]
     },
@@ -7165,6 +7476,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-29"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-12a1c5b52e"
         }
       ]
     },
@@ -7325,6 +7641,11 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-35"
         }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-42f1c92b50"
+        }
       ]
     },
     {
@@ -7346,6 +7667,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-36"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-df5a33af50"
         }
       ]
     },
@@ -7388,6 +7714,11 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-37"
+        }
+      ],
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3bd678eb5d"
         }
       ]
     },
@@ -7507,119 +7838,204 @@
       "@type": "Defect",
       "key": "F-1",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-7216546c4a"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-2",
       "@type": "Defect",
       "key": "F-2",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-a6e21e330a"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-3",
       "@type": "Defect",
       "key": "F-3",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-cf44acf7e0"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-4",
       "@type": "Defect",
       "key": "F-4",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-96ae0a7a0d"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-22",
       "@type": "Defect",
       "key": "F-22",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-db547438de"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-29",
       "@type": "Defect",
       "key": "F-29",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-12a1c5b52e"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-36",
       "@type": "Defect",
       "key": "F-36",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-df5a33af50"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-37",
       "@type": "Defect",
       "key": "F-37",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3bd678eb5d"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-13",
       "@type": "Defect",
       "key": "F-13",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9843901502"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-14",
       "@type": "Defect",
       "key": "F-14",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-f20630e59f"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-15",
       "@type": "Defect",
       "key": "F-15",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-5a8e5a30a0"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-16",
       "@type": "Defect",
       "key": "F-16",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9950893484"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-18",
       "@type": "Defect",
       "key": "F-18",
       "severity": "high",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3ebc806447"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-17",
       "@type": "Defect",
       "key": "F-17",
       "severity": "medium",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9547a4adc7"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-19",
       "@type": "Defect",
       "key": "F-19",
       "severity": "medium",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-682c0b9df5"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-20",
       "@type": "Defect",
       "key": "F-20",
       "severity": "medium",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-e589c943b6"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-21",
       "@type": "Defect",
       "key": "F-21",
       "severity": "medium",
-      "outcome": "fix candidate"
+      "outcome": "fix candidate",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-eed81e0dfa"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-32",
@@ -7638,70 +8054,120 @@
       "@type": "Defect",
       "key": "F-11",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-a38b29e141"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-5",
       "@type": "Defect",
       "key": "F-5",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-372317ba1c"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-6",
       "@type": "Defect",
       "key": "F-6",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3a4701c7da"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-7",
       "@type": "Defect",
       "key": "F-7",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-51ae836560"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-8",
       "@type": "Defect",
       "key": "F-8",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-c696dd367a"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-9",
       "@type": "Defect",
       "key": "F-9",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-607e68bd9c"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-10",
       "@type": "Defect",
       "key": "F-10",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-651eb37efc"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-24",
       "@type": "Defect",
       "key": "F-24",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-6ab87e1cb2"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-25",
       "@type": "Defect",
       "key": "F-25",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-538ede63ce"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-12",
       "@type": "Defect",
       "key": "F-12",
       "severity": "medium",
-      "outcome": "record"
+      "outcome": "record",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9051760a5f"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-33",
@@ -7732,7 +8198,12 @@
       "@type": "Defect",
       "key": "F-35",
       "severity": "high",
-      "outcome": "drop"
+      "outcome": "drop",
+      "issue": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-42f1c92b50"
+        }
+      ]
     },
     {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-30",
@@ -8014,7 +8485,7 @@
       "@type": "TrackedIssue",
       "key": "I-05c276ac20",
       "status": "Deferred",
-      "summary": "Comments repeat behavior visible in the code.",
+      "summary": "The Commands comment repeats command dispatch behavior.",
       "severity": "high",
       "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
       "files": [
@@ -8042,6 +8513,17 @@
       "severity": "medium",
       "files": [
         "tests/code_py_syntax.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-12a1c5b52e",
+      "@type": "TrackedIssue",
+      "key": "I-12a1c5b52e",
+      "status": "Needs decision",
+      "summary": "Rust call queries miss calls in array length expressions.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_rs.rs"
       ]
     },
     {
@@ -8169,6 +8651,18 @@
       ]
     },
     {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-372317ba1c",
+      "@type": "TrackedIssue",
+      "key": "I-372317ba1c",
+      "status": "Deferred",
+      "summary": "The Rust parser repeats the minimum chunk size rule.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3988b135fc",
       "@type": "TrackedIssue",
       "key": "I-3988b135fc",
@@ -8177,6 +8671,29 @@
       "severity": "high",
       "files": [
         "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3a4701c7da",
+      "@type": "TrackedIssue",
+      "key": "I-3a4701c7da",
+      "status": "Deferred",
+      "summary": "The Rust extractor copies the Python line index and coordinate calculation.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3bd678eb5d",
+      "@type": "TrackedIssue",
+      "key": "I-3bd678eb5d",
+      "status": "Needs decision",
+      "summary": "Rust navigation misses direct candidates required by the linked verification cases.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_rs.rs"
       ]
     },
     {
@@ -8191,6 +8708,28 @@
       ]
     },
     {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-3ebc806447",
+      "@type": "TrackedIssue",
+      "key": "I-3ebc806447",
+      "status": "Needs decision",
+      "summary": "TC-42 checks a separate request builder and disables compiler invocation in the fixture.",
+      "severity": "medium",
+      "files": [
+        "tests/code_semantic.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-42f1c92b50",
+      "@type": "TrackedIssue",
+      "key": "I-42f1c92b50",
+      "status": "Dismissed",
+      "summary": "The parse_rust comment repeats the unresolved status of relationships.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-4f72e2bca0",
       "@type": "TrackedIssue",
       "key": "I-4f72e2bca0",
@@ -8199,6 +8738,30 @@
       "severity": "medium",
       "files": [
         "src/code/index.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-51ae836560",
+      "@type": "TrackedIssue",
+      "key": "I-51ae836560",
+      "status": "Deferred",
+      "summary": "A fourth extractor implements the same chunk identity and source slicing rules.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-538ede63ce",
+      "@type": "TrackedIssue",
+      "key": "I-538ede63ce",
+      "status": "Deferred",
+      "summary": "The traversal allocates and frees a Tree-sitter cursor for each visited node.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_rs.rs"
       ]
     },
     {
@@ -8214,6 +8777,17 @@
       ]
     },
     {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-5a8e5a30a0",
+      "@type": "TrackedIssue",
+      "key": "I-5a8e5a30a0",
+      "status": "Needs decision",
+      "summary": "TC-32 checks exact coordinates but cannot detect quadratic prefix scans.",
+      "severity": "medium",
+      "files": [
+        "tests/code_rs_syntax.rs"
+      ]
+    },
+    {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-5c79a04c48",
       "@type": "TrackedIssue",
       "key": "I-5c79a04c48",
@@ -8223,6 +8797,54 @@
       "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
       "files": [
         "src/code/mod.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-607e68bd9c",
+      "@type": "TrackedIssue",
+      "key": "I-607e68bd9c",
+      "status": "Deferred",
+      "summary": "Two parsers construct unresolved syntax candidates independently.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-651eb37efc",
+      "@type": "TrackedIssue",
+      "key": "I-651eb37efc",
+      "status": "Deferred",
+      "summary": "Rust reimplements the Python symbol ID and occurrence rules.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-682c0b9df5",
+      "@type": "TrackedIssue",
+      "key": "I-682c0b9df5",
+      "status": "Deferred",
+      "summary": "Ordinary split tests do not distinguish the last fitting statement from an earlier one.",
+      "severity": "low",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "tests/code_rs_syntax.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-6ab87e1cb2",
+      "@type": "TrackedIssue",
+      "key": "I-6ab87e1cb2",
+      "status": "Deferred",
+      "summary": "Every declaration searches from the root to find its preceding attributes.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_rs.rs"
       ]
     },
     {
@@ -8248,11 +8870,22 @@
       ]
     },
     {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-7216546c4a",
+      "@type": "TrackedIssue",
+      "key": "I-7216546c4a",
+      "status": "Needs decision",
+      "summary": "A repository contributor can exhaust the indexer’s memory with deeply nested Rust declarations.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-77318a223a",
       "@type": "TrackedIssue",
       "key": "I-77318a223a",
       "status": "Needs decision",
-      "summary": "The new variant breaks exhaustive matches in Rust clients.",
+      "summary": "Adding Rust breaks exhaustive matches in downstream Rust crates.",
       "severity": "medium",
       "files": [
         "src/code/model.rs"
@@ -8329,6 +8962,18 @@
       ]
     },
     {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9051760a5f",
+      "@type": "TrackedIssue",
+      "key": "I-9051760a5f",
+      "status": "Deferred",
+      "summary": "The Rust change rewrites an earlier Python test to expect the new parser stamp.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "tests/code_index.rs"
+      ]
+    },
+    {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-91dd71c5da",
       "@type": "TrackedIssue",
       "key": "I-91dd71c5da",
@@ -8338,6 +8983,74 @@
       "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
       "files": [
         "tests/code_index.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9547a4adc7",
+      "@type": "TrackedIssue",
+      "key": "I-9547a4adc7",
+      "status": "Deferred",
+      "summary": "TC-38 depends on a case-sensitive filesystem.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "tests/code_index.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-96ae0a7a0d",
+      "@type": "TrackedIssue",
+      "key": "I-96ae0a7a0d",
+      "status": "Needs decision",
+      "summary": "Comments inside negative patterns can change method identities.",
+      "severity": "medium",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9843901502",
+      "@type": "TrackedIssue",
+      "key": "I-9843901502",
+      "status": "Needs decision",
+      "summary": "TC-27 accepts an enclosing scope truncated to its header.",
+      "severity": "medium",
+      "files": [
+        "tests/code_rs_syntax.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-9950893484",
+      "@type": "TrackedIssue",
+      "key": "I-9950893484",
+      "status": "Needs decision",
+      "summary": "TC-35 ignores block comments and trailing line comments.",
+      "severity": "medium",
+      "files": [
+        "tests/code_rs_syntax.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-a38b29e141",
+      "@type": "TrackedIssue",
+      "key": "I-a38b29e141",
+      "status": "Deferred",
+      "summary": "Query and semantic code maintain separate lists of languages without adapters.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/query.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-a6e21e330a",
+      "@type": "TrackedIssue",
+      "key": "I-a6e21e330a",
+      "status": "Needs decision",
+      "summary": "Generic functions passed as values lose their reference edges.",
+      "severity": "medium",
+      "files": [
+        "src/code/syntax_rs.rs"
       ]
     },
     {
@@ -8368,11 +9081,23 @@
       "@type": "TrackedIssue",
       "key": "I-c56b6a428e",
       "status": "Deferred",
-      "summary": "The analyze comment describes a Python adapter that does not exist.",
+      "summary": "The analyze comment describes an adapter for Rust and Python.",
       "severity": "high",
       "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
       "files": [
         "src/code/semantic.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-c696dd367a",
+      "@type": "TrackedIssue",
+      "key": "I-c696dd367a",
+      "status": "Deferred",
+      "summary": "Rust copies the Python chunk splitting policy.",
+      "severity": "medium",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "src/code/syntax_rs.rs"
       ]
     },
     {
@@ -8387,6 +9112,28 @@
       ]
     },
     {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-cf44acf7e0",
+      "@type": "TrackedIssue",
+      "key": "I-cf44acf7e0",
+      "status": "Needs decision",
+      "summary": "Tuple struct destructuring assignments add a false call and false reads.",
+      "severity": "medium",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-db547438de",
+      "@type": "TrackedIssue",
+      "key": "I-db547438de",
+      "status": "Needs decision",
+      "summary": "Chained calls copy every growing callee prefix into the index.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-deb6ac4542",
       "@type": "TrackedIssue",
       "key": "I-deb6ac4542",
@@ -8398,6 +9145,17 @@
       ]
     },
     {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-df5a33af50",
+      "@type": "TrackedIssue",
+      "key": "I-df5a33af50",
+      "status": "Needs decision",
+      "summary": "The Rust visitor drops generic function-item reads and gives local trait bounds the wrong source.",
+      "severity": "high",
+      "files": [
+        "src/code/syntax_rs.rs"
+      ]
+    },
+    {
       "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-e38f6f427c",
       "@type": "TrackedIssue",
       "key": "I-e38f6f427c",
@@ -8406,6 +9164,18 @@
       "severity": "high",
       "files": [
         "src/code/syntax_py.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-e589c943b6",
+      "@type": "TrackedIssue",
+      "key": "I-e589c943b6",
+      "status": "Deferred",
+      "summary": "The nested module test allows incorrect chunk ownership and missing type_header or type_context labels.",
+      "severity": "low",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "tests/code_rs_syntax.rs"
       ]
     },
     {
@@ -8428,6 +9198,29 @@
       "severity": "medium",
       "files": [
         "src/code/query.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-eed81e0dfa",
+      "@type": "TrackedIssue",
+      "key": "I-eed81e0dfa",
+      "status": "Deferred",
+      "summary": "The positive impl owner fixture only exercises a root struct.",
+      "severity": "low",
+      "reentryCondition": "Reassess when a later run reports the same file, rule and target.",
+      "files": [
+        "tests/code_rs_syntax.rs"
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-f20630e59f",
+      "@type": "TrackedIssue",
+      "key": "I-f20630e59f",
+      "status": "Needs decision",
+      "summary": "Three copies of the first import would pass TC-30.",
+      "severity": "medium",
+      "files": [
+        "tests/code_rs_syntax.rs"
       ]
     },
     {

@@ -9,14 +9,15 @@
   "level": "high",
   "level_set_by": "run",
   "state": "Deferred",
-  "summary": "Comments repeat behavior visible in the code.",
+  "summary": "The Commands comment repeats command dispatch behavior.",
   "consequence": null,
-  "evidence": "Cli describes itself as the top-level arguments and Commands describes itself as the subcommands. Their declarations and clap derives already show both roles.",
-  "fix": "Remove the opening summaries and retain the CLI constraints that explain design choices.",
+  "evidence": "Commands summarizes the index write and the read-only snapshot used by the other commands. The run function shows both paths and explains why indexing takes its own path.",
+  "fix": "Remove the summary above Commands. Keep the rationale on the dispatch function.",
   "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
   "first_seen": "ingest-code-python--20261216T122655Z",
   "sightings": [
-    "ingest-code-python--20261216T122655Z"
+    "ingest-code-python--20261216T122655Z",
+    "ingest-code-rust--20261216T165207Z"
   ],
   "fixed_by": null,
   "duplicate_of": null,

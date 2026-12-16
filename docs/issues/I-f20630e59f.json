@@ -1,0 +1,23 @@
+{
+  "id": "I-f20630e59f",
+  "fingerprint": {
+    "file": "tests/code_rs_syntax.rs",
+    "source": "concept/tests",
+    "rule": "listed-case-unproven",
+    "target": "test_tc_30_local_imports"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "Three copies of the first import would pass TC-30.",
+  "consequence": null,
+  "evidence": "All three expected strings are identical. check_uses derives the expected id from the returned offsets, so repeating the first range and id would hide lost function and method imports.",
+  "fix": "Give each scope a distinct oversized use, or derive each expected start independently from the three occurrences and compare the ranges and ids.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

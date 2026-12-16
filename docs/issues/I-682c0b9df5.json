@@ -1,0 +1,24 @@
+{
+  "id": "I-682c0b9df5",
+  "fingerprint": {
+    "file": "tests/code_rs_syntax.rs",
+    "source": "concept/tests",
+    "rule": "unlisted-case-gap",
+    "target": "test_tc_28_splits"
+  },
+  "level": "low",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Ordinary split tests do not distinguish the last fitting statement from an earlier one.",
+  "consequence": null,
+  "evidence": "The syntax_split fixture fits only the first statement in its initial 16 bytes. Choosing the earliest fitting statement would still preserve the text, size bound and strategy checked here.",
+  "fix": "Add a case with at least two fitting statements and a third beyond the limit. Assert the exact first split offset.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "I-a6e21e330a",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/correctness",
+    "rule": "wrong-compound-condition",
+    "target": "Extractor.visit"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "Generic functions passed as values lose their reference edges.",
+  "consequence": null,
+  "evidence": "In fn f() { consume(convert::<u8>); }, tree-sitter-rust 0.24.2 parses convert::<u8> as generic_function. Its function field holds convert. The visitor sets callee to true for that field even though the generic function is an argument. Line 377 then suppresses the only read of convert.",
+  "fix": "Distinguish a call_expression from a generic_function when setting callee. Propagate the actual call context through generic_function and retain its value reference when used as an argument.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

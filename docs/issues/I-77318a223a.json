@@ -9,13 +9,14 @@
   "level": "medium",
   "level_set_by": "run",
   "state": "Needs decision",
-  "summary": "The new variant breaks exhaustive matches in Rust clients.",
+  "summary": "Adding Rust breaks exhaustive matches in downstream Rust crates.",
   "consequence": null,
-  "evidence": "The library exports code::model::Language as a public enum. A client matching Csharp and Typescript exhaustively now fails to compile, even when its repository contains only those languages. Each additional language will repeat this break.",
-  "fix": "Keep the required Python variant, document the Rust source compatibility change and mark Language #[non_exhaustive] in the same breaking release so clients add a fallback arm once. Keep the specified wire versions.",
+  "evidence": "The library exports ingest::code::model::Language as an exhaustive enum. A client that handles Csharp, Typescript and Python in a match now fails to compile with E0004, even when it indexes only those languages. Each future language addition repeats this break.",
+  "fix": "Keep the required Rust variant. Document the source break for the next incompatible library release and mark Language #[non_exhaustive] in that release so callers handle future variants with a fallback arm.",
   "first_seen": "ingest-code-python--20261216T122655Z",
   "sightings": [
-    "ingest-code-python--20261216T122655Z"
+    "ingest-code-python--20261216T122655Z",
+    "ingest-code-rust--20261216T165207Z"
   ],
   "fixed_by": null,
   "duplicate_of": null,

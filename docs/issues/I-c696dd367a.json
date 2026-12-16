@@ -1,0 +1,24 @@
+{
+  "id": "I-c696dd367a",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/architecture",
+    "rule": "parallel-implementation",
+    "target": "Extractor.chunks"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Rust copies the Python chunk splitting policy.",
+  "consequence": null,
+  "evidence": "syntax_py.rs:251\u2013274 also selects the last fitting syntax boundary, falls back to a UTF-8 boundary and preserves the fallback label. A change to split priority or labels must be implemented twice.",
+  "fix": "Keep boundary discovery in each grammar and share the function that converts ordered boundaries into ranges and strategies.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

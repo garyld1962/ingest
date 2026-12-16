@@ -1,0 +1,23 @@
+{
+  "id": "I-96ae0a7a0d",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/correctness",
+    "rule": "untested-input-assumption",
+    "target": "tokens"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "Comments inside negative patterns can change method identities.",
+  "consequence": null,
+  "evidence": "In impl Buf<{ match 0 { - /*gap*/ 1 => 2, _ => 3 } }> { fn run() {} }, tree-sitter-rust represents the pattern as negative_literal with separate minus and integer tokens. The suffix check copies the entire span, preserving the comment and spaces. Replacing it with -1 changes the qualified name and both IDs despite identical tokens under F6-R.",
+  "fix": "Descend into negative_literal so its punctuation and number are copied separately. Keep string and character literal contents intact.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

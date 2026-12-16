@@ -1,0 +1,23 @@
+{
+  "id": "I-42f1c92b50",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "documentation-pass",
+    "rule": "restating-doc-comment",
+    "target": "src/code/syntax_rs.rs"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Dismissed",
+  "summary": "The parse_rust comment repeats the unresolved status of relationships.",
+  "consequence": null,
+  "evidence": "parse_rust labels relationships as unresolved candidates. The module comment already explains the resolution limit, and candidate explicitly stores resolved: false.",
+  "fix": "Explain at parse_rust why relationships remain candidates so the required parser documentation gives the reader the reason. Keep the syntax-recovery explanation.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

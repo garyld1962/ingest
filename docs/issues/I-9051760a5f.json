@@ -1,0 +1,24 @@
+{
+  "id": "I-9051760a5f",
+  "fingerprint": {
+    "file": "tests/code_index.rs",
+    "source": "concept/architecture",
+    "rule": "shotgun-surgery",
+    "target": "test_tc_14_pre_python_stamp_invalidates_once"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "The Rust change rewrites an earlier Python test to expect the new parser stamp.",
+  "consequence": null,
+  "evidence": "691727ce pinned the stamp ending in python-0.25.0. Commit 65c4e15 added the Rust suffix here and separately checked that same suffix in TC-36 at line 819. Every later grammar addition would require editing both tests. FR-1 requires the new stamp even for a repository without Rust.",
+  "fix": "Keep the historical input and rebuild assertions in TC-14. Compare its rebuilt version with PARSER_VERSION and let TC-36 independently pin the exact suffix for this version.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

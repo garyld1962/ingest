@@ -1,0 +1,24 @@
+{
+  "id": "I-51ae836560",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/architecture",
+    "rule": "parallel-implementation",
+    "target": "Extractor.chunk"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "A fourth extractor implements the same chunk identity and source slicing rules.",
+  "consequence": null,
+  "evidence": "syntax.rs:473, syntax_ts.rs:365 and syntax_py.rs:233 hash the same NUL-separated path, owner, byte offsets and strategy. A format change would require four edits to keep stored IDs consistent.",
+  "fix": "Use a shared chunk constructor that accepts a precomputed range, source, path, owner and strategy.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

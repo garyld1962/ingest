@@ -1,0 +1,23 @@
+{
+  "id": "I-12a1c5b52e",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/requirements",
+    "rule": "partial-delivery",
+    "target": "value_child"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "Rust call queries miss calls in array length expressions.",
+  "consequence": null,
+  "evidence": "FR-5 requires call expressions and excludes type names from references. In const fn size() -> usize { 4 } fn f() { let _: [u8; size()]; }, the grammar places the length expression inside the type field of let_declaration. Rejecting that whole field prevents the visitor from reaching size(), so callees f and callers size both miss the candidate.",
+  "fix": "Needs rework. Visit constant expressions inside types while suppressing type names. Add a test that checks the size() call range and its owner f, with no reference for u8.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

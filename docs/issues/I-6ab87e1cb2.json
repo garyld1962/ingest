@@ -1,0 +1,24 @@
+{
+  "id": "I-6ab87e1cb2",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/performance",
+    "rule": "hidden-quadratic-work",
+    "target": "attribute_start"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Every declaration searches from the root to find its preceding attributes.",
+  "consequence": null,
+  "evidence": "Tree-sitter 0.25.10 implements prev_named_sibling through ts_node__prev_sibling and ts_node_parent in src/node.c. The parent lookup starts at the root even for an item without attributes. Across d nested modules this takes at least d(d\u22121)/2 ancestor steps, roughly 500,000 steps for 1,000 modules.",
+  "fix": "Track the first outer attribute while push_items walks each list forward. Keep it across comments, clear it on other items and pass the start offset in Step::Item.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "I-9843901502",
+  "fingerprint": {
+    "file": "tests/code_rs_syntax.rs",
+    "source": "concept/tests",
+    "rule": "listed-case-unproven",
+    "target": "test_tc_27_raw_coordinates"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "TC-27 accepts an enclosing scope truncated to its header.",
+  "consequence": null,
+  "evidence": "check_range recomputes coordinates from the reported bytes. A range ending at the opening brace still starts with the reported signature. An impl context with this wrong end would pass, as would a missing impl context in this fixture.",
+  "fix": "Assert the exact enclosing list, signatures and complete module and impl slices against the fixture, then check all six coordinates.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

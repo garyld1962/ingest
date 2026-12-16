@@ -1,0 +1,23 @@
+{
+  "id": "I-7216546c4a",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/security",
+    "rule": "unvalidated-input",
+    "target": "Extractor.declarations"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "A repository contributor can exhaust the indexer\u2019s memory with deeply nested Rust declarations.",
+  "consequence": null,
+  "evidence": "Each nested module extends its parent\u2019s qualified name at line 261. Every symbol then copies all enclosing contexts, including each full qualified name. For n nested modules with fixed-length names, the stored name bytes grow cubically while the input grows linearly. The chunk limit leaves these copies unbounded, and update_index clones the parsed file again before writing it.",
+  "fix": "Track the total bytes of metadata before copying enclosing contexts and relationship targets. Return a parse error if a file exceeds the budget so the previous snapshot survives. Test this with a small budget and nested declarations.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

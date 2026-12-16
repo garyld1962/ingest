@@ -1,0 +1,24 @@
+{
+  "id": "I-538ede63ce",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/performance",
+    "rule": "hot-loop-allocation",
+    "target": "Extractor.collect_ends_and_imports"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "The traversal allocates and frees a Tree-sitter cursor for each visited node.",
+  "consequence": null,
+  "evidence": "Line 113 creates a cursor even for leaves. Line 385 repeats this for the expression traversal and line 457 for compound tokens. In Tree-sitter 0.25.10, ts_tree_cursor_new starts with zero capacity and ts_tree_cursor_init pushes a stack entry. A pass over 100,000 non-import nodes therefore makes at least 100,000 cursor stack allocations.",
+  "fix": "Create one cursor before each worklist loop and reset it to the current node. Skip leaves when no child traversal is needed.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

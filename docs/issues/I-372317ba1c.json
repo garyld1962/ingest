@@ -1,0 +1,24 @@
+{
+  "id": "I-372317ba1c",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/architecture",
+    "rule": "parallel-implementation",
+    "target": "parse_rust"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "The Rust parser repeats the minimum chunk size rule.",
+  "consequence": null,
+  "evidence": "syntax_py.rs:28 uses the same check and message. The indexer and the C# and TypeScript parsers also enforce four bytes independently. Any adjustment must reach every entry point.",
+  "fix": "Share a minimum size constant or validator while keeping validation in each public entry point.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

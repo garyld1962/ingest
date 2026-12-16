@@ -1,0 +1,24 @@
+{
+  "id": "I-3a4701c7da",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/architecture",
+    "rule": "parallel-implementation",
+    "target": "Extractor.range"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "The Rust extractor copies the Python line index and coordinate calculation.",
+  "consequence": null,
+  "evidence": "syntax_py.rs:42\u201344 and 129\u2013144 build the same line starts and use the same binary search and byte subtraction. Changing newline handling requires keeping both implementations aligned.",
+  "fix": "Move the line table and range lookup into a shared private type that each parser constructs once per file.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

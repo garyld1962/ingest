@@ -1,0 +1,24 @@
+{
+  "id": "I-e589c943b6",
+  "fingerprint": {
+    "file": "tests/code_rs_syntax.rs",
+    "source": "concept/tests",
+    "rule": "unlisted-case-gap",
+    "target": "test_tc_23_direct_items"
+  },
+  "level": "low",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "The nested module test allows incorrect chunk ownership and missing type_header or type_context labels.",
+  "consequence": null,
+  "evidence": "Concatenation still reproduces the source if all type_context chunks lose their owner. Context queries would then omit those gaps, and TC-43 uses an impl without an enclosing module or trait.",
+  "fix": "Assert the ordered chunk owners, strategies and exact slices around nested declarations.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

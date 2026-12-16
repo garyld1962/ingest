@@ -1,0 +1,24 @@
+{
+  "id": "I-651eb37efc",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/architecture",
+    "rule": "parallel-implementation",
+    "target": "Extractor.declarations"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Rust reimplements the Python symbol ID and occurrence rules.",
+  "consequence": null,
+  "evidence": "syntax_py.rs:187\u2013190 hashes the language, kind and qualified name, then hashes the path, logical ID and per-file occurrence exactly as Rust does. The local rust string also duplicates Language::Rust.as_str(). Changes to identity encoding now need coordinated edits.",
+  "fix": "Use a shared per-file ID generator that accepts Language, kind and the qualified name and returns both IDs. Keep Rust qualification in this visitor.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

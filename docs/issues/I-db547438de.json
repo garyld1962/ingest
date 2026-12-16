@@ -1,0 +1,23 @@
+{
+  "id": "I-db547438de",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/performance",
+    "rule": "hidden-quadratic-work",
+    "target": "Extractor.candidate"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "Chained calls copy every growing callee prefix into the index.",
+  "consequence": null,
+  "evidence": "Lines 371\u2013374 pass the whole function operand for every call. For f followed by n pairs of parentheses, the target strings have lengths 1, 3, \u2026, 2n\u22121. At 32,768 calls, about 64 KiB of source yields 1 GiB of target text before update_index clones the file and the store serializes it. TC-33 nests arguments, so its targets stay one byte long.",
+  "fix": "Keep callee byte ranges into the stored source and materialize exact text when returning a page. If the owned model must stay, check cumulative target bytes before allocating and return a clear indexing error on overflow without committing a partial snapshot.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "I-9950893484",
+  "fingerprint": {
+    "file": "tests/code_rs_syntax.rs",
+    "source": "concept/tests",
+    "rule": "listed-case-unproven",
+    "target": "test_tc_35_comment_policy"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "TC-35 ignores block comments and trailing line comments.",
+  "consequence": null,
+  "evidence": "The filter accepts only lines starting with // after trimming. Both /* FR-4 */ and a trailing // Task 3 after code evade the scan.",
+  "fix": "Scan Rust comment tokens including documentation, block and trailing comments. Exercise each form in a short fixture.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

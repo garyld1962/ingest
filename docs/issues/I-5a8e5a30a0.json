@@ -1,0 +1,23 @@
+{
+  "id": "I-5a8e5a30a0",
+  "fingerprint": {
+    "file": "tests/code_rs_syntax.rs",
+    "source": "concept/tests",
+    "rule": "listed-case-unproven",
+    "target": "test_tc_32_large_body"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "TC-32 checks exact coordinates but cannot detect quadratic prefix scans.",
+  "consequence": null,
+  "evidence": "Replacing Extractor.range with SourceRange::new would rescan the prefix for both endpoints of every range. The 4,096 expected ranges would still match.",
+  "fix": "Add a deterministic work counter in a test build to bound bytes scanned for line indexing and endpoint lookup across the fixture. Avoid a wall-clock cutoff.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

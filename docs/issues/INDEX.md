@@ -8,13 +8,18 @@ None.
 
 ## High
 
+- Rust call queries miss calls in array length expressions. `I-12a1c5b52e` Needs decision, `src/code/syntax_rs.rs`
 - A deeply nested Python expression can overflow the stack and abort indexing for every language. `I-3280b53df1` Needs decision, `src/code/syntax_py.rs`
 - Computing line numbers for every Python relationship repeatedly scans the source from byte zero. `I-3988b135fc` Needs decision, `src/code/syntax_py.rs`
+- Rust navigation misses direct candidates required by the linked verification cases. `I-3bd678eb5d` Needs decision, `src/code/syntax_rs.rs`
 - The reviewed range changes the acceptance matrix outside the task write scopes. `I-6e29a75df1` Needs decision, `docs/prds/ingest-code-python/AERS.md`
+- A repository contributor can exhaust the indexer’s memory with deeply nested Rust declarations. `I-7216546c4a` Needs decision, `src/code/syntax_rs.rs`
+- Chained calls copy every growing callee prefix into the index. `I-db547438de` Needs decision, `src/code/syntax_rs.rs`
+- The Rust visitor drops generic function-item reads and gives local trait bounds the wrong source. `I-df5a33af50` Needs decision, `src/code/syntax_rs.rs`
 - The reviewed range changes the Task 1 specification outside the task write scopes. `I-feb55cb37c` Needs decision, `docs/prds/ingest-code-python/execution/tasks/01-parser.md`
-- Comments repeat behavior visible in the code. `I-05c276ac20` Deferred, `src/bin/ingest-code.rs`
+- The Commands comment repeats command dispatch behavior. `I-05c276ac20` Deferred, `src/bin/ingest-code.rs`
 - The code module header describes C# navigation alone. `I-5c79a04c48` Deferred, `src/code/mod.rs`
-- The analyze comment describes a Python adapter that does not exist. `I-c56b6a428e` Deferred, `src/code/semantic.rs`
+- The analyze comment describes an adapter for Rust and Python. `I-c56b6a428e` Deferred, `src/code/semantic.rs`
 - Comments repeat behavior visible in the code. `I-f2b9ad44ad` Deferred, `src/code/model.rs`
 - A match capture can appear as a reference to an unrelated definition. `I-bb51930d6a` Fixed, `src/code/syntax_py.rs`
 - An unindexed local class can make its enclosing function appear to implement a base class. `I-e38f6f427c` Fixed, `src/code/syntax_py.rs`
@@ -23,6 +28,7 @@ None.
 - Comments cite requirement IDs. `I-234ea7fa57` Dismissed, `src/code/mod.rs`
 - Comments cite requirement IDs. `I-361da8a69e` Dismissed, `src/code/semantic.rs`
 - Comments cite requirement IDs. `I-3c3cbc001e` Dismissed, `src/code/scan.rs`
+- The parse_rust comment repeats the unresolved status of relationships. `I-42f1c92b50` Dismissed, `src/code/syntax_rs.rs`
 - Comments repeat behavior visible in the code. `I-6f5e4b22f1` Dismissed, `src/code/syntax_py.rs`
 - Comments cite requirement IDs. `I-83892fecb3` Dismissed, `src/code/model.rs`
 - Comments cite requirement IDs. `I-8a5d33ff37` Dismissed, `src/bin/ingest-code.rs`
@@ -30,17 +36,36 @@ None.
 
 ## Medium
 
-- The new variant breaks exhaustive matches in Rust clients. `I-77318a223a` Needs decision, `src/code/model.rs`
+- TC-42 checks a separate request builder and disables compiler invocation in the fixture. `I-3ebc806447` Needs decision, `tests/code_semantic.rs`
+- TC-32 checks exact coordinates but cannot detect quadratic prefix scans. `I-5a8e5a30a0` Needs decision, `tests/code_rs_syntax.rs`
+- Adding Rust breaks exhaustive matches in downstream Rust crates. `I-77318a223a` Needs decision, `src/code/model.rs`
+- Comments inside negative patterns can change method identities. `I-96ae0a7a0d` Needs decision, `src/code/syntax_rs.rs`
+- TC-27 accepts an enclosing scope truncated to its header. `I-9843901502` Needs decision, `tests/code_rs_syntax.rs`
+- TC-35 ignores block comments and trailing line comments. `I-9950893484` Needs decision, `tests/code_rs_syntax.rs`
+- Generic functions passed as values lose their reference edges. `I-a6e21e330a` Needs decision, `src/code/syntax_rs.rs`
+- Tuple struct destructuring assignments add a false call and false reads. `I-cf44acf7e0` Needs decision, `src/code/syntax_rs.rs`
+- Three copies of the first import would pass TC-30. `I-f20630e59f` Needs decision, `tests/code_rs_syntax.rs`
 - Both full Python traversals allocate a new Tree-sitter cursor for each node, including leaves. `I-0638850570` Deferred, `src/code/syntax_py.rs`
 - Python adds a fourth copy of the minimum chunk size rule. `I-2728877bbd` Deferred, `src/code/syntax_py.rs`
 - A Python-only index reports a helper run even though Python has no helper. `I-2b2bd35cc1` Deferred, `src/code/index.rs`
 - Python implements the same split and fallback policy a third time. `I-312ce38637` Deferred, `src/code/syntax_py.rs`
+- The Rust parser repeats the minimum chunk size rule. `I-372317ba1c` Deferred, `src/code/syntax_rs.rs`
+- The Rust extractor copies the Python line index and coordinate calculation. `I-3a4701c7da` Deferred, `src/code/syntax_rs.rs`
+- A fourth extractor implements the same chunk identity and source slicing rules. `I-51ae836560` Deferred, `src/code/syntax_rs.rs`
+- The traversal allocates and frees a Tree-sitter cursor for each visited node. `I-538ede63ce` Deferred, `src/code/syntax_rs.rs`
 - TC-6 allows a split to skip a statement ending exactly at the byte limit. `I-59c35afadf` Deferred, `tests/code_py_syntax.rs`
+- Two parsers construct unresolved syntax candidates independently. `I-607e68bd9c` Deferred, `src/code/syntax_rs.rs`
+- Rust reimplements the Python symbol ID and occurrence rules. `I-651eb37efc` Deferred, `src/code/syntax_rs.rs`
+- Every declaration searches from the root to find its preceding attributes. `I-6ab87e1cb2` Deferred, `src/code/syntax_rs.rs`
 - TC-12 depends on a case-sensitive filesystem. `I-875bddcb1b` Deferred, `tests/code_index.rs`
 - Python repeats the language tag and declaration ID rules. `I-8a94a794f2` Deferred, `src/code/syntax_py.rs`
 - The Python extractor duplicates the stored chunk ID and source slicing rules. `I-8ae922a5d2` Deferred, `src/code/syntax_py.rs`
+- The Rust change rewrites an earlier Python test to expect the new parser stamp. `I-9051760a5f` Deferred, `tests/code_index.rs`
 - The Python index tests bypass CodeStore to change valid state. `I-91dd71c5da` Deferred, `tests/code_index.rs`
+- TC-38 depends on a case-sensitive filesystem. `I-9547a4adc7` Deferred, `tests/code_index.rs`
+- Query and semantic code maintain separate lists of languages without adapters. `I-a38b29e141` Deferred, `src/code/query.rs`
 - A repository contributor can exhaust indexer memory because nested Python calls repeatedly copy overlapping source text. `I-b02d08aa9b` Deferred, `src/code/syntax_py.rs`
+- Rust copies the Python chunk splitting policy. `I-c696dd367a` Deferred, `src/code/syntax_rs.rs`
 - Even a one-symbol lookup deep-copies every Python relationship to produce response metadata. `I-f8a87aeaff` Deferred, `src/code/query.rs`
 - TC-3 cannot distinguish a file-wide counter from a counter per logical ID. `I-0739d16c58` Fixed, `tests/code_py_syntax.rs`
 - Module-level calls disappear from selected metadata when the same page contains a call inside a function. `I-145c8e1ad3` Fixed, `src/code/query.rs`
@@ -53,5 +78,8 @@ None.
 
 ## Low
 
+- Ordinary split tests do not distinguish the last fitting statement from an earlier one. `I-682c0b9df5` Deferred, `tests/code_rs_syntax.rs`
 - The Python tests do not verify class chunk strategies or owners independently. `I-8fb5e867ac` Deferred, `tests/code_py_syntax.rs`
+- The nested module test allows incorrect chunk ownership and missing type_header or type_context labels. `I-e589c943b6` Deferred, `tests/code_rs_syntax.rs`
+- The positive impl owner fixture only exercises a root struct. `I-eed81e0dfa` Deferred, `tests/code_rs_syntax.rs`
 - The failure checks accept CLI errors with missing or empty messages. `I-e7a0625577` Fixed, `tests/code_cli.rs`

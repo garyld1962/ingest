@@ -1,0 +1,23 @@
+{
+  "id": "I-df5a33af50",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "plan-alignment",
+    "rule": "task-not-implemented",
+    "target": "Task 1"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "The Rust visitor drops generic function-item reads and gives local trait bounds the wrong source.",
+  "consequence": null,
+  "evidence": "Task 1 requires maximal value paths or bare reads and gives direct supertrait edges to the derived trait. The pinned Rust grammar exposes generic_function as an expression and puts its path in a function field. The visitor sets callee for every child with that field, so the path in let _ = crate::f::<u8>; is skipped even though there is no call. The trait_item branch also passes the inherited owner for a block-local trait, so fn outer() { trait Local: Base {} } gives the Base implementation edge to outer even though Local has no indexed symbol.",
+  "fix": "Handle generic function items in value positions as maximal reference paths while preserving callee suppression for actual calls. Give supertrait edges only the trait item's own indexed ID, using null when the derived trait has no symbol. Extend TC-31 to check both cases.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

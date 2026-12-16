@@ -1,0 +1,23 @@
+{
+  "id": "I-3bd678eb5d",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "prd-acceptance",
+    "rule": "unmet-criterion",
+    "target": "AC-01"
+  },
+  "level": "high",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "Rust navigation misses direct candidates required by the linked verification cases.",
+  "consequence": null,
+  "evidence": "After indexing lib.rs with fn transform<T>() {}, fn consume<U>(_: U) {}, const fn size() -> usize { 4 }, and fn f() { consume(transform::<u8>); let _: [u8; size()]; }, references transform and callers size both exit 0 with data.total=0 and callees f lists only consume; the expected direct candidates are transform and size.",
+  "fix": "Carry callee context through generic function syntax, visit value expressions inside types while suppressing type-name references, and add Rust parser and reverse lookup assertions for both inputs.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

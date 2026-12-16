@@ -1,0 +1,23 @@
+{
+  "id": "I-3ebc806447",
+  "fingerprint": {
+    "file": "tests/code_semantic.rs",
+    "source": "concept/tests",
+    "rule": "listed-case-unproven",
+    "target": "test_tc_42_compiler_requests_exclude_rust"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Needs decision",
+  "summary": "TC-42 checks a separate request builder and disables compiler invocation in the fixture.",
+  "consequence": null,
+  "evidence": "The test calls helper_request, which filters files independently. If invoke passed all files directly to request, real helpers would receive Rust files and this test would still pass.",
+  "fix": "Exercise the production serialization path with a mixed repository. Either share the filtering and serialization entry point or capture stdin from a test helper.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}

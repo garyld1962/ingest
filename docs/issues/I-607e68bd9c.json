@@ -1,0 +1,24 @@
+{
+  "id": "I-607e68bd9c",
+  "fingerprint": {
+    "file": "src/code/syntax_rs.rs",
+    "source": "concept/architecture",
+    "rule": "parallel-implementation",
+    "target": "Extractor.candidate"
+  },
+  "level": "medium",
+  "level_set_by": "run",
+  "state": "Deferred",
+  "summary": "Two parsers construct unresolved syntax candidates independently.",
+  "consequence": null,
+  "evidence": "syntax_py.rs:276\u2013288 repeats the owner lookup, target text extraction and fixed resolution, project and reason fields. Updating the meaning of an unresolved edge requires editing both constructors.",
+  "fix": "Share a syntax candidate constructor that accepts the kind, owner ID, target text, path and range. Keep site selection in each visitor.",
+  "reentry_condition": "Reassess when a later run reports the same file, rule and target.",
+  "first_seen": "ingest-code-rust--20261216T165207Z",
+  "sightings": [
+    "ingest-code-rust--20261216T165207Z"
+  ],
+  "fixed_by": null,
+  "duplicate_of": null,
+  "notes": []
+}
