@@ -1,0 +1,11 @@
+{
+ "run": "ingest-code-rust--20261216T144202Z",
+ "spans": [
+  {
+   "what": "agent for contract-lint",
+   "model": "gpt-6.3-astra",
+   "from": 1797432122.1153026,
+   "seconds": 59.3
+  }
+ ]
+}
