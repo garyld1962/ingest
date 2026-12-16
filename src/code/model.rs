@@ -62,7 +62,8 @@ pub enum Language {
     Typescript,
     /// Both `.py` and `.pyi` use the Python grammar. `setup.py` only affects freshness.
     Python,
-    /// Only lowercase `.rs` files supply syntax. Cargo and toolchain files affect freshness alone.
+    /// Cargo and toolchain files affect freshness even when the repository
+    /// has no `.rs` files. They do not count as Rust source.
     Rust,
 }
 
@@ -76,8 +77,7 @@ pub(super) fn is_python_config(name: &str) -> bool {
 
 impl Language {
     /// `.cs` matches in any letter case, as the scanner always matched it.
-    /// Python, Rust and TypeScript extensions match exactly. `.js` and `.jsx` are not
-    /// Source Files, so JavaScript is never indexed.
+    /// Python, Rust and TypeScript extensions match exactly.
     pub fn from_path(path: &str) -> Option<Self> {
         let file = std::path::Path::new(path);
         if is_python_config(file.file_name()?.to_str()?) {

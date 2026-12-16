@@ -209,16 +209,13 @@ pub async fn analyze(
         },
     }
 }
-/// The C# helper is started as `dotnet <dll>` and the TypeScript helper as
-/// `node <path>`; both get the same exchange and limits below. stdin, stdout
-/// and stderr are serviced concurrently, because writing the
-/// whole request before reading would deadlock once the helper fills a pipe
-/// buffer. stdout is read up to one byte past 64 MiB so an oversized response
-/// is detected without reading the rest of it, and stderr is bounded at
-/// 1 MiB and discarded. The whole exchange runs under
-/// [`IndexSettings::semantic_timeout_seconds`]; on timeout the process is
-/// killed, and `kill_on_drop` covers every other early return. The response
-/// is validated against that Language's files only.
+/// Writing the whole request before reading stdout and stderr can deadlock
+/// if the helper fills a pipe buffer. Reading one byte past the 64 MiB stdout
+/// limit detects oversized responses without reading the rest. The indexer
+/// discards up to 1 MiB of stderr because it can contain build output.
+/// [`IndexSettings::semantic_timeout_seconds`] covers the whole exchange.
+/// A timeout kills the helper, and `kill_on_drop` covers other early returns.
+/// Validation considers only files in the helper's language.
 ///
 /// # Errors
 ///

@@ -1,5 +1,5 @@
-//! Freshness depends on the SHA-256 hash of each
-//! input's bytes with the stored hash, never by modification time. See
+//! Modification times can miss edits, so freshness depends on the SHA-256
+//! hash of each input's bytes. See
 //! docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
 //!
 //! Cache invalidation: a change to
@@ -12,8 +12,8 @@
 //! relationship that points at an edited or deleted callee cannot survive in
 //! an unchanged caller.
 //!
-//! The Rust grammar changes the shared parser stamp. Older snapshots reparse
-//! every file once, even when the repository contains no Rust files.
+//! All languages share a parser stamp. Adding the Rust grammar forces the
+//! indexer to reparse every file once, even in repositories without Rust.
 //!
 //! Invariant: a committed snapshot matches one consistent set of inputs. The
 //! repository is scanned again just before commit, and the update is refused
@@ -26,8 +26,6 @@
 //! bytes, or a repository edited during indexing aborts the update and leaves
 //! the previous index in place. A failing semantic helper does not abort it;
 //! see [`crate::code::semantic::analyze`].
-//!
-//! Serves FR-3, FR-9 and FR-10.
 use super::{
     model::*, scan, store::CodeStore, syntax::parse_csharp, syntax_py::parse_python,
     syntax_rs::parse_rust, syntax_ts::parse_typescript,
@@ -56,10 +54,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// Language it belongs to: an extra refresh costs time, while a missed one
 /// would keep a stale relationship. Otherwise the
 /// previous [`SemanticAnalysis`] of that Language is kept. Without
-/// `settings.semantic` each analysis is recorded as `disabled`. Each helper is
-/// sent only its own Language's Source Files (see
-/// [`super::semantic::analyze`]), and one helper's failure leaves the other
-/// Language's analysis as computed.
+/// `settings.semantic` each analysis is recorded as `disabled`. Each helper
+/// receives only its own language's files. A helper failure leaves results
+/// for all other languages intact.
 ///
 /// Before commit the repository is scanned a second time. If any input hash
 /// differs from the first scan, the update fails with "Repository changed

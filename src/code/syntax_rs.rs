@@ -21,8 +21,8 @@ const FALLBACK: &str = "syntax_error_fallback";
 ///
 /// # Errors
 ///
-/// Returns an error below four bytes because a single UTF-8 character may
-/// need four. Also fails if the grammar cannot load or parsing yields no tree.
+/// Rejects `max_bytes` below four because one UTF-8 character can take four
+/// bytes. Also fails if the grammar cannot load or parsing yields no tree.
 pub fn parse_rust(path: &str, source: &str, max_bytes: usize) -> Result<ParsedFile> {
     ensure!(
         max_bytes >= 4,

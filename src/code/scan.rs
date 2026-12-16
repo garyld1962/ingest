@@ -29,8 +29,6 @@
 //! calls that follow symbolic links, so a link at `obj` or at either file makes
 //! the scan read and hash its target, which may lie outside the root. Only the
 //! hash of those bytes is kept; restore assets are never indexed as sources.
-//!
-//! Serves FR-3 and FR-9.
 use super::model::{is_python_config, IndexSettings, Language};
 use crate::extract::cache::hash_bytes;
 use anyhow::{ensure, Context, Result};
@@ -138,7 +136,7 @@ pub fn scan(root: &Path, settings: &IndexSettings) -> Result<Scan> {
         if language.is_none() && !is_config && !is_ts_config && !python_config && !rust_config {
             continue;
         }
-        // A shared directory can contain hand-written C# alongside generated Python or TypeScript.
+        // Pruning a whole directory could hide another language's hand-written source.
         if !include_generated {
             let parents = || relative.rsplit('/').skip(1);
             if (language == Some(Language::Typescript) || is_ts_config)

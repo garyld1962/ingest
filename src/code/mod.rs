@@ -1,9 +1,5 @@
-//! C# source navigation, independent of the document and embedding pipelines.
-//!
-//! This tree is the whole `ingest-code` engine. It shares only hashing and
-//! token estimates with the document library, and never routes source bytes
-//! through the document walker, the extractors or Markdown cleanup, because
-//! those normalize text and would break exact byte ranges. See
+//! The document pipeline normalizes text, which would invalidate source byte
+//! ranges. Only hashing and token estimates are shared with it. See
 //! docs/decisions/ingest-code-typescript-m1/0001-separate-code-index.md.
 //!
 //! Syntax indexing and lookup need no network, API key, embedding provider or
@@ -13,8 +9,6 @@
 //!
 //! `model`, `semantic` and `store` carry their own module comments; an outer
 //! comment here would be merged into theirs and break their intra-doc links.
-//!
-//! Serves FR-2 and FR-9.
 
 // Makes the strict Clippy run reject any undocumented public item in this
 // tree, so FR-2 coverage cannot silently regress. Serves FR-2.
