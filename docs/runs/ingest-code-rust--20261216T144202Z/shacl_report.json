@@ -1,0 +1,8 @@
+{
+  "conforms": false,
+  "violations": [],
+  "warnings": [],
+  "checkedAt": "2026-12-16T16:52:07.768189+00:00",
+  "graphHash": "sha256:410e2fc052af19175940156b6d87911aa702a2f8238e632188f7f36e1c2754dd",
+  "error": "SHACL unavailable. Install with python3 -m pip install pyshacl"
+}
