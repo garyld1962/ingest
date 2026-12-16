@@ -85,9 +85,9 @@ Covers: FR-1 to FR-5, FR-9
 | TC-43 | FR-9 | normal | Offline four-language status, capabilities, outline, find-symbol, find-method, search and budgeted context expose exact source, hashes and imports. | CLI |
 | TC-44 | FR-9 | failure | Both flag orders conflict before database creation, invalid source returns a v2 index error and requesting semantics leaves Rust navigation usable. | CLI |
 | TC-45 | FR-5 | boundary | Equal Rust logical ids in two files widen only within each selected path, while a name selector returns the union. | CLI |
-| TC-46 | FR-5 | normal | Unique same-file callers, references and implementations return direct candidates and callees preserve both calls in factory()(). | CLI |
+| TC-46 | FR-5 | normal | Unique same-file callers and references return direct candidates. With `trait C: A` in the same file, `implementations B` returns only `A` and `Foo`, and `implementations A` returns only `C`. Callees preserve both calls in `factory()()`. | CLI |
 | TC-47 | FR-5 | boundary | Ambiguous, foreign, qualified and receiver targets yield no reverse match and unresolved edges never expand related context. | CLI |
-| TC-48 | FR-9 | boundary | Malformed Rust alongside more than 100 candidates exposes language-tagged flat lists with exact repository and selection totals before sampling. | CLI |
+| TC-48 | FR-9 | boundary | With 101 calls in `a.rs`, one in `z.rs` and malformed Rust in a third file, the language-tagged flat lists report 102 calls overall. The repository sample of 100 excludes the `z.rs` call. Selecting `z.rs` returns that exact call and a total of one. | CLI |
 
 ## Repo Starting State
 
