@@ -12,8 +12,10 @@
 //! inputs under them are left out by default. Python inputs skip `dist` and
 //! `build` but stay visible under `coverage`. C# repositories keep
 //! hand-written source and MSBuild files in `build/`, so C# Source Files and
-//! C# project inputs there stay tracked. `--include-generated` lifts all of
-//! these. A directory named `packages` is walked in every mode, because
+//! C# project inputs there stay tracked. Likewise, `target` can contain
+//! other languages' source, so only Rust inputs skip that directory.
+//! `--include-generated` lifts these exclusions.
+//! A directory named `packages` is walked in every mode, because
 //! TypeScript monorepos keep their own sources there. See
 //! docs/decisions/ingest-code-typescript-m2/0003-scanner-directory-rules.md.
 //!
@@ -129,7 +131,11 @@ pub fn scan(root: &Path, settings: &IndexSettings) -> Result<Scan> {
             "tsconfig.json" | "package.json" | "pnpm-lock.yaml" | "package-lock.json"
         ) || (name.starts_with("tsconfig.") && name.ends_with(".json"));
         let python_config = is_python_config(&name);
-        if language.is_none() && !is_config && !is_ts_config && !python_config {
+        let rust_config = matches!(
+            name.as_ref(),
+            "Cargo.toml" | "Cargo.lock" | "rust-toolchain.toml" | "rust-toolchain"
+        );
+        if language.is_none() && !is_config && !is_ts_config && !python_config && !rust_config {
             continue;
         }
         // A shared directory can contain hand-written C# alongside generated Python or TypeScript.
@@ -142,6 +148,11 @@ pub fn scan(root: &Path, settings: &IndexSettings) -> Result<Scan> {
             }
             if (language == Some(Language::Python) || python_config)
                 && parents().any(is_python_generated_dir)
+            {
+                continue;
+            }
+            if (language == Some(Language::Rust) || rust_config)
+                && parents().any(|name| name == "target")
             {
                 continue;
             }
@@ -159,6 +170,7 @@ pub fn scan(root: &Path, settings: &IndexSettings) -> Result<Scan> {
                 Language::Csharp => "C#",
                 Language::Typescript => "TypeScript",
                 Language::Python => "Python",
+                Language::Rust => "Rust",
             };
             let source = String::from_utf8(bytes.clone())
                 .with_context(|| format!("{label} source must be UTF-8: {relative}"))?;

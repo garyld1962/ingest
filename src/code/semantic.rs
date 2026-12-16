@@ -26,11 +26,11 @@ use std::path::Path;
 use std::process::Stdio;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-/// TypeScript hashes only the helper entry file. Python has no adapter, so
-/// a configured path is ignored. Unreadable helper files also yield `None`.
+/// TypeScript hashes only the helper entry file. Python and Rust have no
+/// adapter, so a configured path is ignored. Unreadable helper files also yield `None`.
 pub fn language_fingerprint(language: Language, helper: &str) -> Option<String> {
     match language {
-        Language::Python => None,
+        Language::Python | Language::Rust => None,
         Language::Csharp => helper_fingerprint(helper),
         Language::Typescript => Some(crate::extract::cache::hash_bytes(
             &std::fs::read(helper).ok()?,
@@ -178,7 +178,7 @@ fn request<'a>(
 /// A missing toolchain, timeout or broken helper must leave the syntax index
 /// and other languages' results intact. Each failure in [`invoke`] produces
 /// an `unavailable` result with one warning. Its `origin` identifies the
-/// adapter even for Python, which has no helper. The indexer retries
+/// adapter even for Python and Rust, which have no helpers. The indexer retries
 /// `unavailable` results on the next update. See
 /// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
 pub async fn analyze(
@@ -201,6 +201,7 @@ pub async fn analyze(
                     Language::Csharp => "roslyn-adapter",
                     Language::Typescript => "typescript-adapter",
                     Language::Python => "python-adapter",
+                    Language::Rust => "rust-adapter",
                 }
                 .into(),
             }],
@@ -221,7 +222,7 @@ pub async fn analyze(
 ///
 /// # Errors
 ///
-/// Python has no adapter. Other calls fail if the helper is missing, the
+/// Python and Rust have no adapter. Other calls fail if the helper is missing, the
 /// runtime fails to launch, the exchange times out, the helper exits non-zero, or the
 /// response is too large, not valid JSON, or fails [`validate_response`].
 /// [`analyze`] turns every such error into `unavailable`.
@@ -240,6 +241,7 @@ async fn invoke(
         ),
         Language::Typescript => ("node", "--ts-helper <helper.mjs>", "TypeScript"),
         Language::Python => bail!("Python has no semantic adapter"),
+        Language::Rust => bail!("Rust has no semantic adapter"),
     };
     let helper = settings
         .helpers

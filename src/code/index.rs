@@ -19,7 +19,7 @@
 //! repository is scanned again just before commit, and the update is refused
 //! if any input hash changed while it was parsing or analysing.
 //!
-//! C#, Python and TypeScript Source Files share one Code Index and one transaction,
+//! All languages share one Code Index and one transaction,
 //! so a mixed repository has a single snapshot with one freshness answer.
 //!
 //! Failure modes: unreadable or non-UTF-8 source, a chunk size below four
@@ -30,7 +30,7 @@
 //! Serves FR-3, FR-9 and FR-10.
 use super::{
     model::*, scan, store::CodeStore, syntax::parse_csharp, syntax_py::parse_python,
-    syntax_ts::parse_typescript,
+    syntax_rs::parse_rust, syntax_ts::parse_typescript,
 };
 use anyhow::{ensure, Context, Result};
 use std::path::Path;
@@ -123,6 +123,7 @@ pub async fn update_index(
                 }
                 Some(Language::Csharp) => parse_csharp(path, source, settings.max_chunk_bytes)?,
                 Some(Language::Python) => parse_python(path, source, settings.max_chunk_bytes)?,
+                Some(Language::Rust) => parse_rust(path, source, settings.max_chunk_bytes)?,
                 None => anyhow::bail!("Cannot index source {path}: unrecognized language"),
             };
             changed.push(file.clone());

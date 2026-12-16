@@ -600,3 +600,127 @@ async fn test_tc_17_python_helper_is_never_fingerprinted_or_launched() {
         assert!(!freshness(root, &state).stale);
     }
 }
+
+fn check_rust_analysis(state: &ingest::code::model::IndexState, expected: &str) {
+    let analysis = &state.semantic_analyses[&Language::Rust];
+    assert_eq!(analysis.status, expected);
+    assert_eq!(analysis.protocol_version, 1);
+    assert!(analysis.helper_version.is_none());
+    assert!(!state.helper_hashes.contains_key(&Language::Rust));
+    assert!(analysis.projects.is_empty());
+    assert!(analysis.declarations.is_empty());
+    assert!(analysis.relationships.is_empty());
+    assert!(analysis.non_call_ranges.is_empty());
+    if expected == "disabled" {
+        assert!(analysis.diagnostics.is_empty());
+    } else {
+        assert_eq!(analysis.diagnostics.len(), 1);
+        let warning = &analysis.diagnostics[0];
+        assert_eq!(warning.origin, "rust-adapter");
+        assert_eq!(warning.severity, "warning");
+        assert_eq!(
+            warning.message,
+            "Semantic analysis unavailable: Rust has no semantic adapter"
+        );
+    }
+}
+
+fn mixed_rust_repository() -> tempfile::TempDir {
+    let dir = mixed_repository();
+    fs::write(dir.path().join("c.py"), "def c(): pass\n").unwrap();
+    fs::write(dir.path().join("lib.rs"), "fn run() { f(); }").unwrap();
+    dir
+}
+
+#[tokio::test]
+async fn test_tc_41_rust_analysis_follows_settings_and_source_presence() {
+    let dir = mixed_rust_repository();
+    let root = dir.path();
+    assert_eq!(Language::Rust.as_str(), "rust");
+    assert_eq!(serde_json::to_value(Language::Rust).unwrap(), "rust");
+    for (semantic, expected) in [
+        (false, "disabled"),
+        (true, "unavailable"),
+        (false, "disabled"),
+    ] {
+        let settings = IndexSettings {
+            semantic,
+            ..Default::default()
+        };
+        let (state, _) = update_index(root, settings, false).await.unwrap();
+        assert_eq!(state.semantic_analyses.len(), 4);
+        check_rust_analysis(&state, expected);
+        check_python_analysis(&state, expected);
+        for (language, origin) in [
+            (Language::Csharp, "roslyn-adapter"),
+            (Language::Typescript, "typescript-adapter"),
+        ] {
+            let other = &state.semantic_analyses[&language];
+            assert_eq!(other.status, expected);
+            if semantic {
+                assert_eq!(other.diagnostics[0].origin, origin);
+            }
+        }
+    }
+    fs::remove_file(root.join("lib.rs")).unwrap();
+    let (state, _) = update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    assert!(!state.semantic_analyses.contains_key(&Language::Rust));
+    assert_eq!(state.semantic_analyses.len(), 3);
+    assert!(state
+        .semantic_analyses
+        .values()
+        .all(|a| a.status == "disabled"));
+}
+
+#[tokio::test]
+async fn test_tc_42_compiler_requests_exclude_rust() {
+    let dir = mixed_rust_repository();
+    let root = dir.path();
+    let settings = IndexSettings::default();
+    update_index(root, settings.clone(), false).await.unwrap();
+    let files: Vec<_> = ingest::code::store::CodeStore::read(root)
+        .unwrap()
+        .files()
+        .unwrap()
+        .into_values()
+        .collect();
+    assert_eq!(files.len(), 4);
+    for (language, path) in [(Language::Csharp, "A.cs"), (Language::Typescript, "b.ts")] {
+        let request = ingest::code::semantic::helper_request(root, &settings, language, &files);
+        assert_eq!(request["files"].as_array().unwrap().len(), 1);
+        assert_eq!(request["files"][0]["path"], path);
+    }
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn test_tc_42_rust_helper_never_runs_or_produces_a_fingerprint() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(root.join("lib.rs"), "fn run() {}").unwrap();
+    let helper = root.join("helper");
+    let marker = root.join("helper.launched");
+    fs::write(&helper, "#!/bin/sh\n: > \"$0.launched\"\n").unwrap();
+    fs::set_permissions(&helper, fs::Permissions::from_mode(0o755)).unwrap();
+    let path = helper.to_str().unwrap();
+    assert_eq!(
+        ingest::code::semantic::language_fingerprint(Language::Rust, path),
+        None
+    );
+    let settings = IndexSettings {
+        semantic: true,
+        helpers: BTreeMap::from([(Language::Rust, path.into())]),
+        ..Default::default()
+    };
+    for reused in [0, 1] {
+        let (state, stats) = update_index(root, settings.clone(), false).await.unwrap();
+        assert_eq!(stats.reused, reused);
+        assert!(stats.semantic_refreshed);
+        check_rust_analysis(&state, "unavailable");
+        assert!(!marker.exists());
+        assert!(!freshness(root, &state).stale);
+    }
+}

@@ -52,8 +52,7 @@ pub const RESPONSE_ENVELOPE_VERSION: u32 = 2;
 /// query layer agree on it without reading the file. TSX is not a separate
 /// Language: `.tsx` files are `typescript`, and the extractor chooses the TSX
 /// grammar from the path without storing that choice anywhere. Serialized as
-/// the lowercase strings `csharp`, `typescript` and `python`, which is how a Language is
-/// stored and printed everywhere. Serves FR-3.
+/// lowercase names so stored keys match the language names in query results.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "lowercase")]
 pub enum Language {
@@ -63,6 +62,8 @@ pub enum Language {
     Typescript,
     /// Both `.py` and `.pyi` use the Python grammar. `setup.py` only affects freshness.
     Python,
+    /// Only lowercase `.rs` files supply syntax. Cargo and toolchain files affect freshness alone.
+    Rust,
 }
 
 /// The scanner and path classifier must agree on `setup.py` to avoid decoding it as source.
@@ -75,7 +76,7 @@ pub(super) fn is_python_config(name: &str) -> bool {
 
 impl Language {
     /// `.cs` matches in any letter case, as the scanner always matched it.
-    /// Python and TypeScript extensions match exactly. `.js` and `.jsx` are not
+    /// Python, Rust and TypeScript extensions match exactly. `.js` and `.jsx` are not
     /// Source Files, so JavaScript is never indexed.
     pub fn from_path(path: &str) -> Option<Self> {
         let file = std::path::Path::new(path);
@@ -86,6 +87,7 @@ impl Language {
             ext if ext.eq_ignore_ascii_case("cs") => Some(Self::Csharp),
             "ts" | "tsx" | "mts" | "cts" => Some(Self::Typescript),
             "py" | "pyi" => Some(Self::Python),
+            "rs" => Some(Self::Rust),
             _ => None,
         }
     }
@@ -95,6 +97,7 @@ impl Language {
             Self::Csharp => "csharp",
             Self::Typescript => "typescript",
             Self::Python => "python",
+            Self::Rust => "rust",
         }
     }
 }

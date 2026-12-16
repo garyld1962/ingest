@@ -847,3 +847,278 @@ async fn test_tc_15_invalid_python_preserves_persisted_snapshot() {
     );
     assert_eq!(snapshot(), before);
 }
+
+const RUST_CONFIGS: [&str; 4] = [
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust-toolchain.toml",
+    "rust-toolchain",
+];
+
+fn raw_digest(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+#[tokio::test]
+async fn test_tc_37_mixed_crate_preserves_source_and_replaces_rows() {
+    use ingest::code::model::SourceRange;
+    let dir = mixed_python_root();
+    let root = dir.path();
+    fs::create_dir_all(root.join("src/code")).unwrap();
+    let sources = [
+        ("src/lib.rs", "pub mod code;\r\n"),
+        ("src/code/mod.rs", "pub mod model;\r\n"),
+        ("src/code/model.rs", "\u{feff}#[derive(Clone)]\r\npub struct Café;\r\nimpl Café { fn run(&self) { use std::fmt::Debug; self.clone(); } }\r\n"),
+    ];
+    for (path, source) in sources {
+        fs::write(root.join(path), source).unwrap();
+    }
+    for config in RUST_CONFIGS {
+        fs::write(root.join(config), [0xff, 0]).unwrap();
+    }
+    let settings = IndexSettings {
+        max_chunk_bytes: 16,
+        ..Default::default()
+    };
+    let (_, first) = update_index(root, settings.clone(), false).await.unwrap();
+    check_counts(&first, 7, 0, 0, true);
+    let (state, files) = CodeStore::read(root).unwrap().snapshot().unwrap();
+    let state = state.unwrap();
+    assert_eq!(state.semantic_analyses.len(), 4);
+    for config in RUST_CONFIGS {
+        assert_eq!(state.input_hashes[config], raw_digest(&[0xff, 0]));
+    }
+    for (path, source) in sources {
+        let file = &files[path];
+        assert_eq!(file.source.as_bytes(), source.as_bytes());
+        assert_eq!(file.content_hash, raw_digest(source.as_bytes()));
+        assert_eq!(state.input_hashes[path], file.content_hash);
+        assert!(file.diagnostics.is_empty());
+        assert!(!file.chunks.is_empty());
+        for chunk in file.chunks.iter().chain(&file.imports) {
+            let r = &chunk.range;
+            assert_eq!(*r, SourceRange::new(source, r.start_byte, r.end_byte));
+            assert_eq!(chunk.text, source[r.start_byte..r.end_byte]);
+        }
+    }
+    let model = &files["src/code/model.rs"];
+    let slice = |r: &SourceRange| &model.source[r.start_byte..r.end_byte];
+    assert_eq!(model.symbols[0].language, "rust");
+    assert_eq!(
+        slice(&model.symbols[0].source_range),
+        "#[derive(Clone)]\r\npub struct Café;"
+    );
+    assert_eq!(model.imports.len(), 1);
+    assert_eq!(model.imports[0].text, "use std::fmt::Debug;");
+    assert!(model.imports[0].symbol_id.is_none());
+    assert!(model
+        .relationships
+        .iter()
+        .any(|e| e.kind == "call" && slice(&e.range) == "self.clone()"));
+    let (_, reused) = update_index(root, settings.clone(), false).await.unwrap();
+    check_counts(&reused, 0, 7, 0, false);
+    fs::rename(
+        root.join("src/code/model.rs"),
+        root.join("src/code/types.rs"),
+    )
+    .unwrap();
+    fs::remove_file(root.join("src/code/mod.rs")).unwrap();
+    let (_, changed) = update_index(root, settings, false).await.unwrap();
+    check_counts(&changed, 1, 5, 2, false);
+    let after = CodeStore::read(root).unwrap().files().unwrap();
+    assert!(after.keys().map(String::as_str).eq([
+        "A.cs",
+        "b.ts",
+        "c.py",
+        "d.pyi",
+        "src/code/types.rs",
+        "src/lib.rs"
+    ]));
+    assert_eq!(after["src/code/types.rs"].source, model.source);
+}
+
+#[test]
+fn test_tc_38_rust_scan_tracks_exact_raw_inputs_in_both_modes() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let sources = [
+        "src/lib.rs",
+        "target/A.cs",
+        "target/b.ts",
+        "target/c.py",
+        "Target/e.rs",
+        "retarget/f.rs",
+        "build/g.rs",
+    ];
+    let generated = [
+        "target/d.rs",
+        "nested/target/src/d.rs",
+        ".private.rs",
+        "vendor/d.rs",
+    ];
+    let excluded = [
+        "a.RS",
+        "a.rlib",
+        "a.rmeta",
+        "a.rs.in",
+        ".hidden/a.rs",
+        "ignored/a.rs",
+    ];
+    let configs = [
+        "nested/Cargo.toml",
+        "nested/Cargo.lock",
+        "nested/rust-toolchain.toml",
+        "nested/rust-toolchain",
+        "Target/Cargo.toml",
+        "setup.py",
+    ];
+    let generated_configs = [
+        "nested/target/x/Cargo.toml",
+        "target/Cargo.lock",
+        "vendor/rust-toolchain",
+    ];
+    let ignored_configs = [
+        ".hidden/Cargo.toml",
+        "ignored/Cargo.lock",
+        "cargo.toml",
+        "Rust-toolchain",
+        "Cargo.lock.bak",
+    ];
+    let write = |path: &str, bytes: &[u8]| {
+        let file = root.join(path);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, bytes).unwrap();
+    };
+    write(".ignore", b"ignored/\n");
+    for path in sources.into_iter().chain(generated).chain(excluded) {
+        write(path, path.as_bytes());
+    }
+    for path in configs
+        .into_iter()
+        .chain(generated_configs)
+        .chain(ignored_configs)
+    {
+        write(path, &[0xff]);
+    }
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(root.join("src/lib.rs"), root.join("link.rs")).unwrap();
+    for include_generated in [false, true] {
+        let settings = IndexSettings {
+            include_generated,
+            ..Default::default()
+        };
+        let scan = ingest::code::scan::scan(root, &settings).unwrap();
+        let expected = sources
+            .into_iter()
+            .chain(generated.into_iter().filter(|_| include_generated));
+        let expected_configs = configs
+            .into_iter()
+            .chain(generated_configs.into_iter().filter(|_| include_generated));
+        assert_eq!(
+            scan.sources,
+            expected
+                .clone()
+                .map(|p| (p.to_owned(), p.to_owned()))
+                .collect()
+        );
+        assert_eq!(
+            scan.inputs,
+            expected
+                .map(|p| (p.to_owned(), raw_digest(p.as_bytes())))
+                .chain(expected_configs.map(|p| (p.to_owned(), raw_digest(&[0xff]))))
+                .chain([(".ignore".into(), raw_digest(b"ignored/\n"))])
+                .collect()
+        );
+    }
+}
+
+#[tokio::test]
+async fn test_tc_38_rust_configs_alone_create_no_language() {
+    let dir = tempdir().unwrap();
+    for config in RUST_CONFIGS {
+        fs::write(dir.path().join(config), [0xff]).unwrap();
+    }
+    let (state, stats) = update_index(dir.path(), IndexSettings::default(), false)
+        .await
+        .unwrap();
+    assert_eq!(stats.parsed, 0);
+    assert_eq!(state.input_hashes.len(), 4);
+    assert!(state.semantic_analyses.is_empty());
+}
+
+#[tokio::test]
+async fn test_tc_39_rust_config_edits_reuse_all_sources() {
+    for config in RUST_CONFIGS {
+        let dir = mixed_python_root();
+        let root = dir.path();
+        fs::write(root.join("lib.rs"), "fn f() {}").unwrap();
+        fs::write(root.join(config), [0xff]).unwrap();
+        let (before, _) = update_index(root, IndexSettings::default(), false)
+            .await
+            .unwrap();
+        fs::write(root.join(config), [0xfe]).unwrap();
+        assert_eq!(freshness(root, &before).changed_inputs, [config]);
+        let (after, stats) = update_index(root, IndexSettings::default(), false)
+            .await
+            .unwrap();
+        check_counts(&stats, 0, 5, 0, false);
+        assert_eq!(after.input_hashes[config], raw_digest(&[0xfe]));
+        assert_ne!(after.content_hash, before.content_hash);
+    }
+}
+
+#[tokio::test]
+async fn test_tc_39_rust_config_edits_refresh_complete_csharp_analysis() {
+    for config in RUST_CONFIGS {
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+        fs::write(root.join("A.cs"), "class A {}").unwrap();
+        fs::write(root.join(config), [0xff]).unwrap();
+        let settings = IndexSettings {
+            semantic: true,
+            ..Default::default()
+        };
+        update_index(root, settings.clone(), false).await.unwrap();
+        set_state_field(root, "$.semantic_analyses.csharp.status", "complete");
+        let (before, unchanged) = update_index(root, settings.clone(), false).await.unwrap();
+        assert!(!unchanged.semantic_refreshed);
+        assert_eq!(
+            before.semantic_analyses[&Language::Csharp].status,
+            "complete"
+        );
+        fs::write(root.join(config), [0xfe]).unwrap();
+        let change = freshness(root, &before);
+        assert!(change.stale);
+        assert_eq!(change.changed_inputs, [config]);
+        let (after, stats) = update_index(root, settings, false).await.unwrap();
+        check_counts(&stats, 0, 1, 0, false);
+        assert!(stats.semantic_refreshed);
+        assert_eq!(
+            after.semantic_analyses[&Language::Csharp].status,
+            "unavailable"
+        );
+        assert!(!freshness(root, &after).stale);
+    }
+}
+
+#[tokio::test]
+async fn test_tc_40_invalid_rust_preserves_files_and_state() {
+    let dir = mixed_python_root();
+    let root = dir.path();
+    fs::create_dir(root.join("src")).unwrap();
+    let path = root.join("src/lib.rs");
+    fs::write(&path, "fn valid() {}").unwrap();
+    update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    let snapshot =
+        || serde_json::to_vec(&CodeStore::read(root).unwrap().snapshot().unwrap()).unwrap();
+    let before = snapshot();
+    fs::write(&path, [0xff]).unwrap();
+    let error = update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap_err();
+    assert_eq!(error.to_string(), "Rust source must be UTF-8: src/lib.rs");
+    assert_eq!(snapshot(), before);
+}
