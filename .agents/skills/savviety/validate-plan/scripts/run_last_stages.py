@@ -162,7 +162,7 @@ PARKED_CRITERION = (
 """What PRD acceptance does with a criterion a parked task was to meet; `claude/prd-acceptance/SKILL.md` says the same."""
 
 
-def alignment_prompt(plan_rel, commit_range, result_file, progress=""):
+def alignment_prompt(plan_rel, commit_range, result_file, progress="", outside_commits=None):
     """Plan alignment: each task as specified, and no change no task asked for.
 
     `progress` is the text that says which tasks ran and which are parked
@@ -170,6 +170,15 @@ def alignment_prompt(plan_rel, commit_range, result_file, progress=""):
     before a run could park a task.
     """
     told = f"\n\n{progress} Raise no `task-not-implemented` finding for a parked task." if progress else ""
+    if outside_commits:
+        shas = ", ".join(entry["commit"] for entry in outside_commits)
+        told += (
+            f"\n\nPre-restart commits (outside_commits): {shas}. "
+            f"Only in these commits, treat edits to the plan folder {plan_rel} or its PRD, AERS, ONTOLOGY, or ADR "
+            "documents as authorized pre-run amendments (for example, to resolve a Contract Lint blocker). "
+            "Put these amendments in considered_rejected and do not report them as 'unplanned-change' in findings. "
+            "Review application and test code in these commits normally, even alongside an amendment."
+        )
     return (
         f"Plan-alignment check: re-read {plan_rel} and compare it with the diff {commit_range}. Do NOT edit "
         f"files. Raise a severity 'high' finding with source 'plan-alignment' and rule 'task-not-implemented' "

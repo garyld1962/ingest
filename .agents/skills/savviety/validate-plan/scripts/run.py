@@ -2602,8 +2602,10 @@ def last_stages(db, root, plan, plan_path, plan_rel, run, settings):
             start_reviewer(db, root, plan_rel, run, DOC_CHECK, model, lambda commit_range, result_file:
                            run_last_stages.recheck_prompt(code, standards, standards_dir(), plan_rel, run["base"],
                                                           result_file), True)
+        outside = json.loads(fact(db, run["run_id"], OUTSIDE) or "[]")
         start_reviewer(db, root, plan_rel, run, ALIGNMENT, model, lambda commit_range, result_file:
-                       run_last_stages.alignment_prompt(plan_rel, commit_range, result_file, progress), False)
+                       run_last_stages.alignment_prompt(plan_rel, commit_range, result_file, progress,
+                                                        outside_commits=outside), False)
         start_reviewer(db, root, plan_rel, run, ACCEPTANCE, model, lambda commit_range, result_file:
                        run_last_stages.acceptance_prompt(plan["prd"]["source"], git(root, "branch", "--show-current"),
                                                          result_file, plan_rel, progress), False)
