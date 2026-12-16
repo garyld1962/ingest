@@ -714,6 +714,12 @@ fn assert_offline_error(root: &Path, args: &[&str], exit: i32, code: &str) {
     let value: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(value["protocol_version"], 2);
     assert_eq!(value["error"]["code"], code);
+    assert!(
+        value["error"]["message"]
+            .as_str()
+            .is_some_and(|message| !message.trim().is_empty()),
+        "expected nonempty error.message for {code} from {args:?}, got {value}"
+    );
 }
 
 fn python_edges(
