@@ -1,0 +1,11 @@
+{
+ "run": "ingest-code-python--20261216T122110Z",
+ "spans": [
+  {
+   "what": "agent for contract-lint",
+   "model": "gpt-6.3-astra",
+   "from": 1797423670.7872543,
+   "seconds": 51.3
+  }
+ ]
+}
