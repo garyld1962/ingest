@@ -20,9 +20,8 @@
 //! own `data`. Entries of the shared lists are tagged with their [`Language`]
 //! by [`LanguageEntry`], in the envelope only, so the stored and helper-facing
 //! records keep their shape. Metadata is scoped to the selection: only the
-//! paths and Symbol ids that appear in `data` pull in their file hashes,
-//! diagnostics, semantic declarations and unresolved relationships, because
-//! whole-repository maps would swamp a small context request. Repository-wide
+//! paths, Symbol ids and relationship sites in `data` pull in their file hashes,
+//! diagnostics, semantic declarations and unresolved relationships. Repository-wide
 //! commands opt out with [`Snapshot::repository_response`].
 //!
 //! Selection rules: a selector matches a Symbol by exact name, qualified name,
@@ -41,7 +40,7 @@
 use super::{index::freshness, model::*, store::CodeStore};
 use crate::tokens::approx_tokens;
 use anyhow::{ensure, Context, Result};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -173,15 +172,14 @@ impl Snapshot {
     /// rejects an edge outside the files sent to that helper. Capabilities
     /// are reported per Language from [`Snapshot::language_analyses`].
     ///
-    /// The selection is found by walking the serialized `data` for `path` and id
-    /// keys (see [`collect_selected`]) rather than asking each command to report
-    /// it, so every command gets consistent scoping for free. Declaration paths
-    /// of selected ids are added as well, because a tight context budget can
-    /// omit every chunk and leave no path in `data`. When the selection has ids,
-    /// unresolved relationships are matched by source or target id; otherwise
-    /// they are matched by path. A Language's semantic edges are reported as
-    /// available only when its analysis is `complete` or `incomplete` and
-    /// found at least one project.
+    /// The selection is found by walking the serialized `data` for paths, ids
+    /// and relationship sites (see [`collect_selected`]). Declaration paths of
+    /// selected ids are added as well, because a tight context budget can omit
+    /// every chunk and leave no path in `data`. Relationship pages scope
+    /// unresolved metadata to their sites. Other selections match by source or
+    /// target id, or by path when no id is selected. A Language's semantic
+    /// edges are reported as available only when its analysis is `complete`
+    /// or `incomplete` and found at least one project.
     fn response_with_scope<T: Serialize>(&self, data: T, repository: bool) -> Response<T> {
         let languages = self
             .language_analyses()
@@ -230,8 +228,15 @@ impl Snapshot {
         // Whole-repository maps would swamp a small context request.
         let mut selected_paths = BTreeSet::new();
         let mut selected_ids = BTreeSet::new();
-        if let Ok(value) = serde_json::to_value(&data) {
-            collect_selected(&value, &mut selected_paths, &mut selected_ids);
+        let mut selected_sites = BTreeSet::new();
+        let serialized = serde_json::to_value(&data);
+        if let Ok(value) = &serialized {
+            collect_selected(
+                value,
+                &mut selected_paths,
+                &mut selected_ids,
+                &mut selected_sites,
+            );
         }
         // Even a tiny context budget can omit every source chunk. Preserve the
         // requested declarations as the metadata selection in that case.
@@ -259,7 +264,9 @@ impl Snapshot {
             .into_iter()
             .filter(|r| {
                 repository
-                    || if selected_ids.is_empty() {
+                    || if !selected_sites.is_empty() {
+                        selected_sites.contains(&RelationshipSite::from(r))
+                    } else if selected_ids.is_empty() {
                         selected_paths.contains(&r.path)
                     } else {
                         r.source_id
@@ -917,16 +924,59 @@ fn path_language(path: &str) -> Language {
     Language::from_path(path).unwrap_or(Language::Csharp)
 }
 
+#[derive(Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+struct RelationshipByteRange {
+    start_byte: usize,
+    end_byte: usize,
+}
+
+#[derive(Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+struct RelationshipSite<'a> {
+    path: &'a str,
+    range: RelationshipByteRange,
+    kind: &'a str,
+    target_name: &'a str,
+    resolved: bool,
+    source_id: Option<&'a str>,
+    target_id: Option<&'a str>,
+    project: Option<&'a str>,
+}
+
+impl<'a> From<&'a Relationship> for RelationshipSite<'a> {
+    fn from(edge: &'a Relationship) -> Self {
+        Self {
+            path: &edge.path,
+            range: RelationshipByteRange {
+                start_byte: edge.range.start_byte,
+                end_byte: edge.range.end_byte,
+            },
+            kind: &edge.kind,
+            target_name: &edge.target_name,
+            resolved: edge.resolved,
+            source_id: edge.source_id.as_deref(),
+            target_id: edge.target_id.as_deref(),
+            project: edge.project.as_deref(),
+        }
+    }
+}
+
 /// Collects every `path` value and every `id`, `symbol_id`, `source_id` and
-/// `target_id` string, plus the strings in any `matches` array, from a
-/// serialized response payload, recursing through objects and arrays.
-fn collect_selected(
-    value: &serde_json::Value,
+/// `target_id` string, every relationship site and the strings in any
+/// `matches` array from a serialized response payload.
+fn collect_selected<'a>(
+    value: &'a serde_json::Value,
     paths: &mut BTreeSet<String>,
     ids: &mut BTreeSet<String>,
+    sites: &mut BTreeSet<RelationshipSite<'a>>,
 ) {
     match value {
         serde_json::Value::Object(map) => {
+            if let Some(site) = map
+                .get("target_name")
+                .and_then(|_| RelationshipSite::deserialize(value).ok())
+            {
+                sites.insert(site);
+            }
             for (key, value) in map {
                 if let Some(s) = value.as_str() {
                     if key == "path" {
@@ -941,12 +991,12 @@ fn collect_selected(
                         ids.extend(matches.iter().filter_map(|v| v.as_str()).map(String::from));
                     }
                 }
-                collect_selected(value, paths, ids);
+                collect_selected(value, paths, ids, sites);
             }
         }
         serde_json::Value::Array(values) => {
             for value in values {
-                collect_selected(value, paths, ids);
+                collect_selected(value, paths, ids, sites);
             }
         }
         _ => {}
