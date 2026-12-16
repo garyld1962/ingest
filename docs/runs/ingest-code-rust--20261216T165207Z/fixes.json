@@ -1,0 +1,70 @@
+{
+ "run": "ingest-code-rust--20261216T165207Z",
+ "fixes": [
+  {
+   "fault": "F-1",
+   "state": "undone",
+   "note": "the Fixer committed nothing. See its local result file."
+  },
+  {
+   "fault": "F-2",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  },
+  {
+   "fault": "F-3",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  },
+  {
+   "fault": "F-4",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  },
+  {
+   "fault": "F-22",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  },
+  {
+   "fault": "F-29",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  },
+  {
+   "fault": "F-36",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  },
+  {
+   "fault": "F-37",
+   "state": "undone",
+   "note": "the Fixer committed nothing. See its local result file."
+  },
+  {
+   "fault": "F-13",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  },
+  {
+   "fault": "F-14",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  },
+  {
+   "fault": "F-15",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  },
+  {
+   "fault": "F-16",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  },
+  {
+   "fault": "F-18",
+   "state": "undone",
+   "note": "the whole plan's checks failed, so every fix was removed"
+  }
+ ]
+}
