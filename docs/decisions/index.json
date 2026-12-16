@@ -62,5 +62,29 @@
     "supersedes": null,
     "superseded_by": null,
     "path": "docs/decisions/ingest-code-typescript-m2/0005-typescript-local-declarations-get-no-symbol.md"
+  },
+  {
+    "id": "20261216-0001",
+    "files": ["Cargo.toml", "Cargo.lock", "src/code/mod.rs", "src/code/syntax_py.rs", "src/code/model.rs", "src/code/index.rs", "src/code/semantic.rs", "src/bin/ingest-code.rs"],
+    "tags": ["python", "syntax", "offline"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-python/0001-parse-python-in-rust.md"
+  },
+  {
+    "id": "20261216-0002",
+    "files": ["src/code/syntax_py.rs", "src/code/query.rs", "tests/code_py_syntax.rs", "tests/code_cli.rs"],
+    "tags": ["python", "identity", "relationships"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-python/0002-bound-python-identities.md"
+  },
+  {
+    "id": "20261216-0003",
+    "files": ["src/code/scan.rs", "src/code/model.rs", "src/code/index.rs", "tests/code_index.rs"],
+    "tags": ["python", "scanner", "freshness"],
+    "supersedes": null,
+    "superseded_by": null,
+    "path": "docs/decisions/ingest-code-python/0003-filter-python-inputs.md"
   }
 ]
