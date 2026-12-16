@@ -1,0 +1,19 @@
+{
+ "run": "ingest-code-rust--20261216T165207Z",
+ "rounds": [
+  {
+   "round": 1,
+   "commit": "46d3f28a2eb9738c5634fbd9bbbe5ae38d0ffbb9",
+   "passed": true,
+   "checks": 37,
+   "duration_ms": 32511,
+   "without": [],
+   "failed": [],
+   "not_run": []
+  }
+ ],
+ "agent": {
+  "findings": [],
+  "problems": []
+ }
+}
