@@ -163,33 +163,76 @@ fn test_tc_5_byte_coordinates() {
     assert!(file.diagnostics.is_empty());
     assert_eq!(file.source, source);
     assert_eq!(file.content_hash, digest(&[source]));
-    assert_eq!(file.symbols[1].name, "café");
-    for s in &file.symbols {
-        check_range(source, &s.source_range);
-        check_range(source, &s.declaration_range);
-        for e in &s.enclosing {
-            check_range(source, &e.range);
-        }
-    }
-    assert!(file.relationships.iter().any(|r| r.target_name == "π"));
-    for r in &file.relationships {
-        check_range(source, &r.range);
-    }
-    for c in file.chunks.iter().chain(&file.imports) {
-        check_range(source, &c.range);
-        assert_eq!(c.text, source[c.range.start_byte..c.range.end_byte]);
+    let locate = |expected: &str| source.find(expected).unwrap();
+    let assert_span_at = |range: &SourceRange, start: usize, expected: &str| {
+        let end = start + expected.len();
         assert_eq!(
-            c.id,
+            (range.start_byte, range.end_byte),
+            (start, end),
+            "{expected:?}"
+        );
+        check_range(source, range);
+    };
+
+    let assert_span = |range: &SourceRange, expected: &str| {
+        assert_span_at(range, locate(expected), expected);
+    };
+
+    let class_span = "class A:\r\n    def café(self):\r\n        \"😄\"\r\n        return café(π)";
+    let method_span = &class_span[class_span.find("def café").unwrap()..];
+    assert_eq!(file.symbols.len(), 2);
+    for (symbol, (name, span)) in file
+        .symbols
+        .iter()
+        .zip([("A", class_span), ("café", method_span)])
+    {
+        assert_eq!(symbol.name, name);
+        assert_span(&symbol.source_range, span);
+        assert_span(&symbol.declaration_range, span);
+    }
+    assert!(file.symbols[0].enclosing.is_empty());
+    let enclosing = &file.symbols[1].enclosing;
+    assert_eq!(enclosing.len(), 1);
+    assert_eq!(enclosing[0].qualified_name, "A");
+    assert_span(&enclosing[0].range, class_span);
+
+    let relationships = [("call", "café", "café(π)"), ("reference", "π", "π")];
+    assert_eq!(file.relationships.len(), relationships.len());
+    for (kind, target, span) in relationships {
+        let relationship = file
+            .relationships
+            .iter()
+            .find(|r| r.kind == kind && r.target_name == target)
+            .unwrap_or_else(|| panic!("missing {kind} to {target}"));
+        assert_span(&relationship.range, span);
+    }
+
+    let header = "class A:";
+    let chunk_spans = [
+        (locate(header), header),
+        (locate(header) + header.len(), "\r\n    "),
+        (locate(method_span), method_span),
+    ];
+    assert_eq!(file.chunks.len(), chunk_spans.len());
+    assert_eq!(file.imports.len(), 1);
+    for (chunk, (start, span)) in file.chunks.iter().chain(&file.imports).zip(
+        chunk_spans
+            .into_iter()
+            .chain([(locate("import os"), "import os")]),
+    ) {
+        assert_span_at(&chunk.range, start, span);
+        assert_eq!(chunk.text, span);
+        assert_eq!(
+            chunk.id,
             digest(&[
                 "a.py",
-                c.symbol_id.as_deref().unwrap_or(""),
-                &c.range.start_byte.to_string(),
-                &c.range.end_byte.to_string(),
-                &c.strategy
+                chunk.symbol_id.as_deref().unwrap_or(""),
+                &chunk.range.start_byte.to_string(),
+                &chunk.range.end_byte.to_string(),
+                &chunk.strategy
             ])
         );
     }
-    assert!(file.chunks.iter().any(|c| c.text.contains("😄")));
 }
 
 #[test]
