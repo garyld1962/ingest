@@ -1,0 +1,17 @@
+{
+  "v": 5,
+  "schema_version": 5,
+  "run_id": "ingest-code-python--20261216T122655Z",
+  "opened_at": "2026-12-16T13:17:07Z",
+  "rounds": [
+    {
+      "round": 1,
+      "candidate": "96d0032b438679d5ddadfce60f0ad503f2f8eef1",
+      "target": "master",
+      "target_revision": "e914400af8152d7744d2c23a9687928bd5ead8b1",
+      "evidence_digest": "sha256:7bb1ac827891fabc8a209c2227ee39c2a59d2fbd1c0112f3f307c6292912c776",
+      "previous": null,
+      "decisions": []
+    }
+  ]
+}

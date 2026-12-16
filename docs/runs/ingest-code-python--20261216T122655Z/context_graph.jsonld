@@ -572,6 +572,12 @@
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:TrackedIssue:I-feb55cb37c"
         }
+      ],
+      "decisionsHash": "sha256:14b52fea1ed8cb700f7389fae02327c9ea853eaba320edfec417eb372942a33d",
+      "signOffRound": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:SignOffRound:1"
+        }
       ]
     },
     {
@@ -6106,6 +6112,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-2"
         }
       ],
       "issue": [
@@ -6133,6 +6142,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-3"
         }
       ],
       "issue": [
@@ -6160,6 +6172,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-4"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-4"
         }
       ],
       "issue": [
@@ -6210,6 +6225,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-6"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-6"
         }
       ],
       "issue": [
@@ -6238,6 +6256,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-7"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-7"
         }
       ],
       "issue": [
@@ -6266,6 +6287,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-8"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-8"
         }
       ],
       "issue": [
@@ -6294,6 +6318,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-9"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-9"
         }
       ],
       "issue": [
@@ -6322,6 +6349,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-10"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-10"
         }
       ],
       "issue": [
@@ -6349,6 +6379,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-11"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-11"
         }
       ],
       "issue": [
@@ -6376,6 +6409,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-12"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-12"
         }
       ],
       "issue": [
@@ -6403,6 +6439,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-13"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-13"
         }
       ],
       "issue": [
@@ -6431,6 +6470,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-14"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-14"
         }
       ],
       "issue": [
@@ -6458,6 +6500,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-15"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-15"
         }
       ],
       "issue": [
@@ -6485,6 +6530,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-16"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-16"
         }
       ],
       "issue": [
@@ -6513,6 +6561,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-17"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-17"
         }
       ],
       "issue": [
@@ -6541,6 +6592,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-18"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-18"
         }
       ],
       "issue": [
@@ -6568,6 +6622,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-19"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-19"
         }
       ],
       "issue": [
@@ -6618,6 +6675,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-21"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-21"
         }
       ],
       "issue": [
@@ -6646,6 +6706,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-22"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-22"
         }
       ],
       "issue": [
@@ -6673,6 +6736,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-23"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-23"
         }
       ],
       "issue": [
@@ -6722,6 +6788,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-25"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-25"
         }
       ],
       "issue": [
@@ -6771,6 +6840,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-27"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-27"
         }
       ],
       "issue": [
@@ -6798,6 +6870,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-28"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-28"
         }
       ],
       "issue": [
@@ -6825,6 +6900,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-29"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-29"
         }
       ],
       "issue": [
@@ -6852,6 +6930,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-30"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-30"
         }
       ],
       "issue": [
@@ -6879,6 +6960,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-31"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-31"
         }
       ],
       "issue": [
@@ -6906,6 +6990,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-32"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-32"
         }
       ],
       "issue": [
@@ -6933,6 +7020,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-33"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-33"
         }
       ],
       "issue": [
@@ -6960,6 +7050,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-34"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-34"
         }
       ],
       "issue": [
@@ -6987,6 +7080,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-35"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-35"
         }
       ],
       "issue": [
@@ -7014,6 +7110,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-36"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-36"
         }
       ],
       "issue": [
@@ -7041,6 +7140,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-37"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-37"
         }
       ],
       "issue": [
@@ -7068,6 +7170,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-38"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-38"
         }
       ],
       "issue": [
@@ -7096,6 +7201,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-39"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-39"
         }
       ],
       "issue": [
@@ -7123,6 +7231,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-40"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-40"
         }
       ],
       "issue": [
@@ -7150,6 +7261,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-41"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-41"
         }
       ],
       "issue": [
@@ -7178,6 +7292,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-42"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-42"
         }
       ],
       "issue": [
@@ -7205,6 +7322,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-28"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-43"
         }
       ],
       "issue": [
@@ -7232,6 +7352,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-44"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-44"
         }
       ],
       "issue": [
@@ -7260,6 +7383,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-45"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-45"
         }
       ],
       "issue": [
@@ -7287,6 +7413,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-29"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-46"
         }
       ],
       "issue": [
@@ -7315,6 +7444,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-47"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-47"
         }
       ],
       "issue": [
@@ -7342,6 +7474,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-48"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-48"
         }
       ],
       "issue": [
@@ -7369,6 +7504,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-49"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-49"
         }
       ],
       "issue": [
@@ -7397,6 +7535,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-50"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-50"
         }
       ],
       "issue": [
@@ -7424,6 +7565,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-51"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-51"
         }
       ],
       "issue": [
@@ -7451,6 +7595,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-52"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-52"
         }
       ],
       "issue": [
@@ -7500,6 +7647,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-54"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-54"
         }
       ],
       "issue": [
@@ -7527,6 +7677,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:F-55"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-55"
         }
       ],
       "issue": [
@@ -8788,6 +8941,911 @@
       "files": [
         "docs/prds/ingest-code-python/execution/tasks/01-parser.md"
       ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:SignOffRound:1",
+      "@type": "SignOffRound",
+      "key": "1",
+      "approval": "Unsigned",
+      "pendingDecision": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Finding:F-19"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Finding:F-23"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Finding:F-54"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Finding:F-55"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Finding:F-40"
+        }
+      ],
+      "defect": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-4"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-6"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-7"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-8"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-9"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-10"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-11"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-12"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-13"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-14"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-15"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-16"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-17"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-18"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-19"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-21"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-22"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-23"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-25"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-27"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-28"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-29"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-30"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-31"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-32"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-33"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-34"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-35"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-36"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-37"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-38"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-39"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-40"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-41"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-42"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-43"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-44"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-45"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-46"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-47"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-48"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-49"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-50"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-51"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-52"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-54"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-55"
+        }
+      ],
+      "requiredCheck": [
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-0"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-4"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-5"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-6"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-7"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-8"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-9"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-10"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-11"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-12"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-13"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-14"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-15"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-16"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-17"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-18"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-19"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-20"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-21"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-22"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-23"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-24"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-25"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-26"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-27"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-28"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-29"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-30"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-31"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-32"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:gates-1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-2",
+      "@type": "Defect",
+      "key": "1-F-2",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-3",
+      "@type": "Defect",
+      "key": "1-F-3",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-4",
+      "@type": "Defect",
+      "key": "1-F-4",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-6",
+      "@type": "Defect",
+      "key": "1-F-6",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-7",
+      "@type": "Defect",
+      "key": "1-F-7",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-8",
+      "@type": "Defect",
+      "key": "1-F-8",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-9",
+      "@type": "Defect",
+      "key": "1-F-9",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-10",
+      "@type": "Defect",
+      "key": "1-F-10",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-11",
+      "@type": "Defect",
+      "key": "1-F-11",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-12",
+      "@type": "Defect",
+      "key": "1-F-12",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-13",
+      "@type": "Defect",
+      "key": "1-F-13",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-14",
+      "@type": "Defect",
+      "key": "1-F-14",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-15",
+      "@type": "Defect",
+      "key": "1-F-15",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-16",
+      "@type": "Defect",
+      "key": "1-F-16",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-17",
+      "@type": "Defect",
+      "key": "1-F-17",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-18",
+      "@type": "Defect",
+      "key": "1-F-18",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-19",
+      "@type": "Defect",
+      "key": "1-F-19",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-21",
+      "@type": "Defect",
+      "key": "1-F-21",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-22",
+      "@type": "Defect",
+      "key": "1-F-22",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-23",
+      "@type": "Defect",
+      "key": "1-F-23",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-25",
+      "@type": "Defect",
+      "key": "1-F-25",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-27",
+      "@type": "Defect",
+      "key": "1-F-27",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-28",
+      "@type": "Defect",
+      "key": "1-F-28",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-29",
+      "@type": "Defect",
+      "key": "1-F-29",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-30",
+      "@type": "Defect",
+      "key": "1-F-30",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-31",
+      "@type": "Defect",
+      "key": "1-F-31",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-32",
+      "@type": "Defect",
+      "key": "1-F-32",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-33",
+      "@type": "Defect",
+      "key": "1-F-33",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-34",
+      "@type": "Defect",
+      "key": "1-F-34",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-35",
+      "@type": "Defect",
+      "key": "1-F-35",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-36",
+      "@type": "Defect",
+      "key": "1-F-36",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-37",
+      "@type": "Defect",
+      "key": "1-F-37",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-38",
+      "@type": "Defect",
+      "key": "1-F-38",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-39",
+      "@type": "Defect",
+      "key": "1-F-39",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-40",
+      "@type": "Defect",
+      "key": "1-F-40",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-41",
+      "@type": "Defect",
+      "key": "1-F-41",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-42",
+      "@type": "Defect",
+      "key": "1-F-42",
+      "severity": "low",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-43",
+      "@type": "Defect",
+      "key": "1-F-43",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-44",
+      "@type": "Defect",
+      "key": "1-F-44",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-45",
+      "@type": "Defect",
+      "key": "1-F-45",
+      "severity": "low",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-46",
+      "@type": "Defect",
+      "key": "1-F-46",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-47",
+      "@type": "Defect",
+      "key": "1-F-47",
+      "severity": "low",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-48",
+      "@type": "Defect",
+      "key": "1-F-48",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-49",
+      "@type": "Defect",
+      "key": "1-F-49",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-50",
+      "@type": "Defect",
+      "key": "1-F-50",
+      "severity": "low",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-51",
+      "@type": "Defect",
+      "key": "1-F-51",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-52",
+      "@type": "Defect",
+      "key": "1-F-52",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-54",
+      "@type": "Defect",
+      "key": "1-F-54",
+      "severity": "low",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Defect:1-F-55",
+      "@type": "Defect",
+      "key": "1-F-55",
+      "severity": "low",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-0",
+      "@type": "Check",
+      "key": "round-1-0",
+      "command": "cargo test --locked --test code_py_syntax",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-1",
+      "@type": "Check",
+      "key": "round-1-1",
+      "command": "cargo tree --locked -i tree-sitter-python@0.25.0",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-2",
+      "@type": "Check",
+      "key": "round-1-2",
+      "command": "cargo test --locked --test code_syntax --test code_ts_syntax",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-3",
+      "@type": "Check",
+      "key": "round-1-3",
+      "command": "TC-1",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-4",
+      "@type": "Check",
+      "key": "round-1-4",
+      "command": "TC-2",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-5",
+      "@type": "Check",
+      "key": "round-1-5",
+      "command": "TC-3",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-6",
+      "@type": "Check",
+      "key": "round-1-6",
+      "command": "TC-4",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-7",
+      "@type": "Check",
+      "key": "round-1-7",
+      "command": "TC-5",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-8",
+      "@type": "Check",
+      "key": "round-1-8",
+      "command": "TC-6",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-9",
+      "@type": "Check",
+      "key": "round-1-9",
+      "command": "TC-7",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-10",
+      "@type": "Check",
+      "key": "round-1-10",
+      "command": "TC-8",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-11",
+      "@type": "Check",
+      "key": "round-1-11",
+      "command": "TC-9",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-12",
+      "@type": "Check",
+      "key": "round-1-12",
+      "command": "TC-10",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-13",
+      "@type": "Check",
+      "key": "round-1-13",
+      "command": "cargo test --locked --test code_index --test code_semantic",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-14",
+      "@type": "Check",
+      "key": "round-1-14",
+      "command": "cargo test --locked --test code_py_syntax",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-15",
+      "@type": "Check",
+      "key": "round-1-15",
+      "command": "cargo build --locked --bin ingest-code",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-16",
+      "@type": "Check",
+      "key": "round-1-16",
+      "command": "TC-11",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-17",
+      "@type": "Check",
+      "key": "round-1-17",
+      "command": "TC-12",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-18",
+      "@type": "Check",
+      "key": "round-1-18",
+      "command": "TC-13",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-19",
+      "@type": "Check",
+      "key": "round-1-19",
+      "command": "TC-14",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-20",
+      "@type": "Check",
+      "key": "round-1-20",
+      "command": "TC-15",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-21",
+      "@type": "Check",
+      "key": "round-1-21",
+      "command": "TC-16",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-22",
+      "@type": "Check",
+      "key": "round-1-22",
+      "command": "TC-17",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-23",
+      "@type": "Check",
+      "key": "round-1-23",
+      "command": "cargo test --locked --test code_cli",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-24",
+      "@type": "Check",
+      "key": "round-1-24",
+      "command": "cargo test --locked --test code_py_syntax --test code_index --test code_semantic --test code_syntax --test code_ts_syntax",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-25",
+      "@type": "Check",
+      "key": "round-1-25",
+      "command": "TC-18",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-26",
+      "@type": "Check",
+      "key": "round-1-26",
+      "command": "TC-19",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-27",
+      "@type": "Check",
+      "key": "round-1-27",
+      "command": "TC-20",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-28",
+      "@type": "Check",
+      "key": "round-1-28",
+      "command": "TC-21",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-29",
+      "@type": "Check",
+      "key": "round-1-29",
+      "command": "TC-22",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-30",
+      "@type": "Check",
+      "key": "round-1-30",
+      "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-31",
+      "@type": "Check",
+      "key": "round-1-31",
+      "command": "cargo build --locked --bins && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:round-1-32",
+      "@type": "Check",
+      "key": "round-1-32",
+      "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" PATH=\"$HOME/.dotnet:$PATH\" cargo test --locked && PATH=\"$HOME/.dotnet:$PATH\" dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-python--20261216T122655Z:Check:gates-1",
+      "@type": "Check",
+      "key": "gates-1",
+      "result": "Passed"
     }
   ]
 }
