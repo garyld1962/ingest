@@ -1,0 +1,55 @@
+{
+ "run": "ingest-code-python--20261216T122655Z",
+ "fixes": [
+  {
+   "fault": "F-4",
+   "state": "proved",
+   "note": "fix committed 1cb72ae; proof test fails without it and passes with it"
+  },
+  {
+   "fault": "F-23",
+   "state": "undone",
+   "note": "the Fixer committed nothing. See its local result file."
+  },
+  {
+   "fault": "F-3",
+   "state": "proved",
+   "note": "fix committed 551de2c; proof test fails without it and passes with it"
+  },
+  {
+   "fault": "F-19",
+   "state": "undone",
+   "note": "the Fixer committed nothing. See its local result file."
+  },
+  {
+   "fault": "F-25",
+   "state": "proved",
+   "note": "fix committed 7c62457; proof test fails without it and passes with it"
+  },
+  {
+   "fault": "F-15",
+   "state": "proved",
+   "note": "fix committed 80dfc7b; proof test fails without it and passes with it"
+  },
+  {
+   "fault": "F-16",
+   "state": "proved",
+   "note": "fix committed c50d350; proof test fails without it and passes with it"
+  },
+  {
+   "fault": "F-11",
+   "state": "proved",
+   "note": "fix committed 28907b8; proof test fails without it and passes with it"
+  },
+  {
+   "fault": "F-12",
+   "state": "proved",
+   "note": "fix committed 0a85536; proof test fails without it and passes with it"
+  },
+  {
+   "fault": "F-13",
+   "state": "proved",
+   "note": "fix committed 96d0032; proof test fails without it and passes with it"
+  }
+ ]
+}
