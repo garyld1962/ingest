@@ -1,0 +1,17 @@
+{
+  "v": 5,
+  "schema_version": 5,
+  "run_id": "ingest-code-rust--20261216T165207Z",
+  "opened_at": "2026-12-16T17:43:21Z",
+  "rounds": [
+    {
+      "round": 1,
+      "candidate": "aa1b191f8396e65480900f018c6079b605ee837a",
+      "target": "master",
+      "target_revision": "e914400af8152d7744d2c23a9687928bd5ead8b1",
+      "evidence_digest": "sha256:f77f3a780ccd48f06f69bb1f0ad10030701f88d3acfa81c39f8e102721f2a10a",
+      "previous": null,
+      "decisions": []
+    }
+  ]
+}

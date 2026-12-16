@@ -524,6 +524,12 @@
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:TrackedIssue:I-f20630e59f"
         }
+      ],
+      "decisionsHash": "sha256:fd73837eac137646ecfce00b698ea23f7e697a92ac2b91f44334a594fc493ea8",
+      "signOffRound": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:SignOffRound:1"
+        }
       ]
     },
     {
@@ -6726,6 +6732,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-1"
         }
       ],
       "issue": [
@@ -6753,6 +6762,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-2"
         }
       ],
       "issue": [
@@ -6780,6 +6792,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-3"
         }
       ],
       "issue": [
@@ -6807,6 +6822,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-4"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-4"
         }
       ],
       "issue": [
@@ -6835,6 +6853,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-5"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-5"
         }
       ],
       "issue": [
@@ -6863,6 +6884,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-6"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-6"
         }
       ],
       "issue": [
@@ -6891,6 +6915,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-7"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-7"
         }
       ],
       "issue": [
@@ -6919,6 +6946,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-8"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-8"
         }
       ],
       "issue": [
@@ -6947,6 +6977,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-9"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-9"
         }
       ],
       "issue": [
@@ -6975,6 +7008,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-10"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-10"
         }
       ],
       "issue": [
@@ -7003,6 +7039,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-11"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-11"
         }
       ],
       "issue": [
@@ -7031,6 +7070,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-12"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-12"
         }
       ],
       "issue": [
@@ -7058,6 +7100,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-13"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-13"
         }
       ],
       "issue": [
@@ -7085,6 +7130,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-14"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-14"
         }
       ],
       "issue": [
@@ -7112,6 +7160,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-15"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-15"
         }
       ],
       "issue": [
@@ -7139,6 +7190,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-16"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-16"
         }
       ],
       "issue": [
@@ -7167,6 +7221,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-17"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-17"
         }
       ],
       "issue": [
@@ -7194,6 +7251,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-18"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-18"
         }
       ],
       "issue": [
@@ -7222,6 +7282,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-19"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-19"
         }
       ],
       "issue": [
@@ -7250,6 +7313,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-20"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-20"
         }
       ],
       "issue": [
@@ -7278,6 +7344,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-21"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-21"
         }
       ],
       "issue": [
@@ -7305,6 +7374,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-22"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-22"
         }
       ],
       "issue": [
@@ -7355,6 +7427,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-24"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-24"
         }
       ],
       "issue": [
@@ -7383,6 +7458,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-25"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-25"
         }
       ],
       "issue": [
@@ -7476,6 +7554,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-29"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-29"
         }
       ],
       "issue": [
@@ -7503,6 +7584,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-30"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-30"
         }
       ],
       "issue": [
@@ -7530,6 +7614,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-31"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-31"
         }
       ],
       "issue": [
@@ -7557,6 +7644,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-32"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-32"
         }
       ],
       "issue": [
@@ -7585,6 +7675,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-33"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-33"
         }
       ],
       "issue": [
@@ -7613,6 +7706,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-34"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-34"
         }
       ],
       "issue": [
@@ -7640,6 +7736,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-35"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-35"
         }
       ],
       "issue": [
@@ -7667,6 +7766,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-36"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-36"
         }
       ],
       "issue": [
@@ -7714,6 +7816,9 @@
       "defect": [
         {
           "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:F-37"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-37"
         }
       ],
       "issue": [
@@ -9268,6 +9373,802 @@
       "files": [
         "docs/prds/ingest-code-python/execution/tasks/01-parser.md"
       ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:SignOffRound:1",
+      "@type": "SignOffRound",
+      "key": "1",
+      "approval": "Unsigned",
+      "pendingDecision": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-22"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-29"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-36"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-37"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-4"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-13"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-14"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-15"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-16"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-18"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Finding:F-32"
+        }
+      ],
+      "defect": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-4"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-5"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-6"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-7"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-8"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-9"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-10"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-11"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-12"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-13"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-14"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-15"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-16"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-17"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-18"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-19"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-20"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-21"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-22"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-24"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-25"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-29"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-30"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-31"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-32"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-33"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-34"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-35"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-36"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-37"
+        }
+      ],
+      "requiredCheck": [
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-0"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-1"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-2"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-3"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-4"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-5"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-6"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-7"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-8"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-9"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-10"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-11"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-12"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-13"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-14"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-15"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-16"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-17"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-18"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-19"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-20"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-21"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-22"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-23"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-24"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-25"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-26"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-27"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-28"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-29"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-30"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-31"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-32"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-33"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-34"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-35"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-36"
+        },
+        {
+          "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:gates-1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-1",
+      "@type": "Defect",
+      "key": "1-F-1",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-2",
+      "@type": "Defect",
+      "key": "1-F-2",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-3",
+      "@type": "Defect",
+      "key": "1-F-3",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-4",
+      "@type": "Defect",
+      "key": "1-F-4",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-5",
+      "@type": "Defect",
+      "key": "1-F-5",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-6",
+      "@type": "Defect",
+      "key": "1-F-6",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-7",
+      "@type": "Defect",
+      "key": "1-F-7",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-8",
+      "@type": "Defect",
+      "key": "1-F-8",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-9",
+      "@type": "Defect",
+      "key": "1-F-9",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-10",
+      "@type": "Defect",
+      "key": "1-F-10",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-11",
+      "@type": "Defect",
+      "key": "1-F-11",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-12",
+      "@type": "Defect",
+      "key": "1-F-12",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-13",
+      "@type": "Defect",
+      "key": "1-F-13",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-14",
+      "@type": "Defect",
+      "key": "1-F-14",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-15",
+      "@type": "Defect",
+      "key": "1-F-15",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-16",
+      "@type": "Defect",
+      "key": "1-F-16",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-17",
+      "@type": "Defect",
+      "key": "1-F-17",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-18",
+      "@type": "Defect",
+      "key": "1-F-18",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-19",
+      "@type": "Defect",
+      "key": "1-F-19",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-20",
+      "@type": "Defect",
+      "key": "1-F-20",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-21",
+      "@type": "Defect",
+      "key": "1-F-21",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-22",
+      "@type": "Defect",
+      "key": "1-F-22",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-24",
+      "@type": "Defect",
+      "key": "1-F-24",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-25",
+      "@type": "Defect",
+      "key": "1-F-25",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-29",
+      "@type": "Defect",
+      "key": "1-F-29",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-30",
+      "@type": "Defect",
+      "key": "1-F-30",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-31",
+      "@type": "Defect",
+      "key": "1-F-31",
+      "severity": "medium",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-32",
+      "@type": "Defect",
+      "key": "1-F-32",
+      "severity": "medium",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-33",
+      "@type": "Defect",
+      "key": "1-F-33",
+      "severity": "low",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-34",
+      "@type": "Defect",
+      "key": "1-F-34",
+      "severity": "low",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-35",
+      "@type": "Defect",
+      "key": "1-F-35",
+      "severity": "high",
+      "waived": false,
+      "resolved": true
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-36",
+      "@type": "Defect",
+      "key": "1-F-36",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Defect:1-F-37",
+      "@type": "Defect",
+      "key": "1-F-37",
+      "severity": "high",
+      "waived": false,
+      "resolved": false
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-0",
+      "@type": "Check",
+      "key": "round-1-0",
+      "command": "cargo tree --locked --offline -i tree-sitter-rust@0.24.2",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-1",
+      "@type": "Check",
+      "key": "round-1-1",
+      "command": "cargo test --locked --test code_rs_syntax --test code_index",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-2",
+      "@type": "Check",
+      "key": "round-1-2",
+      "command": "cargo test --locked --test code_syntax --test code_ts_syntax --test code_py_syntax",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-3",
+      "@type": "Check",
+      "key": "round-1-3",
+      "command": "TC-23",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-4",
+      "@type": "Check",
+      "key": "round-1-4",
+      "command": "TC-24",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-5",
+      "@type": "Check",
+      "key": "round-1-5",
+      "command": "TC-25",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-6",
+      "@type": "Check",
+      "key": "round-1-6",
+      "command": "TC-26",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-7",
+      "@type": "Check",
+      "key": "round-1-7",
+      "command": "TC-27",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-8",
+      "@type": "Check",
+      "key": "round-1-8",
+      "command": "TC-28",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-9",
+      "@type": "Check",
+      "key": "round-1-9",
+      "command": "TC-29",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-10",
+      "@type": "Check",
+      "key": "round-1-10",
+      "command": "TC-30",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-11",
+      "@type": "Check",
+      "key": "round-1-11",
+      "command": "TC-31",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-12",
+      "@type": "Check",
+      "key": "round-1-12",
+      "command": "TC-32",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-13",
+      "@type": "Check",
+      "key": "round-1-13",
+      "command": "TC-33",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-14",
+      "@type": "Check",
+      "key": "round-1-14",
+      "command": "TC-34",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-15",
+      "@type": "Check",
+      "key": "round-1-15",
+      "command": "TC-35",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-16",
+      "@type": "Check",
+      "key": "round-1-16",
+      "command": "TC-36",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-17",
+      "@type": "Check",
+      "key": "round-1-17",
+      "command": "cargo test --locked --test code_index --test code_semantic",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-18",
+      "@type": "Check",
+      "key": "round-1-18",
+      "command": "cargo test --locked --test code_rs_syntax",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-19",
+      "@type": "Check",
+      "key": "round-1-19",
+      "command": "cargo build --locked --bin ingest-code",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-20",
+      "@type": "Check",
+      "key": "round-1-20",
+      "command": "TC-37",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-21",
+      "@type": "Check",
+      "key": "round-1-21",
+      "command": "TC-38",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-22",
+      "@type": "Check",
+      "key": "round-1-22",
+      "command": "TC-39",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-23",
+      "@type": "Check",
+      "key": "round-1-23",
+      "command": "TC-40",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-24",
+      "@type": "Check",
+      "key": "round-1-24",
+      "command": "TC-41",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-25",
+      "@type": "Check",
+      "key": "round-1-25",
+      "command": "TC-42",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-26",
+      "@type": "Check",
+      "key": "round-1-26",
+      "command": "cargo test --locked --test code_cli",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-27",
+      "@type": "Check",
+      "key": "round-1-27",
+      "command": "cargo test --locked --test code_rs_syntax --test code_index --test code_semantic --test code_syntax --test code_ts_syntax --test code_py_syntax",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-28",
+      "@type": "Check",
+      "key": "round-1-28",
+      "command": "TC-43",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-29",
+      "@type": "Check",
+      "key": "round-1-29",
+      "command": "TC-44",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-30",
+      "@type": "Check",
+      "key": "round-1-30",
+      "command": "TC-45",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-31",
+      "@type": "Check",
+      "key": "round-1-31",
+      "command": "TC-46",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-32",
+      "@type": "Check",
+      "key": "round-1-32",
+      "command": "TC-47",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-33",
+      "@type": "Check",
+      "key": "round-1-33",
+      "command": "TC-48",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-34",
+      "@type": "Check",
+      "key": "round-1-34",
+      "command": "cargo fmt --all -- --check && cargo clippy --locked --all-targets -- -D warnings && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore -warnaserror",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-35",
+      "@type": "Check",
+      "key": "round-1-35",
+      "command": "cargo build --locked --bins && PATH=\"$HOME/.dotnet:$PATH\" dotnet build helpers/IngestCode.Roslyn/IngestCode.Roslyn.csproj --no-restore",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:round-1-36",
+      "@type": "Check",
+      "key": "round-1-36",
+      "command": "INGEST_CODE_ROSLYN_HELPER=\"$PWD/helpers/IngestCode.Roslyn/bin/Debug/net10.0/IngestCode.Roslyn.dll\" PATH=\"$HOME/.dotnet:$PATH\" cargo test --locked && PATH=\"$HOME/.dotnet:$PATH\" dotnet test helpers/IngestCode.Roslyn.Tests/IngestCode.Roslyn.Tests.csproj --no-restore",
+      "result": "Passed"
+    },
+    {
+      "@id": "urn:savviety:ingest-code-rust--20261216T165207Z:Check:gates-1",
+      "@type": "Check",
+      "key": "gates-1",
+      "result": "Passed"
     }
   ]
 }
