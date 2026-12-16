@@ -138,7 +138,11 @@ impl Extractor<'_> {
             *occurrence += 1;
             let range = SourceRange::new(self.source, start, end);
             let signature = &self.source[start..colon.end_byte()];
-            self.owners.insert(item.id(), self.file.symbols.len());
+            let symbol_index = self.file.symbols.len();
+            self.owners.insert(item.id(), symbol_index);
+            if kind == "class" && item.id() != definition.id() {
+                self.owners.insert(definition.id(), symbol_index);
+            }
             self.file.symbols.push(Symbol {
                 id: id.clone(),
                 logical_id,
@@ -265,19 +269,20 @@ impl Extractor<'_> {
             }
             _ => {}
         }
-        let bases = node.kind() == "argument_list"
-            && node
-                .parent()
-                .is_some_and(|p| p.kind() == "class_definition");
+        let derived_class = node
+            .parent()
+            .filter(|parent| node.kind() == "argument_list" && parent.kind() == "class_definition");
+        let derived_symbol = derived_class.and_then(|class| self.owners.get(&class.id()).copied());
         let mut cursor = node.walk();
         for (index, child) in (0_u32..).zip(node.children(&mut cursor)) {
             if !child.is_named() || child.is_extra() {
                 continue;
             }
             let field = node.field_name_for_child(index);
-            let base = bases && !matches!(child.kind(), "keyword_argument" | "dictionary_splat");
-            if base {
-                self.candidate("implementation", child, child, owner);
+            let base = derived_class.is_some()
+                && !matches!(child.kind(), "keyword_argument" | "dictionary_splat");
+            if let Some(symbol) = derived_symbol.filter(|_| base) {
+                self.candidate("implementation", child, child, Some(symbol));
             }
             let skip = match (node.kind(), field) {
                 ("function_definition" | "class_definition", Some("name" | "type_parameters"))
