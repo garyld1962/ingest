@@ -453,8 +453,6 @@ fn offline_output(root: &Path, args: &[&str]) -> std::process::Output {
         .unwrap()
 }
 
-/// Runs `ingest-code` with every provider key and endpoint variable removed,
-/// asserts success and parses stdout.
 fn run_offline(root: &Path, args: &[&str]) -> Value {
     let out = offline_output(root, args);
     assert!(

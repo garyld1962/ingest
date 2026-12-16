@@ -1,5 +1,3 @@
-//! Versioned adapter boundary; syntax indexing does not depend on .NET availability.
-//!
 //! Each supported compiler runs in a separate helper process: the C#
 //! helper (`IngestCode.Roslyn`) is started with `dotnet <dll>` and the
 //! TypeScript helper with `node <path>`. Each reads one JSON request with a
@@ -28,12 +26,8 @@ use std::path::Path;
 use std::process::Stdio;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-/// Fingerprints the helper of `language` at `helper`.
-///
-/// C# uses [`helper_fingerprint`]. TypeScript hashes the helper entry file
-/// only, as the plan's TypeScript fingerprint decision states; Milestone 3 may
-/// widen it. Python has no adapter, so even a configured path is ignored.
-/// Returns `None` when the files cannot be read. Serves FR-10.
+/// TypeScript hashes only the helper entry file. Python has no adapter, so
+/// a configured path is ignored. Unreadable helper files also yield `None`.
 pub fn language_fingerprint(language: Language, helper: &str) -> Option<String> {
     match language {
         Language::Python => None,
@@ -181,19 +175,12 @@ fn request<'a>(
     }
 }
 
-/// Runs the semantic analysis of `language` over that Language's files in
-/// `files` and always returns a result, never an error.
-///
-/// Any failure in [`invoke`] becomes status `unavailable` with one warning
-/// diagnostic that carries the cause. Semantic analysis is optional
-/// enrichment, so a missing toolchain, a timeout or a broken helper must not
-/// cost the user the syntax index they asked for, and one Language's failure
-/// does not touch the other's analysis. The diagnostic's `origin` is
-/// `roslyn-adapter` for C# and `typescript-adapter` for TypeScript, so a
-/// caller can tell which helper failed. The index layer also retries an
-/// `unavailable` result on the next update. See
+/// A missing toolchain, timeout or broken helper must leave the syntax index
+/// and other languages' results intact. Each failure in [`invoke`] produces
+/// an `unavailable` result with one warning. Its `origin` identifies the
+/// adapter even for Python, which has no helper. The indexer retries
+/// `unavailable` results on the next update. See
 /// docs/decisions/ingest-code-typescript-m1/0003-out-of-process-helper-protocol.md.
-/// Serves FR-3, FR-9 and FR-10.
 pub async fn analyze(
     root: &Path,
     settings: &IndexSettings,
@@ -221,9 +208,6 @@ pub async fn analyze(
         },
     }
 }
-/// Launches the helper of `language`, exchanges one request and response,
-/// and validates the result.
-///
 /// The C# helper is started as `dotnet <dll>` and the TypeScript helper as
 /// `node <path>`; both get the same exchange and limits below. stdin, stdout
 /// and stderr are serviced concurrently, because writing the
@@ -237,10 +221,10 @@ pub async fn analyze(
 ///
 /// # Errors
 ///
-/// Returns an error when no helper is configured or found, the runtime cannot
-/// be launched, the exchange times out, the helper exits non-zero, or the
+/// Python has no adapter. Other calls fail if the helper is missing, the
+/// runtime fails to launch, the exchange times out, the helper exits non-zero, or the
 /// response is too large, not valid JSON, or fails [`validate_response`].
-/// [`analyze`] turns every such error into `unavailable`. Serves FR-3 and FR-9.
+/// [`analyze`] turns every such error into `unavailable`.
 async fn invoke(
     root: &Path,
     settings: &IndexSettings,

@@ -55,15 +55,11 @@ struct Cli {
 /// its freshness. Serves FR-9 and FR-10.
 #[derive(Subcommand)]
 enum Commands {
-    /// Scans C#, TypeScript and Python Source Files and transactionally updates
-    /// `.ingest-code/index.sqlite`.
-    ///
-    /// `--semantic` runs the helper of each Language that has one configured.
     /// Python has no helper. `--helper` is kept as the older
     /// spelling of `--csharp-helper`; giving both is an argument error rather
     /// than one silently winning. `--project`, `--configuration` and
     /// `--target-framework` stay C# options, and `--ts-project` names the
-    /// TypeScript project. Serves FR-3 and FR-9.
+    /// TypeScript project.
     #[command(
         about = "Index C#, TypeScript and Python sources in .ingest-code/index.sqlite",
         long_about = None
@@ -274,8 +270,6 @@ async fn main() {
         std::process::exit(1);
     }
 }
-/// Dispatches one subcommand.
-///
 /// `index` is handled first because it is the only command that may run
 /// without an existing index. After indexing it reloads the snapshot read-only
 /// and prints that, so the response reflects exactly what was committed. Each
@@ -289,7 +283,6 @@ async fn main() {
 /// # Errors
 ///
 /// Returns an error when indexing fails, no index exists, or a query fails.
-/// Serves FR-3, FR-9 and FR-10.
 async fn run(cli: Cli) -> Result<()> {
     if let Commands::Index {
         location,

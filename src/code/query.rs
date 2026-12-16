@@ -527,7 +527,7 @@ impl Snapshot {
             .filter(|s| direction != "callees" && s.language == Language::Python.as_str())
             .map(|s| ((s.path.as_str(), s.name.as_str()), &s.logical_id))
             .collect();
-        // Check every declaration, including groups the selector did not match.
+        // A second declaration group in the same file can make the name ambiguous even for an exact ID.
         for symbol in &symbols {
             if python_targets.is_empty() {
                 break;

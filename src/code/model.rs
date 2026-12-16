@@ -26,15 +26,9 @@ use std::collections::BTreeMap;
 /// Source Files beside C# ones, so an index written before Languages existed
 /// is rebuilt rather than read as complete. Serves FR-3.
 pub const SCHEMA_VERSION: u32 = 2;
-/// Names all extractors and the exact Tree-sitter and grammar versions in
-/// one composite string.
-///
-/// One value covers all Languages rather than one per Language, so a change
-/// to any extractor or grammar rebuilds the whole index; the plan keys reuse
-/// on path and content hash only, and the grammar picked for a path is not
-/// part of that key. Any grammar change can move ranges or symbols, so a
-/// different value forces a full rebuild and marks the stored index stale.
-/// Serves FR-3.
+/// Reuse depends on path and content hash alone. A grammar change can move
+/// ranges or symbols without changing either key, so a change to any grammar
+/// or extractor marks the whole index stale and forces a rebuild.
 pub const PARSER_VERSION: &str =
     "ingest-code-csharp-v1+ingest-code-typescript-v1/tree-sitter-0.25.10/c-sharp-0.23.5/typescript-0.23.2+ingest-code-python-v1/python-0.25.0";
 /// Version of the Helper Protocol between `ingest-code` and a semantic
@@ -54,10 +48,8 @@ pub const HELPER_PROTOCOL_VERSION: u32 = 1;
 /// shared list entry, and a `status` analysis block per Language. Serves FR-10.
 pub const RESPONSE_ENVELOPE_VERSION: u32 = 2;
 
-/// The programming language of a Source File.
-///
-/// It is decided by file name alone, so the scanner, the index update and
-/// the query layer agree on it without reading the file. TSX is not a separate
+/// The file name alone determines the language so the scanner, indexer and
+/// query layer agree on it without reading the file. TSX is not a separate
 /// Language: `.tsx` files are `typescript`, and the extractor chooses the TSX
 /// grammar from the path without storing that choice anywhere. Serialized as
 /// the lowercase strings `csharp`, `typescript` and `python`, which is how a Language is
@@ -82,12 +74,9 @@ pub(super) fn is_python_config(name: &str) -> bool {
 }
 
 impl Language {
-    /// Returns the Language of a Source File at `path`, or `None` when the
-    /// file name does not identify a Source File.
-    ///
     /// `.cs` matches in any letter case, as the scanner always matched it.
     /// Python and TypeScript extensions match exactly. `.js` and `.jsx` are not
-    /// Source Files, so JavaScript is never indexed. Serves FR-3.
+    /// Source Files, so JavaScript is never indexed.
     pub fn from_path(path: &str) -> Option<Self> {
         let file = std::path::Path::new(path);
         if is_python_config(file.file_name()?.to_str()?) {
@@ -100,8 +89,7 @@ impl Language {
             _ => None,
         }
     }
-    /// Returns the lowercase name the Language is stored and printed under,
-    /// for messages built outside serde. Serves FR-3.
+    /// Messages built outside serde must use the same spelling as the stored value.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Csharp => "csharp",

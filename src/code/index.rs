@@ -1,10 +1,4 @@
-//! Index updates and freshness checks for the Code Index.
-//!
-//! An update scans the repository, reuses the parsed records of every file
-//! whose content hash is unchanged, reparses the rest with the extractor for
-//! its [`Language`](crate::code::model::Language), optionally runs
-//! semantic analysis, and commits the result to
-//! [`CodeStore`](crate::code::store::CodeStore) in one transaction. Freshness is decided by comparing the SHA-256 hash of each
+//! Freshness depends on the SHA-256 hash of each
 //! input's bytes with the stored hash, never by modification time. See
 //! docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
 //!
@@ -39,18 +33,13 @@ use anyhow::{ensure, Context, Result};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// Brings the Code Index under `root` up to date and returns the committed
-/// state with counts of reused, reparsed and deleted files.
-///
 /// The write lock is taken with [`CodeStore::begin_update`] before the
 /// previous state is read, so two concurrent updates cannot both build on the
 /// same old snapshot. A file is reused only when the stored row for the same
 /// path has a `content_hash` equal to the hash from this scan
 /// (docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md).
 /// The grammar is not part of that key: renaming `a.ts` to `a.tsx` changes the
-/// path, so the old row is deleted and the new path is parsed. Every other
-/// file is parsed by [`parse_csharp`], [`parse_python`] or [`parse_typescript`] according to its
-/// [`Language`].
+/// path, so the old row is deleted and the new path is parsed.
 /// `rebuild` forces full invalidation, which also clears damaged metadata
 /// inside the same transaction.
 ///
@@ -60,8 +49,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// when any input hash or that Language's helper fingerprint changed, when it
 /// has no previous entry, or when its previous run was `unavailable` or
 /// `incomplete`, so a transient helper failure is retried on the next update.
-/// This is the rule the single analysis used before Languages, applied to each
-/// Language. Any input change refreshes every Language rather than only the
+/// Any input change refreshes every Language rather than only the
 /// Language it belongs to: an extra refresh costs time, while a missed one
 /// would keep a stale relationship. Otherwise the
 /// previous [`SemanticAnalysis`] of that Language is kept. Without
@@ -79,7 +67,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 ///
 /// Returns an error when `max_chunk_bytes` is below four, the root cannot be
 /// resolved, a source cannot be read or parsed, the store cannot be opened or
-/// written, or inputs changed during indexing. Serves FR-3, FR-9 and FR-10.
+/// written, or inputs changed during indexing.
 pub async fn update_index(
     root: &Path,
     settings: IndexSettings,

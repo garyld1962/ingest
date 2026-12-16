@@ -1,11 +1,6 @@
-//! Repository scanning: which files the Code Index reads, and their hashes.
-//!
-//! A scan walks the repository once, collects the text of every C#, Python and
-//! TypeScript Source File, and records a SHA-256 hash of the raw bytes of
-//! every input that can change what the index or a semantic helper would
-//! produce: sources, C# project and solution files, TypeScript project and
-//! package files, build configuration, ignore files and restore assets. A
-//! Source File's [`Language`] comes from its file name. Freshness is decided by these hashes, never by modification times.
+//! Modification times can miss changes. Freshness depends on hashes of raw
+//! bytes, including configuration and restore files that can change helper
+//! results even when the sources stay the same.
 //! See docs/decisions/ingest-code-typescript-m1/0002-content-hash-freshness.md.
 //!
 //! Generated-file exclusion: by default the walk skips build output and
@@ -57,8 +52,6 @@ pub struct Scan {
 }
 /// Read bytes on every scan; timestamps are not reliable freshness evidence.
 ///
-/// Walks `root` with Git and ignore-file rules, applies the generated-file
-/// exclusion described in the module comment, and hashes each tracked input.
 /// Restore assets (`obj/project.assets.json` and `obj/project.nuget.cache`)
 /// next to each `.csproj` are hashed but not indexed, because they change how
 /// Roslyn resolves references even though they sit in an excluded directory.
@@ -68,7 +61,6 @@ pub struct Scan {
 ///
 /// Returns an error when `root` is not a directory, the walk fails, a tracked
 /// file cannot be read, or a Source File is not valid UTF-8.
-/// Serves FR-3 and FR-9.
 pub fn scan(root: &Path, settings: &IndexSettings) -> Result<Scan> {
     ensure!(
         root.is_dir(),
