@@ -151,6 +151,16 @@ fn test_tc_27_raw_coordinates() {
         ),
         (2, 1, 2)
     );
+    let enclosing = &file.symbols[1].enclosing;
+    assert_eq!(enclosing.len(), 2);
+    assert_eq!(
+        check_range(source, &enclosing[0].range),
+        source.trim_start_matches('\u{feff}')
+    );
+    assert_eq!(
+        check_range(source, &enclosing[1].range),
+        "impl S { fn g(){ /*🙂*/ bar(café); } }"
+    );
     for s in &file.symbols {
         assert_eq!(s.source_range, s.declaration_range);
         assert!(check_range(source, &s.source_range).starts_with(&s.signature));
@@ -253,9 +263,11 @@ fn test_tc_29_verbatim_imports() {
 #[test]
 fn test_tc_30_local_imports() {
     let u = "use foo::{long_name, another as alias};";
+    let f = "use foo::function;";
+    let g = "use foo::method;";
     check_uses(
-        &format!("mod m {{ {u} fn f(){{ {u} }} impl S {{ fn g(){{ {{ {u} }} }} }} }}"),
-        &[u; 3],
+        &format!("mod m {{ {u} fn f(){{ {f} }} impl S {{ fn g(){{ {{ {g} }} }} }} }}"),
+        &[u, f, g],
         4,
     );
 }
@@ -320,12 +332,20 @@ obj.method(a::call::<Foo>(arg), nested()); let _ = S { label: value }; } }";
 
 #[test]
 fn test_tc_32_large_body() {
-    let head = "fn run(){\r\n";
+    let head = "\u{feff}fn café(){\r\n";
     let prefix = " /*🙂*/ ";
     let line = format!("{prefix}call(read);\r\n");
-    let source = format!("{head}{}}}", line.repeat(2048));
+    let source = format!("{head}{}}}", line.repeat(2_500));
+    let started = std::time::Instant::now();
     let file = parse_rust("a.rs", &source, 512).unwrap();
-    assert_eq!(file.relationships.len(), 4096);
+    let elapsed = started.elapsed();
+    assert!(
+        elapsed < std::time::Duration::from_secs(2),
+        "parse took {elapsed:?}"
+    );
+    assert!(file.diagnostics.is_empty());
+    assert_eq!(file.symbols[0].source_range.start_byte, 3);
+    assert_eq!(file.relationships.len(), 5_000);
     for (i, pair) in file.relationships.as_chunks::<2>().0.iter().enumerate() {
         let start = head.len() + i * line.len();
         for (edge, delta, want) in [(&pair[0], 0, "call(read)"), (&pair[1], 5, "read")] {
@@ -395,7 +415,18 @@ fn test_tc_34_docs() {
 
 #[test]
 fn test_tc_35_comment_policy() {
-    for line in MODULE.lines().filter(|l| l.trim_start().starts_with("//")) {
+    let mut parser = tree_sitter::Parser::new();
+    parser
+        .set_language(&tree_sitter_rust::LANGUAGE.into())
+        .unwrap();
+    let tree = parser.parse(MODULE, None).unwrap();
+    let mut pending = vec![tree.root_node()];
+    while let Some(node) = pending.pop() {
+        if !matches!(node.kind(), "line_comment" | "block_comment") {
+            pending.extend(node.named_children(&mut node.walk()));
+            continue;
+        }
+        let line = &MODULE[node.byte_range()];
         for term in ["fr-", "tc-", "adr-", "task ", "[inferred]"] {
             assert!(!line.to_lowercase().contains(term), "{line}");
         }
@@ -415,4 +446,125 @@ fn test_tc_31_guard_and_assignment() {
             .collect::<Vec<_>>(),
         ["input", "valid", "x", "x", "other", "index", "i", "rhs"]
     );
+}
+
+#[test]
+fn deep_modules_bound_context_copies_and_keep_source() {
+    let source = format!(
+        "{}fn leaf() {{}}{}fn sibling() {{}}",
+        "mod m {".repeat(1500),
+        "}".repeat(1500)
+    );
+    let file = parse_rust("deep.rs", &source, 512).unwrap();
+    assert_eq!(file.diagnostics.len(), 1);
+    assert!(file.diagnostics[0].message.contains("context limit"));
+    assert_eq!(file.symbols.last().unwrap().qualified_name, "sibling");
+    assert!(
+        file.symbols
+            .iter()
+            .map(|s| s.enclosing.len())
+            .sum::<usize>()
+            < 60_000
+    );
+    assert_eq!(
+        file.chunks
+            .iter()
+            .map(|c| c.text.as_str())
+            .collect::<String>(),
+        source
+    );
+}
+
+#[test]
+fn chained_calls_bound_target_bytes_and_keep_all_ranges() {
+    for step in ["()", ".café()"] {
+        let count = 8192;
+        let separate = format!("crate::{}", "x".repeat(200));
+        let source = format!("fn f() {{ start(){}; {separate}(); }}", step.repeat(count));
+        let file = parse_rust("chain.rs", &source, 512).unwrap();
+        assert_eq!(file.diagnostics.len(), 1);
+        assert!(file.diagnostics[0].message.contains("callee"));
+        let (last, chain) = file.relationships.split_last().unwrap();
+        assert_eq!(last.target_name, separate);
+        assert_eq!(chain.len(), count + 1);
+        let start = source.find("start").unwrap();
+        let mut bytes = 0;
+        for (i, edge) in chain.iter().rev().enumerate() {
+            assert_eq!(edge.kind, "call");
+            assert_eq!(edge.range.start_byte, start);
+            assert_eq!(edge.range.end_byte, start + 7 + i * step.len());
+            let exact = &source[start..edge.range.end_byte - 2];
+            assert!(exact.ends_with(edge.target_name.trim_start_matches('…')));
+            bytes += edge.target_name.len();
+        }
+        assert_eq!(chain.last().unwrap().target_name, "start");
+        assert!(bytes < 100 * source.len());
+    }
+}
+
+#[test]
+fn generic_reads_bounds_and_array_lengths_keep_their_owners() {
+    let source = "fn f<T: Base>(_: [u8; len(N)]) where T: Other {
+        trait Local<T: Hidden>: Parent {}
+        let _ = crate::helper::<T>; helper::<T>();
+    }
+    impl S { fn method<U: Bound>() -> [u8; size()] where U: Extra { todo!() } }";
+    let file = parse_rust("lib.rs", source, 512).unwrap();
+    assert!(file.diagnostics.is_empty());
+    let rows = file
+        .relationships
+        .iter()
+        .map(|e| {
+            let owner = e.source_id.as_ref().map(|id| {
+                file.symbols
+                    .iter()
+                    .find(|s| &s.id == id)
+                    .unwrap()
+                    .name
+                    .as_str()
+            });
+            (e.kind.as_str(), e.target_name.as_str(), owner)
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        rows,
+        [
+            ("reference", "Base", Some("f")),
+            ("call", "len", Some("f")),
+            ("reference", "N", Some("f")),
+            ("reference", "Other", Some("f")),
+            ("implementation", "Parent", None),
+            ("reference", "crate::helper", Some("f")),
+            ("call", "helper::<T>", Some("f")),
+            ("reference", "Bound", Some("method")),
+            ("call", "size", Some("method")),
+            ("reference", "Extra", Some("method"))
+        ]
+    );
+}
+
+#[test]
+fn tuple_struct_destinations_are_neither_calls_nor_reads() {
+    let source = "struct Pair(i32,i32); fn split(p: Pair) { let (a,b); Pair(a,b) = p; }";
+    let file = parse_rust("lib.rs", source, 512).unwrap();
+    assert!(file.diagnostics.is_empty());
+    assert_eq!(file.relationships.len(), 1);
+    assert_eq!(file.relationships[0].kind, "reference");
+    assert_eq!(file.relationships[0].target_name, "p");
+}
+
+#[test]
+fn negative_pattern_comments_do_not_change_method_identity() {
+    let source = "impl Buf<{ match 0 { -1 => 2, _ => 3 } }> { fn run() {} }";
+    let plain = parse_rust("lib.rs", source, 512).unwrap();
+    for pattern in ["- /* gap */ 1", "- // gap\n 1"] {
+        let file = parse_rust("lib.rs", &source.replace("-1", pattern), 512).unwrap();
+        assert!(file.diagnostics.is_empty());
+        assert_eq!(
+            plain.symbols[0].qualified_name,
+            file.symbols[0].qualified_name
+        );
+        assert_eq!(plain.symbols[0].logical_id, file.symbols[0].logical_id);
+        assert_eq!(plain.symbols[0].id, file.symbols[0].id);
+    }
 }

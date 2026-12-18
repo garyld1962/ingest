@@ -724,3 +724,54 @@ async fn test_tc_42_rust_helper_never_runs_or_produces_a_fingerprint() {
         assert!(!freshness(root, &state).stale);
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn test_tc_42_index_captures_actual_compiler_requests() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = mixed_rust_repository();
+    let root = dir.path();
+    let bin = tempdir().unwrap();
+    for runtime in ["node", "dotnet"] {
+        let path = bin.path().join(runtime);
+        fs::write(
+            &path,
+            r#"#!/bin/sh
+if [ "$1" = "--list-sdks" ]; then exit 0; fi
+/bin/cat > "$0.json"
+exit 1
+"#,
+        )
+        .unwrap();
+        fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    for (flag, expected) in [("--no-semantic", "disabled"), ("--semantic", "unavailable")] {
+        let output = Command::new(env!("CARGO_BIN_EXE_ingest-code"))
+            .current_dir(root)
+            .env("PATH", bin.path())
+            .args(["index", flag, "--csharp-helper"])
+            .arg(bin.path().join("dotnet"))
+            .arg("--ts-helper")
+            .arg(bin.path().join("node"))
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let state = ingest::code::store::CodeStore::read(root)
+            .unwrap()
+            .state()
+            .unwrap()
+            .unwrap();
+        check_rust_analysis(&state, expected);
+        for (runtime, file) in [("dotnet", "A.cs"), ("node", "b.ts")] {
+            let capture = bin.path().join(format!("{runtime}.json"));
+            if expected == "disabled" {
+                assert!(!capture.exists());
+            } else {
+                let request: serde_json::Value =
+                    serde_json::from_slice(&fs::read(capture).unwrap()).unwrap();
+                assert_eq!(request["files"].as_array().unwrap().len(), 1);
+                assert_eq!(request["files"][0]["path"], file);
+            }
+        }
+    }
+}

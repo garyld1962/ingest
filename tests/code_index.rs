@@ -1122,3 +1122,35 @@ async fn test_tc_40_invalid_rust_preserves_files_and_state() {
     assert_eq!(error.to_string(), "Rust source must be UTF-8: src/lib.rs");
     assert_eq!(snapshot(), before);
 }
+
+#[tokio::test]
+async fn rust_generic_reads_and_array_calls_survive_indexing() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(
+        root.join("lib.rs"),
+        "fn transform<T>() {} fn consume<U>(_: U) {}
+        const fn size() -> usize { 4 }
+        fn f() { consume(transform::<u8>); let g = transform::<u32>; let _: [u8; size()]; }",
+    )
+    .unwrap();
+    update_index(root, IndexSettings::default(), false)
+        .await
+        .unwrap();
+    let snapshot = ingest::code::query::Snapshot::load(root).unwrap();
+    for (selector, direction, expected) in [
+        ("transform", "references", vec!["transform", "transform"]),
+        ("size", "callers", vec!["size"]),
+        ("f", "callees", vec!["consume", "size"]),
+    ] {
+        let edges = snapshot.related(selector, direction, 10, 0).unwrap();
+        assert_eq!(
+            edges
+                .items
+                .iter()
+                .map(|e| e.target_name.as_str())
+                .collect::<Vec<_>>(),
+            expected
+        );
+    }
+}

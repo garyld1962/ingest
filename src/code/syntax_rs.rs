@@ -185,9 +185,13 @@ impl Extractor<'_> {
     }
 
     fn candidate(&mut self, kind: &str, site: Node<'_>, target: Node<'_>, owner: Option<usize>) {
+        self.edge(kind, site, text(target, self.source).into(), owner);
+    }
+
+    fn edge(&mut self, kind: &str, site: Node<'_>, target_name: String, owner: Option<usize>) {
         self.file.relationships.push(Relationship {
             kind: kind.into(),
-            target_name: text(target, self.source).into(),
+            target_name,
             source_id: owner.map(|i| self.file.symbols[i].id.clone()),
             path: self.path.into(),
             range: self.range(site.start_byte(), site.end_byte()),
@@ -203,6 +207,11 @@ impl Extractor<'_> {
             Item(Node<'a>, usize),
             Exit,
         }
+        // Each symbol owns a copy of every enclosing qualified name and header.
+        // Bound their aggregate size, including the fixed cost of each context.
+        let mut remaining = self.source.len().saturating_mul(32).max(8 << 20);
+        let mut context_bytes = 0;
+        let mut warned = false;
         let mut pending = Vec::new();
         let mut enclosing: Vec<EnclosingContext> = Vec::new();
         // An impl is a lexical scope but has no chunk of its own. Its methods
@@ -220,7 +229,9 @@ impl Extractor<'_> {
         push_items(root, &mut pending);
         while let Some(step) = pending.pop() {
             let Step::Item(item, module) = step else {
-                if enclosing.pop().is_some_and(|c| c.kind != "impl") {
+                let context = enclosing.pop().unwrap();
+                context_bytes -= context_size(&context);
+                if context.kind != "impl" {
                     let (owner, start, end) = gaps.pop().unwrap();
                     self.chunks(start, end, Some(&owner), "type_context");
                 }
@@ -241,6 +252,17 @@ impl Extractor<'_> {
                 "enum_item" => "enum",
                 _ => continue,
             };
+            if context_bytes > remaining {
+                // Leaving the parent gap open preserves the skipped subtree's source.
+                if !warned {
+                    self.warn(
+                        item,
+                        "Rust enclosing context limit reached. Some declarations were omitted.",
+                    );
+                    warned = true;
+                }
+                continue;
+            }
             let name = if kind == "impl" {
                 let Some(receiver) = item.child_by_field_name("type") else {
                     continue;
@@ -274,6 +296,7 @@ impl Extractor<'_> {
                     self.chunks(*gap, start, Some(owner), "type_context");
                     *gap = end;
                 }
+                remaining -= context_bytes;
                 let symbol_index = self.file.symbols.len();
                 self.owners.insert(item.id(), symbol_index);
                 if matches!(kind, "struct" | "enum") {
@@ -316,15 +339,32 @@ impl Extractor<'_> {
                 signature: signature.into(),
                 range,
             });
+            context_bytes += context_size(enclosing.last().unwrap());
             pending.push(Step::Exit);
             push_items(body.unwrap(), &mut pending);
         }
     }
 
+    fn warn(&mut self, node: Node<'_>, message: &str) {
+        self.file.diagnostics.push(Diagnostic {
+            path: Some(self.path.into()),
+            range: Some(self.range(node.start_byte(), node.end_byte())),
+            severity: "warning".into(),
+            origin: "tree-sitter".into(),
+            message: message.into(),
+        });
+    }
+
     fn visit(&mut self, root: Node<'_>) {
-        let mut pending = vec![(root, None, false, false)];
-        while let Some((node, parent_owner, callee, destination)) = pending.pop() {
-            let owner = self.owners.get(&node.id()).copied().or(parent_owner);
+        let mut pending = vec![(root, None, Position::Value)];
+        // Nested receivers overlap. Keep ordinary names exact and retain the
+        // full call range even when a chain exceeds the file's copy budget.
+        let mut remaining = self.source.len().saturating_mul(16).max(64 << 10);
+        let mut callee_end = 0;
+        let mut warned = false;
+        while let Some((node, parent_owner, position)) = pending.pop() {
+            let declared = self.owners.get(&node.id()).copied();
+            let owner = declared.or(parent_owner);
             match node.kind() {
                 "macro_invocation"
                 | "macro_definition"
@@ -334,24 +374,13 @@ impl Extractor<'_> {
                 | "visibility_modifier"
                 | "label"
                 | "lifetime"
-                | "parameters"
-                | "closure_parameters"
-                | "type_parameters"
-                | "type_arguments"
-                | "where_clause"
-                | "trait_bounds"
-                | "extern_crate_declaration" => continue,
-                "use_declaration" => continue,
-                "trait_item" => {
-                    if let Some(bounds) = node.child_by_field_name("bounds") {
-                        let mut cursor = bounds.walk();
-                        for bound in bounds.named_children(&mut cursor) {
-                            if !bound.is_extra() && bound.kind() != "lifetime" {
-                                self.candidate("implementation", bound, bound, owner);
-                            }
-                        }
-                    }
+                | "extern_crate_declaration"
+                | "use_declaration" => continue,
+                "trait_item" => self.bounds(node, "implementation", declared),
+                "type_parameter" | "where_predicate" if position == Position::FunctionBounds => {
+                    self.bounds(node, "reference", owner);
                 }
+                _ if matches!(position, Position::Type | Position::FunctionBounds) => {}
                 "impl_item" => {
                     if let Some(target) = node.child_by_field_name("trait") {
                         let receiver = node
@@ -368,13 +397,33 @@ impl Extractor<'_> {
                         self.candidate("implementation", target, target, source);
                     }
                 }
-                "call_expression" => {
+                "call_expression" if position != Position::Destination => {
                     if let Some(target) = node.child_by_field_name("function") {
-                        self.candidate("call", node, target, owner);
+                        let name = text(target, self.source);
+                        // In source order only nested callees overlap an earlier span.
+                        let overlaps = target.start_byte() < callee_end;
+                        callee_end = callee_end.max(target.end_byte());
+                        if overlaps
+                            && name.len() > 128
+                            && name.len() > remaining
+                            && target.kind() != "identifier"
+                        {
+                            if !warned {
+                                self.warn(node, "Rust callee text limit reached. Long targets were abbreviated.");
+                                warned = true;
+                            }
+                            let suffix = &name[name.ceil_char_boundary(name.len() - 128)..];
+                            self.edge("call", node, format!("…{suffix}"), owner);
+                        } else {
+                            if overlaps {
+                                remaining = remaining.saturating_sub(name.len());
+                            }
+                            self.candidate("call", node, target, owner);
+                        }
                     }
                 }
                 "identifier" | "scoped_identifier" | "self" => {
-                    if !callee && !destination {
+                    if position == Position::Value {
                         self.candidate("reference", node, node, owner);
                     }
                     continue;
@@ -387,16 +436,16 @@ impl Extractor<'_> {
                 loop {
                     let child = cursor.node();
                     let field = cursor.field_name();
-                    if child.is_named() && !child.is_extra() && value_child(node.kind(), field) {
-                        let assigned = match node.kind() {
-                            "assignment_expression" | "compound_assignment_expr" => {
-                                field == Some("left")
-                            }
-                            "call_expression" => false,
-                            "index_expression" => destination && node.named_child(0) == Some(child),
-                            _ => destination,
+                    if child.is_named() && !child.is_extra() {
+                        let next = if declared.is_some()
+                            && matches!(node.kind(), "function_item" | "function_signature_item")
+                            && matches!(child.kind(), "type_parameters" | "where_clause")
+                        {
+                            Position::FunctionBounds
+                        } else {
+                            child_position(node, child, field, position)
                         };
-                        pending.push((child, owner, field == Some("function"), assigned));
+                        pending.push((child, owner, next));
                     }
                     if !cursor.goto_next_sibling() {
                         break;
@@ -406,13 +455,58 @@ impl Extractor<'_> {
             pending[first..].reverse();
         }
     }
+
+    fn bounds(&mut self, node: Node<'_>, kind: &str, owner: Option<usize>) {
+        if let Some(bounds) = node.child_by_field_name("bounds") {
+            let mut cursor = bounds.walk();
+            for bound in bounds.named_children(&mut cursor) {
+                if !bound.is_extra() && bound.kind() != "lifetime" {
+                    self.candidate(kind, bound, bound, owner);
+                }
+            }
+        }
+    }
 }
 
-fn value_child(parent: &str, field: Option<&str>) -> bool {
-    match parent {
-        "match_pattern" => field == Some("condition"),
-        "match_arm" => true,
-        _ => !matches!(
+fn context_size(context: &EnclosingContext) -> usize {
+    size_of::<EnclosingContext>()
+        + context.qualified_name.len()
+        + context.signature.len()
+        + context.kind.len()
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Position {
+    Value,
+    Callee,
+    Destination,
+    FunctionBounds,
+    Type,
+}
+
+fn child_position(
+    parent: Node<'_>,
+    child: Node<'_>,
+    field: Option<&str>,
+    position: Position,
+) -> Position {
+    use Position::{Callee, Destination, Type, Value};
+    match parent.kind() {
+        "array_type" if field == Some("length") => Value,
+        "type_parameters" | "where_clause" if position == Position::FunctionBounds => position,
+        _ if matches!(position, Type | Position::FunctionBounds) => Type,
+        "match_pattern" if field == Some("condition") => Value,
+        "match_pattern" => Type,
+        "match_arm" => Value,
+        "assignment_expression" | "compound_assignment_expr" if field == Some("left") => {
+            Destination
+        }
+        "index_expression" if parent.named_child(0) != Some(child) => Value,
+        "unary_expression" if position == Destination => Value,
+        "call_expression" if position == Destination => Destination,
+        "call_expression" if field == Some("function") => Callee,
+        "generic_function" if field == Some("function") => position,
+        _ if matches!(
             field,
             Some(
                 "pattern"
@@ -425,7 +519,20 @@ fn value_child(parent: &str, field: Option<&str>) -> bool {
                     | "type_arguments"
                     | "bounds"
             )
-        ),
+        ) || matches!(
+            child.kind(),
+            "where_clause"
+                | "closure_parameters"
+                | "parameters"
+                | "type_arguments"
+                | "type_parameters"
+                | "trait_bounds"
+        ) =>
+        {
+            Type
+        }
+        _ if position == Destination => Destination,
+        _ => Value,
     }
 }
 
@@ -449,7 +556,9 @@ fn tokens(node: Node<'_>, source: &str) -> String {
         if token.is_extra() {
             continue;
         }
-        if token.child_count() == 0 || token.kind().ends_with("_literal") {
+        if token.child_count() == 0
+            || (token.kind().ends_with("_literal") && token.kind() != "negative_literal")
+        {
             result.push_str(text(token, source));
             continue;
         }
